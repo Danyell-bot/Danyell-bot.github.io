@@ -28,7 +28,7 @@ h3{font-size:28px;line-height:1.2;letter-spacing:-.01em}
 nav{position:sticky;top:0;z-index:50;background:rgba(250,249,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--hairline)}
 nav .wrap{display:flex;align-items:center;height:64px;gap:32px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:500 22px var(--serif);color:var(--ink);letter-spacing:-.01em}
-.brand img{width:28px;height:28px;border-radius:6px;image-rendering:pixelated}
+.brand img{width:28px;height:28px;border-radius:6px;}
 .links{display:flex;gap:4px;margin-right:auto}
 .links a{font:500 14px var(--sans);color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:8px}
 .links a:hover{background:var(--card);color:var(--ink)}
