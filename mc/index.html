@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KTENS — Custom Enchant PvP Minecraft Server</title>
-<meta name="description" content="KTENS: 199 custom enchantments, armor sets, crates and a souls economy on a vanilla-client Minecraft server. Join at mc.ktens.me.">
+<meta name="description" content="KTENS: 204 custom enchantments, armor sets, crates and a souls economy on a vanilla-client Minecraft server. Join at mc.ktens.me.">
 <meta name="theme-color" content="#0f101a">
 <meta property="og:title" content="KTENS — Custom Enchant PvP">
-<meta property="og:description" content="199 custom enchantments. No mods needed. mc.ktens.me">
+<meta property="og:description" content="204 custom enchantments. No mods needed. mc.ktens.me">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
 <header class="hero" id="top"><div class="wrap">
   <div>
     <span class="tag">Java 26.1.2 to latest &middot; vanilla client</span>
-    <h1>Custom enchant PvP.<br>199 enchants, zero mods.</h1>
+    <h1>Custom enchant PvP.<br>204 enchants, zero mods.</h1>
     <p class="lead">Fight, earn souls, open crates and build kits out of custom enchantments &mdash; all from a stock Minecraft client. Menus and icons come from a server resource pack.</p>
     <div class="row"><a class="btn btn-primary" href="#join">How to join</a><a class="btn btn-ghost" href="#enchants">Browse enchants</a></div>
   </div>
@@ -37,7 +37,7 @@
       <dt>address</dt><dd>mc.ktens.me</dd>
       <dt>players</dt><dd id="pl">&mdash;</dd>
       <dt>version</dt><dd id="ver">&mdash;</dd>
-      <dt>custom enchants</dt><dd>199</dd>
+      <dt>custom enchants</dt><dd>204</dd>
     </dl>
     <div class="ipbox"><span>mc.ktens.me</span><button id="copy" type="button">copy</button></div>
   </div>
@@ -85,6 +85,10 @@
     <div class="card"><h3>Scrolls &amp; dust</h3><p>White scrolls protect an item from being destroyed. Magic dust and black scrolls change a book&rsquo;s success rate. Orbs add enchant slots (9 max).</p></div>
     <div class="card"><h3>Kits</h3><p><code>/gkits</code> opens the global kit menu.</p></div>
   </div>
+  <div class="g g2" style="margin-top:16px">
+    <div class="card"><h3>Spawners</h3><p>Placed spawners can be picked up with any pickaxe and keep their mob. Their mobs stack into one mob marked <b>x4</b>: each kill removes one, Sweeping Edge removes several, and nearby mobs merge (max 99). Spawner mobs are cleared every 10 minutes.</p></div>
+    <div class="card"><h3>Soul Tracker &amp; boosts</h3><p>Apply a Soul Tracker to a weapon and it counts every soul that weapon earns you. Vanilla XP gains get a 1.5x boost, and timed server events can raise EXP or souls further, shown as a boss bar.</p></div>
+  </div>
 </div></section>
 
 <section id="economy"><div class="wrap">
@@ -94,9 +98,9 @@
     <p>One currency for crates, enchants, warps and the auction house.</p>
   </div>
   <div class="g g3">
-    <div class="card"><h3>Earn</h3><ul class="list"><li><b>Player kill</b><span>25 souls</span></li><li><b>Hostile mob</b><span>2 souls</span></li><li><b>Auction sales</b><span>5% tax</span></li></ul></div>
+    <div class="card"><h3>Earn</h3><ul class="list"><li><b>Player kill</b><span>25 souls + 15% of theirs</span></li><li><b>Hostile mob</b><span>2 souls</span></li><li><b>Soul enchants</b><span>up to x2</span></li><li><b>Auction sales</b><span>5% tax</span></li></ul></div>
     <div class="card"><h3>Auction house</h3><ul class="list"><li><b>Listings per player</b><span>5</span></li><li><b>Listing time</b><span>48 hours</span></li><li><b>Open</b><span>/ah</span></li></ul></div>
-    <div class="card"><h3>Travel</h3><ul class="list"><li><b>/rtp</b><span>500&ndash;10,000 blocks</span></li><li><b>RTP cooldown</b><span>60 s</span></li><li><b>Combat tag</b><span>30 s</span></li><li><b>Player warp</b><span>50,000 souls</span></li></ul></div>
+    <div class="card"><h3>Travel</h3><ul class="list"><li><b>Combat tag</b><span>30 s</span></li><li><b>Player warp</b><span>50,000 souls</span></li></ul></div>
   </div>
 </div></section>
 
@@ -111,14 +115,14 @@
     <div class="cmd"><code>/gkits</code><span>Open global kits.</span></div>
     <div class="cmd"><code>/armorsets</code> <code>/previewsets</code><span>Preview armor sets and their bonuses.</span></div>
     <div class="cmd"><code>/bal</code> <code>/pay &lt;player&gt; &lt;n&gt;</code><span>Check or send souls.</span></div>
+    <div class="cmd"><code>/baltop</code><span>The 10 richest players.</span></div>
     <div class="cmd"><code>/ah</code> <code>/ah sell &lt;price&gt;</code><span>Browse the auction house, or list the item in your hand.</span></div>
     <div class="cmd"><code>/ah mine</code><span>Your own listings.</span></div>
-    <div class="cmd"><code>/spawn</code> <code>/rtp</code><span>Go to spawn, or a random location.</span></div>
+    <div class="cmd"><code>/spawn</code><span>Go to spawn.</span></div>
     <div class="cmd"><code>/home</code> <code>/home set</code><span>Teleport to or set your home.</span></div>
     <div class="cmd"><code>/warp</code><span>Create or visit a player warp.</span></div>
     <div class="cmd"><code>/sidebar</code><span>Toggle the souls and kills sidebar.</span></div>
-    <div class="cmd"><code>/rank</code><span>See ranks and badges.</span></div>
-  </div>
+      </div>
 </div></section>
 
 <section id="world"><div class="wrap">
@@ -150,6 +154,7 @@
 </div></section>
 
 <footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="#enchants">Enchants</a><a href="#commands">Commands</a><a href="#join">Join</a></span></div></footer>
+<canvas id="net" aria-hidden="true"></canvas>
 <script src="script.js"></script>
 </body>
 </html>
