@@ -59,7 +59,8 @@ fetch('enchants.json').then(r => r.json()).then(d => {
 // particle network: drifting dots joined by lines when close, and joined to the cursor
 (() => {
   const cv = $('net'), ctx = cv.getContext('2d');
-  if (!ctx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!ctx) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;      // reduced motion: draw it once, no movement
   const LINK = 130, mouse = { x: -1e4, y: -1e4 };
   let w, h, dots = [];
   const size = () => {
@@ -95,7 +96,8 @@ fetch('enchants.json').then(r => r.json()).then(d => {
       const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
       if (dm < LINK * 1.4) line(a, mouse, dm * LINK / (LINK * 1.4));
     }
-    requestAnimationFrame(frame);
+    if (!still) requestAnimationFrame(frame);
   };
+  addEventListener('resize', () => { if (still) frame(); });
   size(); frame();
 })();
