@@ -26,7 +26,9 @@ const GEAR = {
   Bows: /bow|trident/i,
   Tools: /pickaxe|shovel|hoe|tool|fishing/i,
 };
-const ORDER = ['SIMPLE', 'UNIQUE', 'ELITE', 'ULTIMATE', 'LEGENDARY', 'FABLED'];
+const ORDER = ['SIMPLE', 'UNIQUE', 'ELITE', 'ULTIMATE', 'LEGENDARY', 'FABLED', 'DNT'];
+const LABEL = { DNT: 'Dungeons & Taverns' };
+const lab = o => LABEL[o] || o[0] + o.slice(1).toLowerCase();
 let data = [], gear = '';
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -36,13 +38,13 @@ function render() {
     (!g || e.grp === g) && (!gear || GEAR[gear].test(e.to)) &&
     (!q || (e.name + ' ' + e.desc + ' ' + e.to).toLowerCase().includes(q)));
   $('count').textContent = `${hits.length} of ${data.length} enchants`;
-  $('rows').innerHTML = hits.length ? hits.map(e => `<tr><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${e.grp}</span></td><td class="m">${e.max}</td></tr>`).join('')
+  $('rows').innerHTML = hits.length ? hits.map(e => `<tr><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${LABEL[e.grp] || e.grp}</span></td><td class="m">${e.max}</td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">No enchants match.</td></tr>';
 }
 
 fetch('enchants.json').then(r => r.json()).then(d => {
   data = d.sort((a, b) => ORDER.indexOf(a.grp) - ORDER.indexOf(b.grp) || a.name.localeCompare(b.name));
-  for (const o of ORDER) $('grp').add(new Option(`${o[0]}${o.slice(1).toLowerCase()} (${data.filter(e => e.grp === o).length})`, o));
+  for (const o of ORDER) $('grp').add(new Option(`${lab(o)} (${data.filter(e => e.grp === o).length})`, o));
   $('chips').innerHTML = ['All', ...Object.keys(GEAR)].map((k, i) => `<button class="chip${i ? '' : ' on'}" data-k="${i ? k : ''}">${k}</button>`).join('');
   $('chips').onclick = e => {
     if (!e.target.dataset) return;
