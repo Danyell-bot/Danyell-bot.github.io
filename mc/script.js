@@ -60,7 +60,7 @@ fetch('enchants.json').then(r => r.json()).then(d => {
 (() => {
   const cv = $('net'), ctx = cv.getContext('2d');
   if (!ctx) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;      // reduced motion: draw it once, no movement
+  const still = false;      // always animated, even when the OS asks for reduced motion (it is slow and subtle)
   const LINK = 130, mouse = { x: -1e4, y: -1e4 };
   let w, h, dots = [];
   const size = () => {
