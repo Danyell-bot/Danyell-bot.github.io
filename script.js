@@ -1,38 +1,55 @@
 const SERVER = 'mc.ktens.me';
+const $ = id => document.getElementById(id);
 
-// copy IP buttons
-for (const id of ['copy', 'copy2']) {
-  const b = document.getElementById(id);
-  b.addEventListener('click', async () => {
-    const old = b.textContent;
-    try { await navigator.clipboard.writeText(SERVER); b.textContent = 'Copied!'; }
-    catch { b.textContent = SERVER; }
-    setTimeout(() => (b.textContent = old), 1600);
-  });
+$('copy').onclick = async e => {
+  try { await navigator.clipboard.writeText(SERVER); e.target.textContent = 'copied'; } catch { e.target.textContent = SERVER; }
+  setTimeout(() => (e.target.textContent = 'copy'), 1500);
+};
+$('burger').onclick = () => $('burger').setAttribute('aria-expanded', $('links').classList.toggle('open'));
+$('links').onclick = () => { $('links').classList.remove('open'); $('burger').setAttribute('aria-expanded', 'false'); };
+
+// live status (mcstatus.io)
+(async () => {
+  try {
+    const d = await (await fetch(`https://api.mcstatus.io/v2/status/java/${SERVER}`)).json();
+    if (!d.online) throw 0;
+    $('dot').classList.add('ok'); $('stText').textContent = 'online';
+    $('pl').textContent = `${d.players.online} / ${d.players.max}`;
+    $('ver').textContent = d.version?.name_clean || '—';
+  } catch { $('stText').textContent = 'offline'; }
+})();
+
+// enchant explorer: data comes from AdvancedEnchantments' enchantments.yml (enchants.json)
+const GEAR = {
+  Armor: /armor|helmet|chestplate|leggings|boots|elytra/i,
+  Weapons: /sword|axe|weapon|trident/i,
+  Bows: /bow|trident/i,
+  Tools: /pickaxe|shovel|hoe|tool|fishing/i,
+};
+const ORDER = ['SIMPLE', 'UNIQUE', 'ELITE', 'ULTIMATE', 'LEGENDARY', 'FABLED'];
+let data = [], gear = '';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function render() {
+  const q = $('q').value.trim().toLowerCase(), g = $('grp').value;
+  const hits = data.filter(e =>
+    (!g || e.grp === g) && (!gear || GEAR[gear].test(e.to)) &&
+    (!q || (e.name + ' ' + e.desc + ' ' + e.to).toLowerCase().includes(q)));
+  $('count').textContent = `${hits.length} of ${data.length} enchants`;
+  $('rows').innerHTML = hits.length ? hits.map(e => `<tr><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${e.grp}</span></td><td class="m">${e.max}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No enchants match.</td></tr>';
 }
 
-// mobile menu
-const burger = document.getElementById('burger'), links = document.getElementById('links');
-burger.addEventListener('click', () => burger.setAttribute('aria-expanded', links.classList.toggle('open')));
-links.addEventListener('click', () => { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
-
-// scroll reveal
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-document.querySelectorAll('.rv').forEach(el => io.observe(el));
-
-// live status via mcstatus.io (public API; falls back to "offline" text on any failure)
-(async () => {
-  const dot = document.getElementById('dot'), t = document.getElementById('stText'), v = document.getElementById('stVer'), n = document.getElementById('online');
-  try {
-    const r = await fetch(`https://api.mcstatus.io/v2/status/java/${SERVER}`);
-    const d = await r.json();
-    if (!d.online) throw 0;
-    dot.classList.add('ok');
-    t.textContent = `Online · ${d.players.online}/${d.players.max} players`;
-    v.textContent = d.version?.name_clean || '';
-    n.textContent = d.players.online;
-  } catch {
-    t.textContent = 'Server offline or unreachable';
-    n.textContent = '0';
-  }
-})();
+fetch('enchants.json').then(r => r.json()).then(d => {
+  data = d.sort((a, b) => ORDER.indexOf(a.grp) - ORDER.indexOf(b.grp) || a.name.localeCompare(b.name));
+  for (const o of ORDER) $('grp').add(new Option(`${o[0]}${o.slice(1).toLowerCase()} (${data.filter(e => e.grp === o).length})`, o));
+  $('chips').innerHTML = ['All', ...Object.keys(GEAR)].map((k, i) => `<button class="chip${i ? '' : ' on'}" data-k="${i ? k : ''}">${k}</button>`).join('');
+  $('chips').onclick = e => {
+    if (!e.target.dataset) return;
+    gear = e.target.dataset.k ?? gear;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === e.target));
+    render();
+  };
+  $('q').oninput = $('grp').onchange = render;
+  render();
+}).catch(() => { $('count').textContent = 'Could not load the enchant list.'; });
