@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KTENS — Custom Enchant PvP Minecraft Server</title>
+<meta name="description" content="KTENS is a vanilla-client Minecraft PvP server with 180+ custom enchantments, souls, crates and an auction house. Join at mc.ktens.me.">
+<meta name="theme-color" content="#faf9f5">
+<meta property="og:title" content="KTENS — Custom Enchant PvP">
+<meta property="og:description" content="180+ custom enchantments. No mods needed. Join at mc.ktens.me.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ktens.me">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.png" alt="">KTENS</a>
+    <div class="links" id="links">
+      <a href="#features">Features</a>
+      <a href="#enchants">Enchants</a>
+      <a href="#ranks">Ranks</a>
+      <a href="#join">How to join</a>
+      <a href="#commands">Commands</a>
+      <a href="#rules">Rules</a>
+    </div>
+    <a class="btn btn-primary" href="#join">Play now</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  </div>
+</nav>
+
+<main id="top">
+<!-- hero: cream -->
+<header class="hero">
+  <div class="wrap">
+    <div class="rv">
+      <span class="pill coral">Season 1 &middot; Now open</span>
+      <h1 style="margin-top:20px">Custom enchant PvP, <em>done properly.</em></h1>
+      <p class="lead">Over 180 custom enchantments, souls, crates and an auction house &mdash; on a server that runs with a completely vanilla client. No mods. No launcher. Just Minecraft.</p>
+      <div class="row">
+        <a class="btn btn-primary" href="#join">How to join</a>
+        <a class="btn btn-secondary" href="#features">See what&rsquo;s inside</a>
+      </div>
+      <div class="ip"><span id="ipText">mc.ktens.me</span><button id="copy" type="button">Copy IP</button></div>
+    </div>
+    <div class="code rv" aria-label="Live server status">
+      <div class="bar"><span class="dot on" id="dot"></span><span>ktens &mdash; live</span></div>
+      <div class="status"><span id="stText">Checking server&hellip;</span><small id="stVer"></small></div>
+<pre><span class="c-muted"># what a typical first ten minutes looks like</span>
+<span class="c-teal">/register</span> <span class="c-muted">&lt;password&gt;</span>
+<span class="c-teal">/rtp</span>                <span class="c-muted">&rarr; find your own corner of the world</span>
+<span class="c-teal">/enchanter</span>         <span class="c-muted">&rarr; spend souls on custom books</span>
+<span class="c-teal">/gkits</span>             <span class="c-muted">&rarr; claim your starter kit</span>
+
+<span class="c-amber">&#9733;</span> Fire Aspect <span class="c-coral">&rarr;</span> <span class="c-coral">Inferno IV</span>
+<span class="c-amber">&#9733;</span> Sharpness + Smite, <span class="c-coral">together</span></pre>
+    </div>
+  </div>
+</header>
+
+<!-- stats: cream card -->
+<div class="stats">
+  <div class="wrap rv">
+    <div class="stat"><b>180+</b><span>custom enchantments</span></div>
+    <div class="stat"><b>0</b><span>mods needed to play</span></div>
+    <div class="stat"><b>100</b><span>anvil level ceiling</span></div>
+    <div class="stat"><b id="online">&mdash;</b><span>players online now</span></div>
+  </div>
+</div>
+
+<!-- features: cream -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Features</span>
+      <h2>Everything a PvP server should have. Nothing it shouldn&rsquo;t.</h2>
+      <p>Built from scratch for Fabric, tuned for fair fights, and designed so your friends can join without installing a thing.</p>
+    </div>
+    <div class="grid g3">
+      <article class="fcard rv"><div class="ico">&#10022;</div><h3>Vanilla client friendly</h3><p>Menus are real chest GUIs and the art ships as a server resource pack that downloads automatically. If you can join a vanilla server, you can join ours.</p></article>
+      <article class="fcard rv"><div class="ico">&#9876;</div><h3>Balanced by design</h3><p>Damage rails cap runaway builds, so a well-timed fight beats a pile of stacked bonuses. Combat tagging stops you logging out of a losing duel.</p></article>
+      <article class="fcard rv"><div class="ico">&#10070;</div><h3>Souls economy</h3><p>Earn souls from kills, spend them on enchants and warps, trade through the auction house. A small 5% tax keeps prices healthy.</p></article>
+      <article class="fcard rv"><div class="ico">&#9638;</div><h3>Crates &amp; loot</h3><p>Open crates at spawn, find enchant books and scrolls in world chests, and try your luck at the enchanting table.</p></article>
+      <article class="fcard rv"><div class="ico">&#10043;</div><h3>Protected spawn</h3><p>WorldGuard regions keep spawn safe. New players always land at the spawn point, and logging out there brings you back to it.</p></article>
+      <article class="fcard rv"><div class="ico">&#9873;</div><h3>Huge, pre-generated world</h3><p>A Terralith world, pre-generated so exploring never stutters. <code>/rtp</code> drops you anywhere from 500 to 10,000 blocks out.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- enchants: dark mockup -->
+<section id="enchants" class="dark">
+  <div class="wrap split">
+    <div class="rv">
+      <span class="eyebrow">Custom enchantments</span>
+      <h2>180+ ways to make a fight your own.</h2>
+      <ul>
+        <li><b>Combine more.</b> Sharpness, Smite and Bane of Arthropods stack on one blade. All four protection types share one armor piece.</li>
+        <li><b>Anvil that doesn&rsquo;t say no.</b> No &ldquo;Too Expensive!&rdquo; wall &mdash; repair cost grows slowly and tops out at 100 levels, shown right in the anvil.</li>
+        <li><b>Find your tier.</b> Books come in rarities; merge, upgrade and re-roll them at the tinkerer and alchemist.</li>
+        <li><b>Clear tooltips.</b> Every enchant shows its category icon and a plain-language description in the item lore.</li>
+      </ul>
+      <div class="row" style="margin-top:32px"><a class="btn btn-primary" href="#join">Start enchanting</a><a class="btn" style="background:var(--dark-el);color:var(--on-dark)" href="#commands">Menu commands</a></div>
+    </div>
+    <div class="code rv" style="background:var(--dark-el)">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">Netherite Sword</span></div>
+<pre><span class="c-amber">Netherite Sword</span>
+<span class="c-muted">─────────────────────────</span>
+Sharpness V
+Smite V            <span class="c-muted">&larr; allowed together</span>
+Bane of Arthropods V
+<span class="c-coral">Inferno IV</span>
+<span class="c-coral">Lifesteal III</span>
+<span class="c-coral">Blind II</span>
+<span class="c-muted">─────────────────────────</span>
+<span class="c-teal">Repair cost: 62 levels</span>   <span class="c-muted">(cap 100)</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ranks: cream card -->
+<section id="ranks" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Ranks</span>
+      <h2>Everyone starts as a Player.</h2>
+      <p>Ranks show as a badge in chat and the tab list. Staff set them in-game; supporter ranks come from the store.</p>
+    </div>
+    <div class="ranks">
+      <div class="rank rv"><i style="background:#c64545">Admin</i><span>Runs the server</span></div>
+      <div class="rank rv"><i style="background:#8b5cf6">Developer</i><span>Builds the plugins</span></div>
+      <div class="rank rv"><i style="background:#d4a017">Mod</i><span>Keeps chat and PvP fair</span></div>
+      <div class="rank rv"><i style="background:#5db8a6">Helper</i><span>Here to answer questions</span></div>
+      <div class="rank rv"><i style="background:#6c8ebf">Builder</i><span>Made the spawn</span></div>
+      <div class="rank rv"><i style="background:#c64545;opacity:.85">YouTube</i><span>Content creators</span></div>
+      <div class="rank rv"><i style="background:#cc785c">VIP+</i><span>Top supporter</span></div>
+      <div class="rank rv"><i style="background:#e8a55a">VIP</i><span>Supporter</span></div>
+      <div class="rank rv"><i style="background:#6c6a64">Player</i><span>Every new arrival</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- join: cream -->
+<section id="join">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">How to join</span>
+      <h2>Four steps. About a minute.</h2>
+    </div>
+    <div class="steps">
+      <div class="step rv"><div><h3>Open Minecraft Java Edition</h3><p>Any recent version works. We accept newer clients too. No mods required.</p></div></div>
+      <div class="step rv"><div><h3>Add the server</h3><p>Multiplayer &rarr; Add Server &rarr; paste <code>mc.ktens.me</code>.</p></div></div>
+      <div class="step rv"><div><h3>Accept the resource pack</h3><p>Click <em>Yes</em> when prompted. It gives menus and enchant icons their art. Declining only leaves some icons blank.</p></div></div>
+      <div class="step rv"><div><h3>Register and play</h3><p>Type <code>/register &lt;password&gt;</code> once. Next time, <code>/login &lt;password&gt;</code>. You&rsquo;ll appear at spawn.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- commands: dark -->
+<section id="commands" class="dark">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Commands</span>
+      <h2>The ones you&rsquo;ll actually use.</h2>
+    </div>
+    <div class="cmds rv" style="color:var(--on-dark-soft)">
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/register &amp; /login</code><span>Account access</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/rtp</code><span>Random teleport</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/enchanter</code><span>Buy custom enchant books</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/tinkerer</code><span>Trade and merge books</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/alchemist</code><span>Upgrade and re-roll</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/gkits</code><span>Kits</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/warp</code><span>Your personal warp</span></div>
+      <div><code style="background:var(--dark-el);color:var(--on-dark)">/ae leaderboard</code><span>Top souls and kills</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- rules: cream -->
+<section id="rules">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Rules</span>
+      <h2>Short list. Enforced fairly.</h2>
+    </div>
+    <ol class="rules">
+      <li class="rv"><b>No cheating</b>Hacked clients, x-ray and macros that give an edge are bannable.</li>
+      <li class="rv"><b>Respect everyone</b>No harassment, hate speech or targeted toxicity in chat.</li>
+      <li class="rv"><b>No duping or exploiting</b>Found a bug? Report it to staff. Abusing it earns a reset.</li>
+      <li class="rv"><b>Don&rsquo;t combat-log</b>Leaving a fight inside 30 seconds of being tagged costs you.</li>
+      <li class="rv"><b>Grief in the wild, not near spawn</b>Protected regions are off-limits; claim your own base further out.</li>
+      <li class="rv"><b>One account per player</b>Alt accounts used to farm souls or rewards are removed.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- CTA: coral -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta rv">
+      <h2>See you at spawn.</h2>
+      <p>Your first enchant is a few minutes away. Copy the IP and jump in.</p>
+      <div class="row"><button class="btn btn-cream" type="button" id="copy2">Copy mc.ktens.me</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top"><img src="icon.png" alt="">KTENS</a>
+      <p>Custom enchant PvP on a vanilla client.<br>Not affiliated with Mojang or Microsoft.</p>
+    </div>
+    <div><h4>Play</h4><a href="#join">How to join</a><a href="#commands">Commands</a><a href="#rules">Rules</a></div>
+    <div><h4>Explore</h4><a href="#features">Features</a><a href="#enchants">Enchants</a><a href="#ranks">Ranks</a></div>
+    <div class="legal">&copy; 2026 KTENS &middot; ktens.me</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
