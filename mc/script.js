@@ -56,48 +56,56 @@ fetch('enchants.json').then(r => r.json()).then(d => {
   render();
 }).catch(() => { $('count').textContent = 'Could not load the enchant list.'; });
 
-// particle network: drifting dots joined by lines when close, and joined to the cursor
+// particle network: drifting dots joined by lines when close, and joined to the cursor.
+// Kept light on purpose: 30 fps, 1x pixel density, lines batched into 3 strokes, paused when the tab is hidden.
 (() => {
   const cv = $('net'), ctx = cv.getContext('2d');
   if (!ctx) return;
-  const still = false;      // always animated, even when the OS asks for reduced motion (it is slow and subtle)
-  const LINK = 130, mouse = { x: -1e4, y: -1e4 };
-  let w, h, dots = [];
+  const LINK = 120, L2 = LINK * LINK, STEP = 1000 / 30, mouse = { x: -1e4, y: -1e4 };
+  let w, h, dots = [], last = 0, raf = 0;
   const size = () => {
-    const r = devicePixelRatio || 1;
     w = innerWidth; h = innerHeight;
-    cv.width = w * r; cv.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-    const n = Math.min(110, Math.round(w * h / 16000));
-    while (dots.length < n) dots.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 });
+    cv.width = w; cv.height = h;
+    const n = Math.min(70, Math.round(w * h / 22000));
+    while (dots.length < n) dots.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5 });
     dots.length = n;
   };
   addEventListener('resize', size);
   addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
   addEventListener('mouseout', () => { mouse.x = mouse.y = -1e4; });
-  const line = (a, b, d) => {
-    ctx.strokeStyle = `rgba(152,164,247,${(1 - d / LINK) * .35})`;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  };
-  const frame = () => {
+  const frame = t => {
+    raf = requestAnimationFrame(frame);
+    if (t - last < STEP) return;
+    last = t;
     ctx.clearRect(0, 0, w, h);
     for (const p of dots) {
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
     }
-    ctx.fillStyle = 'rgba(180,190,255,.7)';
+    const near = [[], [], []];                                    // three brightness buckets = three strokes instead of hundreds
+    const add = (a, b, d2) => near[d2 < L2 * .33 ? 2 : d2 < L2 * .66 ? 1 : 0].push(a, b);
     for (let i = 0; i < dots.length; i++) {
       const a = dots[i];
-      ctx.beginPath(); ctx.arc(a.x, a.y, 1.6, 0, 6.283); ctx.fill();
       for (let j = i + 1; j < dots.length; j++) {
-        const d = Math.hypot(a.x - dots[j].x, a.y - dots[j].y);
-        if (d < LINK) line(a, dots[j], d);
+        const dx = a.x - dots[j].x, dy = a.y - dots[j].y, d2 = dx * dx + dy * dy;
+        if (d2 < L2) add(a, dots[j], d2);
       }
-      const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-      if (dm < LINK * 1.4) line(a, mouse, dm * LINK / (LINK * 1.4));
+      const mx = a.x - mouse.x, my = a.y - mouse.y, m2 = mx * mx + my * my;
+      if (m2 < L2 * 2) add(a, mouse, m2 / 2);
     }
-    if (!still) requestAnimationFrame(frame);
+    for (let k = 0; k < 3; k++) {
+      ctx.strokeStyle = `rgba(152,164,247,${[.12, .22, .34][k]})`;
+      ctx.beginPath();
+      for (let q = 0; q < near[k].length; q += 2) { ctx.moveTo(near[k][q].x, near[k][q].y); ctx.lineTo(near[k][q + 1].x, near[k][q + 1].y); }
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(180,190,255,.7)';
+    ctx.beginPath();
+    for (const p of dots) { ctx.moveTo(p.x + 1.6, p.y); ctx.arc(p.x, p.y, 1.6, 0, 6.283); }
+    ctx.fill();
   };
-  addEventListener('resize', () => { if (still) frame(); });
-  size(); frame();
+  const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else run(); });
+  size(); run();
 })();
