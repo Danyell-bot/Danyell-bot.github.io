@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt="">KTENS</a>
   <div class="links" id="links">
-    <a href="#enchants">Enchants</a><a href="#items">Items</a><a href="#gear">Gear &amp; crates</a><a href="#economy">Economy</a><a href="#commands">Commands</a><a href="#world">World</a><a href="#join">Join</a>
+    <a href="#enchants">Enchants &amp; items</a><a href="#gear">Gear &amp; crates</a><a href="#economy">Economy</a><a href="#commands">Commands</a><a href="#world">World</a><a href="#join">Join</a>
   </div>
   <a class="btn btn-primary" href="#join">Join server</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -43,45 +43,33 @@
   </div>
 </div></header>
 
-<section id="enchants"><div class="wrap">
+<section id="enchants"><div class="wrap"><a id="items"></a>
   <div class="head">
-    <span class="tag">Custom enchantments</span>
-    <h2>Every enchant on the server.</h2>
-    <p>Search by name or effect, then click a row to see its book. Groups set how rare a book is in crates and the enchanter: Simple, Unique, Elite, Ultimate, Legendary and Fabled. 17 more come from the Dungeons and Taverns mod (nova_structures) and can be used just like the rest.</p>
+    <span class="tag">Enchants &amp; items</span>
+    <h2>Every enchant and item on the server.</h2>
+    <p>Browse the 204 custom enchantments or every custom item: dust, scrolls, orbs, trackers, armor sets, weapons, spawn eggs, the Soul Vessel and tiered spawners. Click an enchant, or hover an item, to look at it. Names and lore are the real ones from the server and the books use the server resource pack art. Groups set how rare a book is in crates and the enchanter: Simple, Unique, Elite, Ultimate, Legendary and Fabled. 17 enchants come from the Dungeons and Taverns mod (nova_structures) and can be used just like the rest.</p>
   </div>
+  <div class="chips" id="tabs" role="tablist"></div>
   <div class="tools">
-    <input id="q" type="search" placeholder="Search e.g. lifesteal, 3x3, bow, heal&hellip;" aria-label="Search enchants">
+    <input id="q" type="search" placeholder="Search e.g. lifesteal, 3x3, bow, Koth, dust&hellip;" aria-label="Search">
     <select id="grp" aria-label="Group"><option value="">All groups</option></select>
   </div>
   <div class="chips" id="chips"></div>
   <div class="count" id="count"></div>
-  <div class="inspect enc"><div>
-  <div class="tbl"><div class="scroll">
-    <table><thead><tr><th>Enchant</th><th>Effect</th><th>Applies to</th><th>Group</th><th>Max</th></tr></thead><tbody id="rows"></tbody></table>
-  </div></div>
-  </div>
-  <aside class="viewer" id="venc"><div class="vempty">Click an enchant to see its book.</div></aside>
+  <div class="inspect enc">
+    <div>
+      <div class="tbl" id="enchtbl"><div class="scroll">
+        <table><thead><tr><th>Enchant</th><th>Effect</th><th>Applies to</th><th>Group</th><th>Max</th></tr></thead><tbody id="rows"></tbody></table>
+      </div></div>
+      <div class="slots" id="slots" role="listbox" aria-label="Custom items" hidden></div>
+    </div>
+    <aside class="viewer" id="viewer"><div class="vempty">Click an enchant to see its book.</div></aside>
   </div>
 
   <div class="g g3" style="margin-top:32px">
     <div class="card"><h3>Combine freely</h3><p>Sharpness, Smite and Bane of Arthropods work on one weapon. Protection, Fire, Blast and Projectile Protection share one armor piece.</p></div>
     <div class="card"><h3>Anvil up to level 100</h3><p>No &ldquo;Too Expensive!&rdquo;. Repair cost climbs slowly (+2 per use) and caps at 100 levels, shown in the anvil.</p></div>
     <div class="card"><h3>Enchant table</h3><p>A 30% chance that an enchant table roll gives a custom enchant. Custom books also drop from world chests.</p></div>
-  </div>
-</div></section>
-
-<section id="items"><div class="wrap">
-  <div class="head">
-    <span class="tag">Items</span>
-    <h2>Inspect the custom items.</h2>
-    <p>Every custom item except the enchant books (click an enchant above for those): dust, scrolls, orbs, trackers, armor sets, weapons, spawn eggs, the Soul Vessel and tiered spawners. Hover or tap one to look at it. Names and lore are the real ones from the server, and the books use the server resource pack art.</p>
-  </div>
-  <div class="tools"><input id="iq" type="search" placeholder="Search items, e.g. Koth, dust, tracker&hellip;" aria-label="Search items"></div>
-  <div class="chips" id="ichips"></div>
-  <div class="count" id="icount"></div>
-  <div class="inspect">
-    <div class="slots" id="slots" role="listbox" aria-label="Custom items"></div>
-    <aside class="viewer" id="vitems"></aside>
   </div>
 </div></section>
 

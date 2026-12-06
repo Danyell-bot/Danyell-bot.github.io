@@ -140,3 +140,4 @@ footer a{text-decoration:none;margin-left:20px}footer a:hover{color:var(--text)}
 .vempty{color:var(--muted);font-size:14px;padding:24px 4px;text-align:center}
 tr.pick{cursor:pointer}tr.pick:hover td,tr.pick.on td{background:rgba(152,164,247,.08)}
 @media (max-width:900px){.inspect.enc{grid-template-columns:1fr}}
+[hidden]{display:none!important}

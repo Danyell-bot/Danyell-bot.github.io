@@ -29,7 +29,8 @@ const GEAR = {
 const ORDER = ['SIMPLE', 'UNIQUE', 'ELITE', 'ULTIMATE', 'LEGENDARY', 'FABLED', 'DNT'];
 const LABEL = { DNT: 'Dungeons & Taverns' };
 const lab = o => LABEL[o] || o[0] + o.slice(1).toLowerCase();
-let data = [], gear = '';
+let data = [], gear = '', mode = 'Enchants';   // mode: 'Enchants' or an item category ('' = all items)
+const refresh = () => (mode === 'Enchants' ? render() : window.drawItems && window.drawItems());
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function render() {
@@ -52,7 +53,7 @@ fetch('enchants.json').then(r => r.json()).then(d => {
     document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === e.target));
     render();
   };
-  $('q').oninput = $('grp').onchange = render;
+  $('q').oninput = $('grp').onchange = refresh;
   render();
 }).catch(() => { $('count').textContent = 'Could not load the enchant list.'; });
 
@@ -135,31 +136,30 @@ function viewer(root) {
 }
 
 (async () => {
-  const slots = $('slots'); if (!slots) return;
+  const slots = $('slots');
   let items = [];
-  try { items = await (await fetch('items.json?v=3')).json(); } catch { slots.textContent = 'Could not load the item list.'; return; }
+  try { items = await (await fetch('items.json?v=4')).json(); } catch { $('tabs').innerHTML = ''; return; }
   items.forEach((it, n) => { it.n = n; it.text = it.name.map(r => r.t).join(''); });
+  const V = $('viewer');
+  let showFn = null;
+  const show = i => { if (!V.querySelector('.stage')) showFn = viewer(V); showFn(i); };
 
-  // enchant table: a row shows its book (books are listed here, not in the item grid)
+  // enchant books are reached from the enchant table, everything else from the item grid
   const books = new Map();
   items.filter(i => i.cat === 'Enchantment Books').forEach(i => { const k = i.text.replace(/\s+([IVXLCDM]+|\d+)$/, '').toLowerCase(); if (!books.has(k)) books.set(k, i); });
-  let showEnc = null;
-  const pick = tr => {
-    const b = books.get(tr.dataset.name.toLowerCase());
+  $('rows').addEventListener('click', e => {
+    const tr = e.target.closest('tr.pick'); if (!tr) return;
     document.querySelectorAll('#rows tr.on').forEach(x => x.classList.remove('on'));
     tr.classList.add('on');
-    if (b) { if (!$('venc').querySelector('.stage')) showEnc = viewer($('venc')); showEnc(b); } else $('venc').innerHTML = '<div class="vempty">This enchant comes from the Dungeons and Taverns mod, so it has no AE book preview.</div>';
-  };
-  $('rows').addEventListener('click', e => { const tr = e.target.closest('tr.pick'); if (tr) pick(tr); });
+    const b = books.get(tr.dataset.name.toLowerCase());
+    if (b) show(b); else V.innerHTML = '<div class="vempty">This enchant comes from the Dungeons and Taverns mod, so it has no AE book preview.</div>';
+  });
 
-  // item grid: everything except enchant books
   const list = items.filter(i => i.cat !== 'Enchantment Books');
-  const show = viewer($('vitems'));
-  let cat = '';
-  function draw() {
-    const q = $('iq').value.trim().toLowerCase();
-    const hits = list.filter(i => (!cat || i.cat === cat) && (!q || (i.text + ' ' + i.lore.map(l => l.map(r => r.t).join('')).join(' ')).toLowerCase().includes(q)));
-    $('icount').textContent = `${hits.length} of ${list.length} items`;
+  window.drawItems = () => {
+    const q = $('q').value.trim().toLowerCase();
+    const hits = list.filter(i => (mode === '' || i.cat === mode) && (!q || (i.text + ' ' + i.lore.map(l => l.map(r => r.t).join('')).join(' ')).toLowerCase().includes(q)));
+    $('count').textContent = `${hits.length} of ${list.length} items`;
     slots.innerHTML = '';
     hits.forEach(i => {
       const b = document.createElement('button');
@@ -169,13 +169,21 @@ function viewer(root) {
       slots.appendChild(b);
     });
     if (hits[0]) { slots.firstChild.classList.add('on'); show(hits[0]); }
-  }
-  const chips = $('ichips');
-  ['All', ...new Set(list.map(i => i.cat))].forEach(n => {
-    const c = document.createElement('button'); c.className = 'chip' + (n === 'All' ? ' on' : ''); c.textContent = n; c.type = 'button';
-    c.onclick = () => { cat = n === 'All' ? '' : n; chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); draw(); };
-    chips.appendChild(c);
+  };
+
+  // one tab bar: Enchants, then All items and each item category
+  const tabs = $('tabs');
+  const setMode = (m, btn) => {
+    mode = m;
+    tabs.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === btn));
+    const enc = m === 'Enchants';
+    $('enchtbl').hidden = !enc; slots.hidden = enc; $('chips').hidden = !enc; $('grp').hidden = !enc;
+    $('q').placeholder = enc ? 'Search e.g. lifesteal, 3x3, bow, heal\u2026' : 'Search items, e.g. Koth, dust, tracker\u2026';
+    if (enc) { V.innerHTML = '<div class="vempty">Click an enchant to see its book.</div>'; render(); } else drawItems();
+  };
+  [['Enchants', 'Enchants'], ['', 'All items'], ...[...new Set(list.map(i => i.cat))].map(c => [c, c])].forEach(([m, label], k) => {
+    const c = document.createElement('button'); c.className = 'chip' + (k ? '' : ' on'); c.textContent = label; c.type = 'button';
+    c.onclick = () => setMode(m, c);
+    tabs.appendChild(c);
   });
-  $('iq').oninput = draw;
-  draw();
 })();
