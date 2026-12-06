@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <nav><div class="wrap">
@@ -47,7 +47,7 @@
   <div class="head">
     <span class="tag">Custom enchantments</span>
     <h2>Every enchant on the server.</h2>
-    <p>Search by name or effect. Groups set how rare a book is in crates and the enchanter: Simple, Unique, Elite, Ultimate, Legendary and Fabled. 17 more come from the Dungeons and Taverns mod (nova_structures) and can be used just like the rest.</p>
+    <p>Search by name or effect, then click a row to see its book. Groups set how rare a book is in crates and the enchanter: Simple, Unique, Elite, Ultimate, Legendary and Fabled. 17 more come from the Dungeons and Taverns mod (nova_structures) and can be used just like the rest.</p>
   </div>
   <div class="tools">
     <input id="q" type="search" placeholder="Search e.g. lifesteal, 3x3, bow, heal&hellip;" aria-label="Search enchants">
@@ -55,9 +55,13 @@
   </div>
   <div class="chips" id="chips"></div>
   <div class="count" id="count"></div>
+  <div class="inspect enc"><div>
   <div class="tbl"><div class="scroll">
     <table><thead><tr><th>Enchant</th><th>Effect</th><th>Applies to</th><th>Group</th><th>Max</th></tr></thead><tbody id="rows"></tbody></table>
   </div></div>
+  </div>
+  <aside class="viewer" id="venc"><div class="vempty">Click an enchant to see its book.</div></aside>
+  </div>
 
   <div class="g g3" style="margin-top:32px">
     <div class="card"><h3>Combine freely</h3><p>Sharpness, Smite and Bane of Arthropods work on one weapon. Protection, Fire, Blast and Projectile Protection share one armor piece.</p></div>
@@ -70,18 +74,14 @@
   <div class="head">
     <span class="tag">Items</span>
     <h2>Inspect the custom items.</h2>
-    <p>Every custom item: enchant books, dust, scrolls, orbs, trackers, armor sets, weapons, spawn eggs, the Soul Vessel and tiered spawners. Hover or tap one to look at it. Names and lore are the real ones from the server, and the books use the server resource pack art.</p>
+    <p>Every custom item except the enchant books (click an enchant above for those): dust, scrolls, orbs, trackers, armor sets, weapons, spawn eggs, the Soul Vessel and tiered spawners. Hover or tap one to look at it. Names and lore are the real ones from the server, and the books use the server resource pack art.</p>
   </div>
   <div class="tools"><input id="iq" type="search" placeholder="Search items, e.g. Koth, dust, tracker&hellip;" aria-label="Search items"></div>
   <div class="chips" id="ichips"></div>
   <div class="count" id="icount"></div>
   <div class="inspect">
     <div class="slots" id="slots" role="listbox" aria-label="Custom items"></div>
-    <aside class="viewer" id="viewer" aria-live="polite">
-      <div class="stage" id="stage"><div class="spr" id="spr"></div></div>
-      <div class="mc" id="mc"></div>
-      <div class="recipe" id="recipe"></div>
-    </aside>
+    <aside class="viewer" id="vitems"></aside>
   </div>
 </div></section>
 

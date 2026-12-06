@@ -38,7 +38,7 @@ function render() {
     (!g || e.grp === g) && (!gear || GEAR[gear].test(e.to)) &&
     (!q || (e.name + ' ' + e.desc + ' ' + e.to).toLowerCase().includes(q)));
   $('count').textContent = `${hits.length} of ${data.length} enchants`;
-  $('rows').innerHTML = hits.length ? hits.map(e => `<tr><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${LABEL[e.grp] || e.grp}</span></td><td class="m">${e.max}</td></tr>`).join('')
+  $('rows').innerHTML = hits.length ? hits.map(e => `<tr class="pick" data-name="${esc(e.name)}"><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${LABEL[e.grp] || e.grp}</span></td><td class="m">${e.max}</td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">No enchants match.</td></tr>';
 }
 
@@ -110,55 +110,72 @@ fetch('enchants.json').then(r => r.json()).then(d => {
   size(); run();
 })();
 
-// item inspector: items.json is dumped from the server (/ae dumpitems) so names and lore match the game exactly
+// item viewer (shared by the enchant table and the item grid). items.json is dumped from the server (/ae dumpitems), so names and lore match the game.
+const SPR = i => i.sprite || i.item;
+const sprStyle = i => `background-image:url(assets/items/${SPR(i)}.png)`;
+const runs = (rs, base) => rs.length ? rs.map(r => `<span style="color:${r.c || base};${r.b ? 'font-weight:700;' : ''}${r.i ? 'font-style:italic;' : ''}${r.u ? 'text-decoration:underline;' : ''}">${esc(r.t)}</span>`).join('') : '&nbsp;';
+const cell = n => `<div class="slot"><div class="spr" style="background-image:url(assets/items/${n}.png)"></div></div>`;
+
+function viewer(root) {
+  root.innerHTML = '<div class="stage"><div class="spr"></div></div><div class="mc"></div><div class="recipe"></div>';
+  const stage = root.querySelector('.stage'), spr = root.querySelector('.spr'), mc = root.querySelector('.mc'), rec = root.querySelector('.recipe');
+  stage.addEventListener('pointermove', e => { const b = stage.getBoundingClientRect(); stage.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 50 + 'deg'); stage.style.setProperty('--rx', (.5 - (e.clientY - b.top) / b.height) * 40 + 'deg'); });
+  stage.addEventListener('pointerleave', () => { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
+  return i => {
+    spr.className = `spr ${i.sprite ? 'anim' : ''} ${i.glint ? 'glint' : ''}`;   // pack books are 8-frame animated strips
+    spr.style.backgroundImage = `url(assets/items/${SPR(i)}.png)`;
+    mc.innerHTML = `<div>${runs(i.name, '#ffffff')}</div>` + i.lore.map(l => `<div>${runs(l, '#aaaaaa')}</div>`).join('') + `<div style="color:#555">minecraft:${i.item}</div>`;
+    const t = /^spawner-t([23])$/.exec(i.id || '');
+    if (t) {
+      const mid = t[1] === '2' ? 'diamond_block' : 'netherite_block', ring = t[1] === '2' ? 'Tier 1' : 'Tier 2';
+      rec.innerHTML = `<h4>Crafting: 8 ${ring} spawners + ${mid.replace('_', ' ')}</h4><div class="rgrid">${[0, 1, 2, 3].map(() => cell('spawner')).join('')}${cell(mid)}${[0, 1, 2, 3].map(() => cell('spawner')).join('')}</div>`;
+      rec.classList.add('on');
+    } else rec.classList.remove('on');
+  };
+}
+
 (async () => {
   const slots = $('slots'); if (!slots) return;
   let items = [];
-  try { items = await (await fetch('items.json?v=2')).json(); } catch { slots.textContent = 'Could not load the item list.'; return; }
+  try { items = await (await fetch('items.json?v=3')).json(); } catch { slots.textContent = 'Could not load the item list.'; return; }
   items.forEach((it, n) => { it.n = n; it.text = it.name.map(r => r.t).join(''); });
-  const SPR = i => i.sprite || i.item;
-  const anim = i => !!i.sprite;                       // pack books are 8-frame animated strips
-  let cat = '';
-  const runs = (rs, base) => rs.length ? rs.map(r => `<span style="color:${r.c || base};${r.b ? 'font-weight:700;' : ''}${r.i ? 'font-style:italic;' : ''}${r.u ? 'text-decoration:underline;' : ''}">${esc(r.t)}</span>`).join('') : '&nbsp;';
-  const sprite = i => `<div class="spr ${anim(i) ? 'anim' : ''} ${i.glint ? 'glint' : ''}" style="background-image:url(assets/items/${SPR(i)}.png)"></div>`;
-  const cell = n => `<div class="slot"><div class="spr" style="background-image:url(assets/items/${n}.png)"></div></div>`;
 
-  function show(i) {
-    document.querySelectorAll('.slot.on').forEach(e => e.classList.remove('on'));
-    const el = slots.querySelector(`[data-n="${i.n}"]`); if (el) el.classList.add('on');
-    const s = $('spr'); s.className = `spr ${anim(i) ? 'anim' : ''} ${i.glint ? 'glint' : ''}`; s.style.backgroundImage = `url(assets/items/${SPR(i)}.png)`;
-    $('mc').innerHTML = `<div>${runs(i.name, '#ffffff')}</div>` + i.lore.map(l => `<div>${runs(l, '#aaaaaa')}</div>`).join('') + `<div style="color:#555">minecraft:${i.item}</div>`;
-    const r = $('recipe'), t = /^spawner-t([23])$/.exec(i.id || '');
-    if (t) {
-      const mid = t[1] === '2' ? 'diamond_block' : 'netherite_block', ring = t[1] === '2' ? 'Tier 1' : 'Tier 2';
-      r.innerHTML = `<h4>Crafting: 8 ${ring} spawners + ${mid.replace('_', ' ')}</h4><div class="rgrid">${[0, 1, 2, 3].map(() => cell('spawner')).join('')}${cell(mid)}${[0, 1, 2, 3].map(() => cell('spawner')).join('')}</div>`;
-      r.classList.add('on');
-    } else r.classList.remove('on');
-  }
+  // enchant table: a row shows its book (books are listed here, not in the item grid)
+  const books = new Map();
+  items.filter(i => i.cat === 'Enchantment Books').forEach(i => { const k = i.text.replace(/\s+([IVXLCDM]+|\d+)$/, '').toLowerCase(); if (!books.has(k)) books.set(k, i); });
+  let showEnc = null;
+  const pick = tr => {
+    const b = books.get(tr.dataset.name.toLowerCase());
+    document.querySelectorAll('#rows tr.on').forEach(x => x.classList.remove('on'));
+    tr.classList.add('on');
+    if (b) { if (!$('venc').querySelector('.stage')) showEnc = viewer($('venc')); showEnc(b); } else $('venc').innerHTML = '<div class="vempty">This enchant comes from the Dungeons and Taverns mod, so it has no AE book preview.</div>';
+  };
+  $('rows').addEventListener('click', e => { const tr = e.target.closest('tr.pick'); if (tr) pick(tr); });
+
+  // item grid: everything except enchant books
+  const list = items.filter(i => i.cat !== 'Enchantment Books');
+  const show = viewer($('vitems'));
+  let cat = '';
   function draw() {
     const q = $('iq').value.trim().toLowerCase();
-    const hits = items.filter(i => (!cat || i.cat === cat) && (!q || (i.text + ' ' + i.lore.map(l => l.map(r => r.t).join('')).join(' ')).toLowerCase().includes(q)));
-    $('icount').textContent = `${hits.length} of ${items.length} items`;
+    const hits = list.filter(i => (!cat || i.cat === cat) && (!q || (i.text + ' ' + i.lore.map(l => l.map(r => r.t).join('')).join(' ')).toLowerCase().includes(q)));
+    $('icount').textContent = `${hits.length} of ${list.length} items`;
     slots.innerHTML = '';
     hits.forEach(i => {
       const b = document.createElement('button');
-      b.className = 'slot'; b.dataset.n = i.n; b.type = 'button'; b.title = i.text; b.setAttribute('aria-label', i.text);
-      b.innerHTML = sprite(i);
-      b.onmouseenter = b.onfocus = b.onclick = () => show(i);
+      b.className = 'slot'; b.type = 'button'; b.title = i.text; b.setAttribute('aria-label', i.text);
+      b.innerHTML = `<div class="spr ${i.sprite ? 'anim' : ''} ${i.glint ? 'glint' : ''}" style="${sprStyle(i)}"></div>`;
+      b.onmouseenter = b.onfocus = b.onclick = () => { slots.querySelectorAll('.slot.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); show(i); };
       slots.appendChild(b);
     });
-    if (hits[0]) show(hits[0]);
+    if (hits[0]) { slots.firstChild.classList.add('on'); show(hits[0]); }
   }
   const chips = $('ichips');
-  ['All', ...new Set(items.map(i => i.cat))].forEach(n => {
+  ['All', ...new Set(list.map(i => i.cat))].forEach(n => {
     const c = document.createElement('button'); c.className = 'chip' + (n === 'All' ? ' on' : ''); c.textContent = n; c.type = 'button';
     c.onclick = () => { cat = n === 'All' ? '' : n; chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); draw(); };
     chips.appendChild(c);
   });
   $('iq').oninput = draw;
-  // tilt the big sprite towards the pointer
-  const stage = $('stage');
-  stage.addEventListener('pointermove', e => { const b = stage.getBoundingClientRect(); stage.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 50 + 'deg'); stage.style.setProperty('--rx', (.5 - (e.clientY - b.top) / b.height) * 40 + 'deg'); });
-  stage.addEventListener('pointerleave', () => { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
   draw();
 })();

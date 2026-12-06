@@ -136,3 +136,7 @@ footer a{text-decoration:none;margin-left:20px}footer a:hover{color:var(--text)}
 .rgrid .slot .spr{width:78%;height:78%}
 @media (max-width:900px){.inspect{grid-template-columns:1fr}.viewer{position:static}}
 @media (prefers-reduced-motion:reduce){.spr,.stage .spr{animation:none!important}}
+.inspect.enc{grid-template-columns:minmax(0,1fr) 330px}
+.vempty{color:var(--muted);font-size:14px;padding:24px 4px;text-align:center}
+tr.pick{cursor:pointer}tr.pick:hover td,tr.pick.on td{background:rgba(152,164,247,.08)}
+@media (max-width:900px){.inspect.enc{grid-template-columns:1fr}}
