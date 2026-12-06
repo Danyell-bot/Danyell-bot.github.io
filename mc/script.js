@@ -138,7 +138,7 @@ function viewer(root) {
 (async () => {
   const slots = $('slots');
   let items = [];
-  try { items = await (await fetch('items.json?v=10')).json(); } catch { $('tabs').innerHTML = ''; return; }
+  try { items = await (await fetch('items.json?v=11')).json(); } catch { $('tabs').innerHTML = ''; return; }
   items.forEach((it, n) => { it.n = n; it.text = it.name.map(r => r.t).join(''); });
   const V = $('viewer');
   let showFn = null;
