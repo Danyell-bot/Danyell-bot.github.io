@@ -143,3 +143,8 @@ tr.pick{cursor:pointer}tr.pick:hover td,tr.pick.on td{background:rgba(152,164,24
 [hidden]{display:none!important}
 td.v{color:var(--muted);font:500 12px var(--mono);white-space:nowrap;text-align:right}tr.pick:hover td.v,tr.pick.on td.v,tr.pick:focus-visible td.v{color:var(--accent)}
 .slot{cursor:pointer}
+
+/* v12: even feature grid, short sections */
+#features{padding:24px 0 8px}
+.g3 .card h3{margin-bottom:6px}
+.more{margin-top:18px;font-size:14.5px;color:var(--muted)}.more a{color:var(--accent)}

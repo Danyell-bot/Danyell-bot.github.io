@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KTENS — Custom Enchant PvP Minecraft Server</title>
-<meta name="description" content="KTENS: 204 custom enchantments, armor sets, crates and a souls economy on a vanilla-client Minecraft server. Join at mc.ktens.me.">
+<title>KTENS — Semi-Anarchy Minecraft Server</title>
+<meta name="description" content="KTENS: a semi-anarchy Minecraft server with 204 custom enchants and a souls economy. Join at mc.ktens.me.">
 <meta name="theme-color" content="#0f101a">
-<meta property="og:title" content="KTENS — Custom Enchant PvP">
+<meta property="og:title" content="KTENS — Semi-Anarchy">
 <meta property="og:description" content="204 custom enchantments. No mods needed. mc.ktens.me">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt="">KTENS</a>
   <div class="links" id="links">
-    <a href="#enchants">Enchants &amp; items</a><a href="#gear">Gear &amp; crates</a><a href="#economy">Economy</a><a href="#commands">Commands</a><a href="#world">World</a><a href="#join">Join</a>
+    <a href="#features">Features</a><a href="#enchants">Enchants</a><a href="wiki/">Wiki</a><a href="#join">Join</a>
   </div>
   <a class="btn btn-primary" href="#join">Join server</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -26,10 +26,10 @@
 
 <header class="hero" id="top"><div class="wrap">
   <div>
-    <span class="tag">Java 26.1.2 to latest &middot; vanilla client</span>
-    <h1>Custom enchant PvP.<br>204 enchants, zero mods.</h1>
-    <p class="lead">Fight, earn souls, open crates and build kits out of custom enchantments &mdash; all from a stock Minecraft client. Menus and icons come from a server resource pack.</p>
-    <div class="row"><a class="btn btn-primary" href="#join">How to join</a><a class="btn btn-ghost" href="#enchants">Browse enchants</a></div>
+    <span class="tag">Semi-anarchy &middot; Custom enchants &middot; Economy</span>
+    <h1>Fight. Earn souls.<br>Get stronger.</h1>
+    <p class="lead">A semi-anarchy server with 204 custom enchants and a souls economy. Play on any vanilla client.</p>
+    <div class="row"><a class="btn btn-primary" href="#join">Join server</a><a class="btn btn-ghost" href="#enchants">Browse enchants</a></div>
   </div>
   <div class="panel">
     <div class="bar"><span class="dot" id="dot"></span><span id="stText">checking&hellip;</span></div>
@@ -43,15 +43,23 @@
   </div>
 </div></header>
 
-<section id="enchants"><div class="wrap"><a id="items"></a>
-  <div class="head">
-    <span class="tag">Enchants &amp; items</span>
-    <h2>Every enchant and item on the server.</h2>
-    <p>Browse the 204 custom enchantments or every custom item players can get: dust, scrolls, orbs, trackers, the Soul Vessel and tiered spawners. Click an enchant, or an item, to view it. Names and lore are the real ones from the server and the books use the server resource pack art. Groups set how rare a book is in crates and the enchanter: Simple, Unique, Elite, Ultimate, Legendary and Fabled. 17 enchants come from the Dungeons and Taverns mod (nova_structures) and can be used just like the rest.</p>
+<section id="features"><div class="wrap">
+  <div class="g g3">
+    <div class="card"><h3>204 enchants</h3><p>Custom books for swords, bows, armor and tools.</p></div>
+    <div class="card"><h3>Souls</h3><p>Earn them from kills. Spend them on everything.</p></div>
+    <div class="card"><h3>Crates</h3><p>Five tiers at spawn, from Common to Fabled.</p></div>
+    <div class="card"><h3>Armor sets</h3><p>Seven full sets with set bonuses.</p></div>
+    <div class="card"><h3>Bosses</h3><p>Towers and dungeons with themed loot.</p></div>
+    <div class="card"><h3>Auction house</h3><p>Sell to other players for souls.</p></div>
   </div>
+  <p class="more"><a href="wiki/">Full guide on the wiki &rarr;</a></p>
+</div></section>
+
+<section id="enchants"><div class="wrap"><a id="items"></a>
+  <div class="head"><span class="tag">Enchants &amp; items</span><h2>Every enchant and item.</h2></div>
   <div class="chips" id="tabs" role="tablist"></div>
   <div class="tools">
-    <input id="q" type="search" placeholder="Search e.g. lifesteal, 3x3, bow, Koth, dust&hellip;" aria-label="Search">
+    <input id="q" type="search" placeholder="Search enchants and items&hellip;" aria-label="Search">
     <select id="grp" aria-label="Group"><option value="">All groups</option></select>
   </div>
   <div class="chips" id="chips"></div>
@@ -66,105 +74,20 @@
     <aside class="viewer" id="viewer"><div class="vempty">Click an enchant to view its item.</div></aside>
   </div>
 
-  <div class="g g3" style="margin-top:32px">
-    <div class="card"><h3>Combine freely</h3><p>Sharpness, Smite and Bane of Arthropods work on one weapon. Protection, Fire, Blast and Projectile Protection share one armor piece.</p></div>
-    <div class="card"><h3>Anvil up to level 100</h3><p>No &ldquo;Too Expensive!&rdquo;. Repair cost climbs slowly (+2 per use) and caps at 100 levels, shown in the anvil.</p></div>
-    <div class="card"><h3>Enchant table</h3><p>A 30% chance that an enchant table roll gives a custom enchant. Custom books also drop from world chests.</p></div>
-  </div>
-</div></section>
-
-<section id="gear"><div class="wrap">
-  <div class="head">
-    <span class="tag">Gear &amp; crates</span>
-    <h2>Armor sets, weapons and crates.</h2>
-    <p>Wear a full set for its set bonus. Preview them in game with <code>/armorsets</code>.</p>
-  </div>
-  <div class="g g3">
-    <div class="card"><h3>Armor sets</h3>
-      <ul class="list"><li><b>Dimensional Traveller</b></li><li><b>Koth</b></li><li><b>Phantom</b></li><li><b>Ranger</b></li><li><b>Supreme</b></li><li><b>Yeti</b></li><li><b>Yijki</b></li></ul></div>
-    <div class="card"><h3>Custom weapons</h3>
-      <ul class="list"><li><b>Dimensional Traveller weapon</b></li><li><b>Koth Sword</b></li><li><b>Koth Axe</b></li><li><b>Phantom Scythe</b></li><li><b>Ranger Bow</b></li><li><b>Supreme Fanny Pack</b></li></ul></div>
-    <div class="card"><h3>Crates</h3>
-      <ul class="list"><li><b>Common</b><span>250 souls</span></li><li><b>Rare</b></li><li><b>Epic</b></li><li><b>Mythic</b></li><li><b>Fabled</b></li></ul>
-      <p style="margin-top:14px">Crates sit at spawn and are bought with souls.</p></div>
-  </div>
-  <div class="g g2" style="margin-top:16px">
-    <div class="card"><h3>Scrolls &amp; dust</h3><p>White scrolls protect an item from being destroyed. Magic dust and black scrolls change a book&rsquo;s success rate. Orbs add enchant slots (9 max).</p></div>
-    <div class="card"><h3>Kits</h3><p><code>/gkits</code> opens the global kit menu.</p></div>
-  </div>
-  <div class="g g2" style="margin-top:16px">
-    <div class="card"><h3>Spawners</h3><p>Pick spawners up with any pickaxe and they keep their mob. Spawned mobs stack as <b>x4</b> and merge nearby (max 99). Sweeping Edge hits several at once.</p></div>
-    <div class="card"><h3>Soul Tracker &amp; boosts</h3><p>Apply a Soul Tracker to a weapon and it counts every soul that weapon earns you. A Soul Vessel moves those souls from one item to another. Vanilla XP gains get a 1.5x boost, and timed server events can raise EXP or souls further, shown as a boss bar.</p></div>
-  </div>
-</div></section>
-
-<section id="economy"><div class="wrap">
-  <div class="head">
-    <span class="tag">Economy</span>
-    <h2>Souls.</h2>
-    <p>One currency for crates, enchants, warps and the auction house.</p>
-  </div>
-  <div class="g g3">
-    <div class="card"><h3>Earn</h3><ul class="list"><li><b>Player kill</b><span>25 souls + 15% of theirs</span></li><li><b>Hostile mob</b><span>2 souls</span></li><li><b>Soul enchants</b><span>up to x2</span></li><li><b>Auction sales</b><span>no tax</span></li></ul></div>
-    <div class="card"><h3>Auction house</h3><ul class="list"><li><b>Listings per player</b><span>10</span></li><li><b>Listing time</b><span>48 hours</span></li><li><b>Open</b><span>/ah</span></li></ul></div>
-    <div class="card"><h3>Shop &amp; selling</h3><ul class="list"><li><b>Catalog</b><span>Blocks, wood, stone, colors, decor, food and more</span></li><li><b>Prices</b><span>Shift with the market every 3 in-game days</span></li><li><b>Buy</b><span>1 or a full stack</span></li><li><b>Sell</b><span>Enchants, scrolls and trackers raise the price</span></li><li><b>Tooltips</b><span>Every item shows its shop price and sell worth</span></li><li><b>Auto sell</b><span>Mob drops sell on pickup, toggle with /sell auto</span></li><li><b>Open</b><span>/shop, /sell or the Shop villager</span></li></ul></div>
-    <div class="card"><h3>Travel</h3><ul class="list"><li><b>Combat tag</b><span>30 s</span></li><li><b>Player warp</b><span>50,000 souls</span></li></ul></div>
-  </div>
-</div></section>
-
-<section id="commands"><div class="wrap">
-  <div class="head"><span class="tag">Commands</span><h2>What you can type.</h2></div>
-  <div class="panel">
-    <div class="cmd"><code>/register &lt;pw&gt;</code><span>Create your account. Next time use <code>/login &lt;pw&gt;</code>.</span></div>
-    <div class="cmd"><code>/enchanter</code><span>Buy custom enchant books with souls.</span></div>
-    <div class="cmd"><code>/tinkerer</code><span>Trade in unwanted enchants.</span></div>
-    <div class="cmd"><code>/alchemist</code><span>Upgrade and merge books.</span></div>
-    <div class="cmd"><code>/enchant &lt;name&gt;</code><span>Look up an enchantment in game.</span></div>
-    <div class="cmd"><code>/gkits</code><span>Open global kits.</span></div>
-    <div class="cmd"><code>/armorsets</code> <code>/previewsets</code><span>Preview armor sets and their bonuses.</span></div>
-    <div class="cmd"><code>/bal</code> <code>/pay &lt;player&gt; &lt;n&gt;</code><span>Check or send souls.</span></div>
-    <div class="cmd"><code>/baltop</code><span>The 10 richest players.</span></div>
-    <div class="cmd"><code>/shop</code><span>Buy vanilla items with souls. Prices move every few days. Right click buys a stack.</span></div>
-    <div class="cmd"><code>/sell</code> <code>/sell hand</code> <code>/sell auto</code><span>Sell items for souls. Enchants, scrolls and trackers add to the price. /sell auto picks which mob drops sell themselves.</span></div>
-    <div class="cmd"><code>/ah</code> <code>/ah sell &lt;price&gt;</code><span>Browse the auction house, or list the item in your hand.</span></div>
-    <div class="cmd"><code>/ah mine</code><span>Your own listings.</span></div>
-    <div class="cmd"><code>/spawn</code><span>Go to spawn.</span></div>
-    <div class="cmd"><code>/home</code> <code>/home set</code><span>Teleport to or set your home.</span></div>
-    <div class="cmd"><code>/warp</code><span>Create or visit a player warp.</span></div>
-    <div class="cmd"><code>/sidebar</code><span>Toggle the souls and kills sidebar.</span></div>
-      </div>
-</div></section>
-
-<section id="world"><div class="wrap">
-  <div class="head">
-    <span class="tag">World</span>
-    <h2>A pre-generated world full of structures.</h2>
-    <p>Server-side only. You don&rsquo;t need any of these installed.</p>
-  </div>
-  <div class="g g3">
-    <div class="card"><h3>Terrain</h3><ul class="list"><li><b>Terralith</b><span>overworld biomes</span></li><li><b>Nullscape</b><span>the End</span></li><li><b>Incendium</b><span>the Nether</span></li></ul></div>
-    <div class="card"><h3>Structures</h3><ul class="list"><li><b>YUNG&rsquo;s Better</b><span>dungeons, temples, mineshafts, strongholds, monuments, fortresses</span></li><li><b>Dungeons and Taverns</b></li><li><b>Moog&rsquo;s</b><span>voyager &amp; ocean structures, paths</span></li><li><b>Explorify</b></li></ul></div>
-    <div class="card"><h3>Server tools</h3><ul class="list"><li><b>WorldGuard</b><span>protected spawn regions</span></li><li><b>WorldEdit</b><span>staff building</span></li><li><b>Auth</b><span>/register and /login</span></li></ul></div>
-  </div>
-  <p style="margin-top:20px;font-size:14.5px">Optional on your side: JEI for recipes, Jade for block tooltips, Litematica for schematics.</p>
-</div></section>
+  </div></section>
 
 <section id="join"><div class="wrap">
-  <div class="head"><span class="tag">Join</span><h2>Four steps.</h2></div>
-  <div class="steps">
-    <div class="step"><span>Open Minecraft Java Edition (newer clients are accepted).</span></div>
-    <div class="step"><span>Multiplayer &rarr; Add Server &rarr; <code>mc.ktens.me</code></span></div>
-    <div class="step"><span>Accept the resource pack. It supplies menu art and enchant icons.</span></div>
-    <div class="step"><span><code>/register &lt;password&gt;</code> the first time, <code>/login &lt;password&gt;</code> after. You start at spawn.</span></div>
+  <div class="head"><span class="tag">Join</span><h2>Three steps.</h2></div>
+  <div class="g g3">
+    <div class="card"><h3>1. Add the server</h3><p><code>mc.ktens.me</code></p></div>
+    <div class="card"><h3>2. Accept the pack</h3><p>It adds the menu art.</p></div>
+    <div class="card"><h3>3. Register</h3><p><code>/register &lt;password&gt;</code></p></div>
   </div>
-  <div class="g g2" style="margin-top:40px;max-width:760px">
-    <div class="card"><h3>Rules</h3><ul class="list"><li>No cheats, x-ray or macros</li><li>No duping or exploits &mdash; report them</li><li>No combat logging</li><li>No harassment or hate speech</li><li>One account per player</li></ul></div>
-    <div class="card"><h3>Ranks</h3><ul class="list"><li><b>Player</b><span>everyone</span></li><li><b>VIP / VIP+</b><span>supporter</span></li><li><b>YouTube</b></li><li><b>Builder / Helper / Mod</b><span>staff</span></li><li><b>Developer / Admin</b></li></ul></div>
-  </div>
+  <p class="more">PvP and raiding are fair game. No cheats, no duping.</p>
 </div></section>
 
-<footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="#enchants">Enchants</a><a href="#commands">Commands</a><a href="#join">Join</a></span></div></footer>
+<footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="wiki/">Wiki</a><a href="wiki/credits/">Credits</a><a href="#join">Join</a></span></div></footer>
 <canvas id="net" aria-hidden="true"></canvas>
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 </body>
 </html>
