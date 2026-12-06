@@ -141,3 +141,5 @@ footer a{text-decoration:none;margin-left:20px}footer a:hover{color:var(--text)}
 tr.pick{cursor:pointer}tr.pick:hover td,tr.pick.on td{background:rgba(152,164,247,.08)}
 @media (max-width:900px){.inspect.enc{grid-template-columns:1fr}}
 [hidden]{display:none!important}
+td.v{color:var(--muted);font:500 12px var(--mono);white-space:nowrap;text-align:right}tr.pick:hover td.v,tr.pick.on td.v,tr.pick:focus-visible td.v{color:var(--accent)}
+.slot{cursor:pointer}

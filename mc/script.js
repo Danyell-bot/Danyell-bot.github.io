@@ -39,8 +39,8 @@ function render() {
     (!g || e.grp === g) && (!gear || GEAR[gear].test(e.to)) &&
     (!q || (e.name + ' ' + e.desc + ' ' + e.to).toLowerCase().includes(q)));
   $('count').textContent = `${hits.length} of ${data.length} enchants`;
-  $('rows').innerHTML = hits.length ? hits.map(e => `<tr class="pick" data-name="${esc(e.name)}"><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${LABEL[e.grp] || e.grp}</span></td><td class="m">${e.max}</td></tr>`).join('')
-    : '<tr><td colspan="5" class="empty">No enchants match.</td></tr>';
+  $('rows').innerHTML = hits.length ? hits.map(e => `<tr class="pick" tabindex="0" data-name="${esc(e.name)}"><td class="n">${esc(e.name)}</td><td>${esc(e.desc.replace(/\s*\n\s*/g, ' '))}</td><td>${esc(e.to)}</td><td><span class="r r-${e.grp}">${LABEL[e.grp] || e.grp}</span></td><td class="m">${e.max}</td><td class="v">view &rsaquo;</td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">No enchants match.</td></tr>';
 }
 
 fetch('enchants.json').then(r => r.json()).then(d => {
@@ -138,7 +138,7 @@ function viewer(root) {
 (async () => {
   const slots = $('slots');
   let items = [];
-  try { items = await (await fetch('items.json?v=4')).json(); } catch { $('tabs').innerHTML = ''; return; }
+  try { items = await (await fetch('items.json?v=10')).json(); } catch { $('tabs').innerHTML = ''; return; }
   items.forEach((it, n) => { it.n = n; it.text = it.name.map(r => r.t).join(''); });
   const V = $('viewer');
   let showFn = null;
@@ -147,13 +147,15 @@ function viewer(root) {
   // enchant books are reached from the enchant table, everything else from the item grid
   const books = new Map();
   items.filter(i => i.cat === 'Enchantment Books').forEach(i => { const k = i.text.replace(/\s+([IVXLCDM]+|\d+)$/, '').toLowerCase(); if (!books.has(k)) books.set(k, i); });
-  $('rows').addEventListener('click', e => {
+  const pickRow = e => {
     const tr = e.target.closest('tr.pick'); if (!tr) return;
     document.querySelectorAll('#rows tr.on').forEach(x => x.classList.remove('on'));
     tr.classList.add('on');
     const b = books.get(tr.dataset.name.toLowerCase());
     if (b) show(b); else V.innerHTML = '<div class="vempty">This enchant comes from the Dungeons and Taverns mod, so it has no AE book preview.</div>';
-  });
+  };
+  $('rows').addEventListener('click', pickRow);
+  $('rows').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickRow(e); } });
 
   const list = items.filter(i => i.cat !== 'Enchantment Books');
   window.drawItems = () => {
@@ -179,7 +181,7 @@ function viewer(root) {
     const enc = m === 'Enchants';
     $('enchtbl').hidden = !enc; slots.hidden = enc; $('chips').hidden = !enc; $('grp').hidden = !enc;
     $('q').placeholder = enc ? 'Search e.g. lifesteal, 3x3, bow, heal\u2026' : 'Search items, e.g. Koth, dust, tracker\u2026';
-    if (enc) { V.innerHTML = '<div class="vempty">Click an enchant to see its book.</div>'; render(); } else drawItems();
+    if (enc) { V.innerHTML = '<div class="vempty">Click an enchant to view its item.</div>'; render(); } else drawItems();
   };
   [['Enchants', 'Enchants'], ['', 'All items'], ...[...new Set(list.map(i => i.cat))].map(c => [c, c])].forEach(([m, label], k) => {
     const c = document.createElement('button'); c.className = 'chip' + (k ? '' : ' on'); c.textContent = label; c.type = 'button';
