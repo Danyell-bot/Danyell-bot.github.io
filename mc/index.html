@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <nav><div class="wrap">
@@ -70,9 +70,11 @@
   <div class="head">
     <span class="tag">Items</span>
     <h2>Inspect the custom items.</h2>
-    <p>Books, dust, scrolls, orbs, trackers, the Soul Vessel and tiered spawners. Hover or tap one to look at it: names and lore are the real ones from the server, and the books use the server resource pack art.</p>
+    <p>Every custom item: enchant books, dust, scrolls, orbs, trackers, armor sets, weapons, spawn eggs, the Soul Vessel and tiered spawners. Hover or tap one to look at it. Names and lore are the real ones from the server, and the books use the server resource pack art.</p>
   </div>
+  <div class="tools"><input id="iq" type="search" placeholder="Search items, e.g. Koth, dust, tracker&hellip;" aria-label="Search items"></div>
   <div class="chips" id="ichips"></div>
+  <div class="count" id="icount"></div>
   <div class="inspect">
     <div class="slots" id="slots" role="listbox" aria-label="Custom items"></div>
     <aside class="viewer" id="viewer" aria-live="polite">
