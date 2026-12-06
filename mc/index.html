@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt="">KTENS</a>
   <div class="links" id="links">
-    <a href="#enchants">Enchants</a><a href="#gear">Gear &amp; crates</a><a href="#economy">Economy</a><a href="#commands">Commands</a><a href="#world">World</a><a href="#join">Join</a>
+    <a href="#enchants">Enchants</a><a href="#items">Items</a><a href="#gear">Gear &amp; crates</a><a href="#economy">Economy</a><a href="#commands">Commands</a><a href="#world">World</a><a href="#join">Join</a>
   </div>
   <a class="btn btn-primary" href="#join">Join server</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -63,6 +63,23 @@
     <div class="card"><h3>Combine freely</h3><p>Sharpness, Smite and Bane of Arthropods work on one weapon. Protection, Fire, Blast and Projectile Protection share one armor piece.</p></div>
     <div class="card"><h3>Anvil up to level 100</h3><p>No &ldquo;Too Expensive!&rdquo;. Repair cost climbs slowly (+2 per use) and caps at 100 levels, shown in the anvil.</p></div>
     <div class="card"><h3>Enchant table</h3><p>A 30% chance that an enchant table roll gives a custom enchant. Custom books also drop from world chests.</p></div>
+  </div>
+</div></section>
+
+<section id="items"><div class="wrap">
+  <div class="head">
+    <span class="tag">Items</span>
+    <h2>Inspect the custom items.</h2>
+    <p>Books, dust, scrolls, orbs, trackers, the Soul Vessel and tiered spawners. Hover or tap one to look at it: names and lore are the real ones from the server, and the books use the server resource pack art.</p>
+  </div>
+  <div class="chips" id="ichips"></div>
+  <div class="inspect">
+    <div class="slots" id="slots" role="listbox" aria-label="Custom items"></div>
+    <aside class="viewer" id="viewer" aria-live="polite">
+      <div class="stage" id="stage"><div class="spr" id="spr"></div></div>
+      <div class="mc" id="mc"></div>
+      <div class="recipe" id="recipe"></div>
+    </aside>
   </div>
 </div></section>
 

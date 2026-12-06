@@ -109,3 +109,30 @@ footer a{text-decoration:none;margin-left:20px}footer a:hover{color:var(--text)}
 
 /* particle network background */
 #net{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* item inspector */
+.inspect{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.slot{aspect-ratio:1;background:#2b2b35;border:2px solid;border-color:#15151c #4a4a58 #4a4a58 #15151c;display:grid;place-items:center;cursor:pointer;padding:0;position:relative}
+.slot:hover,.slot.on{background:#3a3a4a;outline:2px solid var(--accent);outline-offset:-2px}
+.slot .spr{width:70%;height:70%}
+.spr{image-rendering:pixelated;background-repeat:no-repeat;background-size:contain;background-position:center}
+.spr.anim{background-size:100% 800%;background-position:0 0;animation:fr 1.2s steps(8,jump-none) infinite}
+@keyframes fr{to{background-position:0 100%}}
+.spr.glint{filter:drop-shadow(0 0 4px rgba(200,140,255,.85))}
+.viewer{position:sticky;top:80px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:18px}
+.stage{height:190px;display:grid;place-items:center;perspective:600px;background:radial-gradient(circle at 50% 60%,rgba(152,164,247,.16),transparent 65%);border-radius:10px}
+.stage .spr{width:140px;height:140px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .08s linear;animation-name:fr,bob;animation-duration:1.2s,3s;animation-iteration-count:infinite,infinite}
+.stage .spr:not(.anim){animation-name:bob;animation-duration:3s}
+.stage .spr.anim{animation-timing-function:steps(8,jump-none),ease-in-out}
+@keyframes bob{50%{translate:0 -6px}}
+.mc{font:400 14px/1.35 var(--mono);background:#100010;border:2px solid #25006e;border-radius:3px;padding:8px 10px;box-shadow:inset 0 0 0 1px #3c0a8a;min-height:60px}
+.mc div{min-height:1.35em;white-space:pre-wrap}
+.recipe{display:none}
+.recipe.on{display:block}
+.recipe h4{font:500 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:repeat(3,44px);gap:3px;width:max-content}
+.rgrid .slot{cursor:default;width:44px;aspect-ratio:1}
+.rgrid .slot .spr{width:78%;height:78%}
+@media (max-width:900px){.inspect{grid-template-columns:1fr}.viewer{position:static}}
+@media (prefers-reduced-motion:reduce){.spr,.stage .spr{animation:none!important}}

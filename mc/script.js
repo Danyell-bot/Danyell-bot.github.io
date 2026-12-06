@@ -109,3 +109,54 @@ fetch('enchants.json').then(r => r.json()).then(d => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else run(); });
   size(); run();
 })();
+
+// item inspector: items.json is dumped from the server (/ae dumpitems) so names and lore match the game exactly
+(async () => {
+  const slots = $('slots'); if (!slots) return;
+  let items = [];
+  try { items = await (await fetch('items.json?v=1')).json(); } catch { slots.textContent = 'Could not load the item list.'; return; }
+  const SPR = i => i.sprite || i.item;
+  const anim = i => !!i.sprite;                       // pack books are 8-frame animated strips
+  const CATS = { Books: i => i.id === 'book', 'Dust & scrolls': i => /dust|scroll|randomizer|slot|name-tag/.test(i.id), 'Orbs & trackers': i => /orb|trak|tracker/.test(i.id), 'Souls': i => /soul/.test(i.id), Spawners: i => /spawner/.test(i.id) };
+  let cat = '', cur = null;
+  const runs = (rs, base) => rs.length ? rs.map(r => `<span style="color:${r.c || base};${r.b ? 'font-weight:700;' : ''}${r.i ? 'font-style:italic;' : ''}${r.u ? 'text-decoration:underline;' : ''}">${esc(r.t)}</span>`).join('') : '&nbsp;';
+  const sprite = (i, extra = '') => `<div class="spr ${anim(i) ? 'anim' : ''} ${i.glint ? 'glint' : ''} ${extra}" style="background-image:url(assets/items/${SPR(i)}.png)"></div>`;
+  const cell = n => `<div class="slot"><div class="spr" style="background-image:url(assets/items/${n}.png)"></div></div>`;
+
+  function show(i) {
+    cur = i;
+    document.querySelectorAll('.slot.on').forEach(e => e.classList.remove('on'));
+    const el = slots.querySelector(`[data-id="${i.id}-${i.label}"]`); if (el) el.classList.add('on');
+    const s = $('spr'); s.className = `spr ${anim(i) ? 'anim' : ''} ${i.glint ? 'glint' : ''}`; s.style.backgroundImage = `url(assets/items/${SPR(i)}.png)`;
+    $('mc').innerHTML = `<div>${runs(i.name, '#ffffff')}</div>` + i.lore.map(l => `<div>${runs(l, '#aaaaaa')}</div>`).join('') + `<div style="color:#555">minecraft:${i.item}</div>`;
+    const r = $('recipe');
+    const t = /^spawner-t([23])$/.exec(i.id);
+    if (t) {
+      const mid = t[1] === '2' ? 'diamond_block' : 'netherite_block', ring = t[1] === '2' ? 'Tier 1' : 'Tier 2';
+      r.innerHTML = `<h4>Crafting: 8 ${ring} spawners + ${mid.replace('_', ' ')}</h4><div class="rgrid">${[0, 1, 2, 3].map(() => cell('spawner')).join('')}${cell(mid)}${[0, 1, 2, 3].map(() => cell('spawner')).join('')}</div>`;
+      r.classList.add('on');
+    } else r.classList.remove('on');
+  }
+  function draw() {
+    slots.innerHTML = '';
+    items.filter(i => !cat || CATS[cat](i)).forEach(i => {
+      const b = document.createElement('button');
+      b.className = 'slot'; b.dataset.id = `${i.id}-${i.label}`; b.type = 'button'; b.title = i.label; b.setAttribute('aria-label', i.label);
+      b.innerHTML = sprite(i);
+      b.onmouseenter = b.onfocus = b.onclick = () => show(i);
+      slots.appendChild(b);
+    });
+    const first = items.find(i => !cat || CATS[cat](i)); if (first) show(first);
+  }
+  const chips = $('ichips');
+  ['All', ...Object.keys(CATS)].forEach(n => {
+    const c = document.createElement('button'); c.className = 'chip' + (n === 'All' ? ' on' : ''); c.textContent = n; c.type = 'button';
+    c.onclick = () => { cat = n === 'All' ? '' : n; chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); draw(); };
+    chips.appendChild(c);
+  });
+  // tilt the big sprite towards the pointer
+  const stage = $('stage');
+  stage.addEventListener('pointermove', e => { const b = stage.getBoundingClientRect(); stage.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 50 + 'deg'); stage.style.setProperty('--rx', (.5 - (e.clientY - b.top) / b.height) * 40 + 'deg'); });
+  stage.addEventListener('pointerleave', () => { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
+  draw();
+})();
