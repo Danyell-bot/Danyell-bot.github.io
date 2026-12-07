@@ -115,3 +115,8 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 @keyframes bob2{50%{transform:scale(1.28) translateY(-10px)}}
 #cname{margin:44px 0 0;padding:0}
 .cbtn img{image-rendering:auto}
+
+.cwrap.one{grid-template-columns:minmax(0,1fr) 420px}.cbig{width:min(70%,340px);image-rendering:auto;margin:auto;display:block;animation:bob3 4s ease-in-out infinite}
+@keyframes bob3{50%{transform:translateY(-10px)}}.cstage{align-items:center}
+.cdrops,.kgrid{scrollbar-width:none}.cdrops::-webkit-scrollbar,.kgrid::-webkit-scrollbar{display:none}
+.ens{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px;color:var(--muted)}.ens span{white-space:nowrap}
