@@ -100,3 +100,4 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 .cdrops{max-height:none;height:100%}
 .rw{display:flex;align-items:center;gap:10px}.rw>span:last-child{min-width:0}
 .cdrops td:last-child{white-space:nowrap;text-align:right}.cdrops th:last-child{text-align:right}
+.cstage{overflow:visible}.crow{gap:56px}.cbtn{flex:none;width:120px}.cbtn.on{position:relative;z-index:1}.cdrops{position:relative;z-index:2}
