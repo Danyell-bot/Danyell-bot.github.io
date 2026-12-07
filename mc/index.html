@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt="">KTENS</a>
   <div class="links" id="links">
-    <a href="#features">Features</a><a href="#enchants">Enchants</a><a href="wiki/">Wiki</a><a href="#join">Join</a>
+    <a href="wiki/">Wiki</a><a href="#join">Join</a>
   </div>
   <a class="btn btn-primary" href="#join">Join server</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -29,7 +29,7 @@
     <span class="tag">Semi-anarchy &middot; Custom enchants &middot; Economy</span>
     <h1>Fight. Earn souls.<br>Get stronger.</h1>
     <p class="lead">A semi-anarchy server with 204 custom enchants and a souls economy. Play on any vanilla client.</p>
-    <div class="row"><a class="btn btn-primary" href="#join">Join server</a><a class="btn btn-ghost" href="#enchants">Browse enchants</a></div>
+    <div class="row"><a class="btn btn-primary" href="#join">Join server</a><a class="btn btn-ghost" href="wiki/">Browse wiki</a></div>
   </div>
   <div class="panel">
     <div class="bar"><span class="dot" id="dot"></span><span id="stText">checking&hellip;</span></div>
@@ -44,50 +44,33 @@
 </div></header>
 
 <section id="features"><div class="wrap">
-  <div class="g g3">
-    <div class="card"><h3>204 enchants</h3><p>Custom books for swords, bows, armor and tools.</p></div>
-    <div class="card"><h3>Souls</h3><p>Earn them from kills. Spend them on everything.</p></div>
-    <div class="card"><h3>Crates</h3><p>Five tiers at spawn, from Common to Fabled.</p></div>
-    <div class="card"><h3>Armor sets</h3><p>Seven full sets with set bonuses.</p></div>
-    <div class="card"><h3>Bosses</h3><p>Towers and dungeons with themed loot.</p></div>
-    <div class="card"><h3>Auction house</h3><p>Sell to other players for souls.</p></div>
+  <div class="g g6">
+    <div class="card"><h3>204 enchants</h3><p>Books for every gear piece.</p></div>
+    <div class="card"><h3>Souls</h3><p>Earn from kills, spend anywhere.</p></div>
+    <div class="card"><h3>Armor sets</h3><p>Seven sets with bonuses.</p></div>
+    <div class="card"><h3>Bosses</h3><p>Towers and dungeons.</p></div>
+    <div class="card"><h3>Auction house</h3><p>Trade for souls.</p></div>
+    <div class="card"><h3>PvP</h3><p>Raiding is fair game.</p></div>
   </div>
-  <p class="more"><a href="wiki/">Full guide on the wiki &rarr;</a></p>
 </div></section>
 
-<section id="enchants"><div class="wrap"><a id="items"></a>
-  <div class="head"><span class="tag">Enchants &amp; items</span><h2>Every enchant and item.</h2></div>
-  <div class="chips" id="tabs" role="tablist"></div>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Search enchants and items&hellip;" aria-label="Search">
-    <select id="grp" aria-label="Group"><option value="">All groups</option></select>
+<section id="crates"><div class="wrap">
+  <div class="stage" id="stage">
+    <div class="cr-row" id="crrow" role="tablist" aria-label="Crates"></div>
+    <div class="cr-info"><div class="cr-name" id="crname"></div><div class="cr-price" id="crprice"></div></div>
   </div>
-  <div class="chips" id="chips"></div>
-  <div class="count" id="count"></div>
-  <div class="inspect enc">
-    <div>
-      <div class="tbl" id="enchtbl"><div class="scroll">
-        <table><thead><tr><th>Enchant</th><th>Effect</th><th>Applies to</th><th>Group</th><th>Max</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-      </div></div>
-      <div class="slots" id="slots" role="listbox" aria-label="Custom items" hidden></div>
-    </div>
-    <aside class="viewer" id="viewer"><div class="vempty">Click an enchant to view its item.</div></aside>
-  </div>
-
-  </div></section>
+  <div class="drops panel"><div class="bar">Top drops</div><ul id="crdrops"></ul></div>
+</div></section>
 
 <section id="join"><div class="wrap">
-  <div class="head"><span class="tag">Join</span><h2>Three steps.</h2></div>
-  <div class="g g3">
-    <div class="card"><h3>1. Add the server</h3><p><code>mc.ktens.me</code></p></div>
-    <div class="card"><h3>2. Accept the pack</h3><p>It adds the menu art.</p></div>
-    <div class="card"><h3>3. Register</h3><p><code>/register &lt;password&gt;</code></p></div>
+  <div class="joinbar">
+    <div><span class="tag">Join</span><h2>Three steps.</h2></div>
+    <ol class="js"><li>Add <code>mc.ktens.me</code></li><li>Accept the pack</li><li><code>/register &lt;password&gt;</code></li></ol>
   </div>
-  <p class="more">PvP and raiding are fair game. No cheats, no duping.</p>
 </div></section>
 
 <footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="wiki/">Wiki</a><a href="wiki/credits/">Credits</a><a href="#join">Join</a></span></div></footer>
 <canvas id="net" aria-hidden="true"></canvas>
-<script src="script.js?v=12"></script>
+<script src="script.js?v=13"></script>
 </body>
 </html>
