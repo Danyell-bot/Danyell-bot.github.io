@@ -108,3 +108,9 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 .kbtn:hover{border-color:var(--line2);transform:translateY(-2px)}.kbtn.on{border-color:var(--accent);color:var(--text);background:var(--bg2)}
 .kp{padding:6px 16px 16px}.kh{padding:14px 0 6px;font-size:18px}.kh small{color:var(--muted);font:500 12px var(--mono);margin-left:8px}
 .kr{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.kr .in{font-weight:600}.kc{font:500 11px var(--mono);color:var(--muted);margin-left:8px}
+.cwrap{grid-template-columns:minmax(0,1fr) 400px}
+.cstage{overflow:hidden;justify-content:center;gap:0}
+.crow{margin:0;gap:1%;justify-content:center;align-items:center;padding:0 2%}
+.cbtn{width:18%;flex:none}.cbtn.on{transform:scale(1.28);animation:bob2 3s ease-in-out infinite}
+@keyframes bob2{50%{transform:scale(1.28) translateY(-10px)}}
+#cname{margin:44px 0 0;padding:0}
