@@ -81,7 +81,8 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 .crow{display:flex;justify-content:center;align-items:flex-end;gap:2px}
 .cbtn{background:none;border:0;padding:0;cursor:pointer;width:19%;filter:saturate(.55) brightness(.7);transform:scale(.8);transition:.2s}
 .cbtn:hover{filter:saturate(.9) brightness(.9)}
-.cbtn.on{filter:none;transform:scale(1.18) translateY(-6px);animation:bob 3s ease-in-out infinite}
+.cbtn.on{filter:none;transform:scale(1.18) translateY(-6px);animation:bfloat 3s ease-in-out infinite}
+@keyframes bfloat{50%{transform:translateY(-6px)}}
 .cbtn img{width:100%;image-rendering:pixelated;display:block}
 @keyframes bob{50%{transform:scale(1.18) translateY(-12px)}}
 #cname{margin-top:26px;font:600 24px var(--sans)}#cname small{display:block;margin-top:2px;font:500 13px var(--mono);color:var(--muted)}
@@ -121,3 +122,8 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 .cdrops,.kgrid{scrollbar-width:none}.cdrops::-webkit-scrollbar,.kgrid::-webkit-scrollbar{display:none}
 .ens{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px;color:var(--muted)}.ens span{white-space:nowrap}
 .itm .ens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 14px;margin-top:8px}
+.bimg{display:block;margin:6px auto;max-height:180px;image-rendering:pixelated;animation:bfloat 3s ease-in-out infinite}
+@keyframes bfloat{50%{transform:translateY(-6px)}}
+.card.bc{display:flex;flex-direction:column;align-items:center;text-align:center}
+.card.bc img{height:96px;image-rendering:pixelated;margin-bottom:6px;transition:transform .2s}
+.card.bc:hover img{transform:translateY(-4px) scale(1.05)}
