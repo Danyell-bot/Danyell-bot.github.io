@@ -120,3 +120,4 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 @keyframes bob3{50%{transform:translateY(-10px)}}.cstage{align-items:center}
 .cdrops,.kgrid{scrollbar-width:none}.cdrops::-webkit-scrollbar,.kgrid::-webkit-scrollbar{display:none}
 .ens{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px;color:var(--muted)}.ens span{white-space:nowrap}
+.itm .ens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 14px;margin-top:8px}
