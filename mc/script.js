@@ -72,24 +72,3 @@ $('links').onclick = () => { $('links').classList.remove('open'); $('burger').se
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else run(); });
   size(); run();
 })();
-
-// crates showcase: floating cubes, click one to see its top drops (crates.json is generated from the server's crates.yml)
-(async () => {
-  const row = $('crrow');
-  if (!row) return;
-  let list = [];
-  try { list = await (await fetch('crates.json?v=13')).json(); } catch { return; }
-  const shade = (hex, k) => '#' + hex.slice(1).match(/../g).map(x => Math.max(0, Math.min(255, Math.round(parseInt(x, 16) * k))).toString(16).padStart(2, '0')).join('');
-  const cube = c => `<svg viewBox="0 0 100 110" aria-hidden="true"><polygon points="50,6 92,28 50,50 8,28" fill="${shade(c, 1.25)}"/><polygon points="8,28 50,50 50,100 8,78" fill="${c}"/><polygon points="92,28 50,50 50,100 92,78" fill="${shade(c, .6)}"/><path d="M8,28 50,50 92,28M50,50V100" stroke="rgba(0,0,0,.35)" stroke-width="2" fill="none"/><rect x="42" y="56" width="16" height="12" rx="2" fill="${shade(c, 1.5)}" transform="skewY(0)"/></svg>`;
-  const pick = i => {
-    const c = list[i];
-    row.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
-    $('crname').textContent = c.name;
-    $('crname').style.color = c.color;
-    $('crprice').textContent = c.price.toLocaleString() + ' souls';
-    $('crdrops').innerHTML = c.drops.map(d => `<li class="d-${d.r}"><span>${d.n.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]))}</span><b>${d.p}%</b></li>`).join('');
-  };
-  row.innerHTML = list.map((c, i) => `<button type="button" role="tab" aria-label="${c.name}" style="--d:${i * .35}s">${cube(c.color)}</button>`).join('');
-  row.onclick = e => { const b = e.target.closest('button'); if (b) pick([...row.children].indexOf(b)); };
-  pick(2);
-})();
