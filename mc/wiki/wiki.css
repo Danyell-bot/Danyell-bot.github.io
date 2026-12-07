@@ -90,3 +90,4 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 .cdrops th{position:sticky;top:0}
 @media(max-width:1100px){.cwrap{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.cbtn.on{animation:none}}
+.two{table-layout:fixed}.two th:first-child{width:34%}
