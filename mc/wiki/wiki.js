@@ -65,4 +65,11 @@
     cb.forEach(b => b.onclick = () => pick(b));
     pick(document.querySelector('.cbtn.on'));
   }
+
+  // kits: pick a kit, its contents show beside the list
+  const kb = document.querySelectorAll('.kbtn');
+  kb.forEach(b => b.onclick = () => {
+    kb.forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.kp').forEach(p => p.hidden = p.id !== b.dataset.k);
+  });
 })();
