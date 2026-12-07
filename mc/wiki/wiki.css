@@ -114,3 +114,4 @@ main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;tex
 .cbtn{width:18%;flex:none}.cbtn.on{transform:scale(1.28);animation:bob2 3s ease-in-out infinite}
 @keyframes bob2{50%{transform:scale(1.28) translateY(-10px)}}
 #cname{margin:44px 0 0;padding:0}
+.cbtn img{image-rendering:auto}
