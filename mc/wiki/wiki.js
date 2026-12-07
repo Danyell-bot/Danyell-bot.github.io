@@ -51,4 +51,18 @@
       apply();
     };
   }
+
+  // crates: pick a crate, its drops show beside it
+  const cb = document.querySelectorAll('.cbtn');
+  if (cb.length) {
+    const pick = b => {
+      cb.forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.cp').forEach(p => {
+        p.hidden = p.id !== b.dataset.c;
+        if (!p.hidden) $('cname').innerHTML = p.dataset.name + '<small>' + p.dataset.price + '</small>';
+      });
+    };
+    cb.forEach(b => b.onclick = () => pick(b));
+    pick(document.querySelector('.cbtn.on'));
+  }
 })();

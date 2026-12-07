@@ -75,3 +75,18 @@ footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-si
 .price{font:500 13px var(--mono);color:var(--muted);margin-left:10px;letter-spacing:0}
 a.cmd{text-decoration:none}a.cmd code{color:var(--accent);border-color:var(--line2)}a.cmd:hover code{border-color:var(--accent)}
 main p a.el,main li a.el,main .lead a.el,.tip a.el{text-decoration:underline;text-decoration-color:rgba(152,164,247,.4);text-underline-offset:3px}
+
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start;margin-top:14px}
+.cstage{background:radial-gradient(ellipse at 50% 30%,#23264a,var(--panel) 70%);border:1px solid var(--line);border-radius:14px;padding:34px 12px 22px;text-align:center}
+.crow{display:flex;justify-content:center;align-items:flex-end;gap:2px}
+.cbtn{background:none;border:0;padding:0;cursor:pointer;width:19%;filter:saturate(.55) brightness(.7);transform:scale(.8);transition:.2s}
+.cbtn:hover{filter:saturate(.9) brightness(.9)}
+.cbtn.on{filter:none;transform:scale(1.18) translateY(-6px);animation:bob 3s ease-in-out infinite}
+.cbtn img{width:100%;image-rendering:pixelated;display:block}
+@keyframes bob{50%{transform:scale(1.18) translateY(-12px)}}
+#cname{margin-top:26px;font:600 24px var(--sans)}#cname small{display:block;margin-top:2px;font:500 13px var(--mono);color:var(--muted)}
+.cdrops{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.cdrops .tw{border:0;margin:0;border-radius:0}
+.cdrops th{position:sticky;top:0}
+@media(max-width:1100px){.cwrap{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.cbtn.on{animation:none}}
