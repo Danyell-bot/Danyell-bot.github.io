@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guess the Song · ktens.me</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com; style-src 'unsafe-inline'; img-src https: data:; media-src https:; base-uri 'none'; form-action 'none'">
 <style>:root{--radius:.625rem;--bg:#fff;--fg:#0a0a0a;--card:#fff;--primary:#3c8fc3;--primary-fg:#fafafa;--secondary:#f6f5f4;--muted:#f5f5f5;--mute:#737373;--line:#e5e5e5;--ring:#a1a1a1;--good:#16a34a;--bad:#bc0404;--seg:#e5e5e5;--seg-used:#c9c9c9}
 @media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fff;--card:#171717;--primary:#fff;--primary-fg:#171717;--secondary:#262626;--muted:#262626;--mute:#a1a1a1;--line:#ffffff1a;--ring:#737373;--good:#4ade80;--bad:#dd8280;--seg:#262626;--seg-used:#525252}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -35,24 +37,30 @@ button.p,button.on{background:var(--primary);color:var(--primary-fg);border-colo
 .reveal{display:flex;gap:12px;align-items:center}.reveal img{width:84px;height:84px;border-radius:8px}
 .reveal b{display:block}.good{color:var(--good)}.bad{color:var(--bad)}
 pre{background:var(--muted);border-radius:8px;padding:10px;margin:8px 0;white-space:pre-wrap}
-.err{color:var(--bad);min-height:1.4em;margin:8px 0 0}[hidden]{display:none!important}</style></head><body><header class="top"><div class="wrap"><a class="brand" href="/games/"><span class="logo">▶</span>Games</a><nav class="nav"><a href="/games/">All games</a></nav></div></header><main>
+.err{color:var(--bad);min-height:1.4em;margin:8px 0 0}[hidden]{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:999px;padding:7px 14px;font-size:.9rem}
+details.adv{margin-bottom:14px}details.adv summary{cursor:pointer;font-weight:600;padding:8px 0}
+.legal{margin-top:28px;font-size:.8rem;color:var(--mute);text-align:center}.legal a{margin:0 6px}
+</style></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="/games/"><span class="logo">▶</span>Games</a><nav class="nav"><a href="/games/">All games</a></nav></div></header><main>
 <h1>🎧 Guess the Song</h1><p class="sub">Hear a short snippet. Each wrong guess or skip unlocks more. Earlier guesses score more.</p>
 
 <section id="setup">
- <div class="panel">
-  <div class="tabs"><button id="t-search" class="on">Search</button><button id="t-list">My song list</button></div>
-  <div id="p-search"><label>Artists, genres or keywords<small>Comma-separated. Each one pulls up to 50 songs. e.g. <i>Daft Punk, 90s hip hop, Taylor Swift</i></small></label>
-   <input id="queries" placeholder="Daft Punk, 90s hip hop"></div>
-  <div id="p-list" hidden><label>Your songs, one per line<small>Format: <i>Artist - Title</i>. Songs without a preview on Apple Music are skipped.</small></label>
-   <textarea id="list" placeholder="Queen - Bohemian Rhapsody&#10;Kendrick Lamar - HUMBLE."></textarea></div>
+ <div class="panel" id="p-preset">
+  <label>Pick your music<small>Choose one or more. None selected = everything.</small></label>
+  <div class="chips" id="chips"></div>
+  <label>Rounds</label><input id="rounds" type="number" min="1" max="50">
  </div>
- <div class="panel">
-  <div class="row"><div><label>Rounds</label><input id="rounds" type="number" min="1" max="50"></div>
-   <div><label>Answering</label><select id="mode"><option value="type">Type to search</option><option value="choice">Multiple choice</option></select></div></div>
-  <label>Snippet lengths (seconds)<small>Comma-separated; one step per guess. Max 30 each.</small></label><input id="steps">
-  <label>Store country<small>Changes which catalogue is searched.</small></label>
-  <select id="country"><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option><option>ES</option><option>MX</option><option>BR</option><option>JP</option><option>KR</option><option>PH</option></select>
- </div>
+ <details class="adv" id="adv"><summary>Advanced</summary>
+  <div class="panel">
+   <div class="tabs"><button id="t-preset" class="on">Presets</button><button id="t-search">Custom search</button><button id="t-list">My song list</button></div>
+   <div id="p-search" hidden><label>Artists, genres or keywords<small>Comma-separated. e.g. <i>Daft Punk, 90s hip hop</i></small></label><input id="queries" placeholder="Daft Punk, 90s hip hop"></div>
+   <div id="p-list" hidden><label>Your songs, one per line<small>Format: <i>Artist - Title</i>. Songs without a preview are skipped.</small></label><textarea id="list" placeholder="Queen - Bohemian Rhapsody&#10;Kendrick Lamar - HUMBLE."></textarea></div>
+   <label>Snippet lengths (seconds)<small>Comma-separated, one step per guess. Default: 0.1, 0.5, 1, 3, then +1s each.</small></label><input id="steps">
+   <label>Catalogue country<small>"All" mixes several countries' catalogues.</small></label>
+   <select id="country"><option value="ALL">All</option><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option><option>ES</option><option>MX</option><option>BR</option><option>JP</option></select>
+  </div>
+ </details>
  <button class="p" id="start" style="width:100%">Start game</button>
  <button id="share" style="width:100%;margin-top:8px">Copy link to these settings</button>
  <p class="err" id="err"></p>
@@ -72,53 +80,81 @@ pre{background:var(--muted);border-radius:8px;padding:10px;margin:8px 0;white-sp
  <div class="panel"><h1 id="final"></h1><pre id="grid"></pre>
   <div class="row"><button class="p" id="again">Play again</button><button id="copy">Copy result</button><button id="back">Settings</button></div></div>
 </section>
+<p class="legal"><a href="/games/privacy/">Privacy</a>·<a href="/games/terms/">Terms</a>·Song previews and info provided by Apple. Not affiliated with Apple or any artist.</p>
 </main>
 <script>
-const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:10,mode:"type",steps:"1,2,4,8,16",country:"US",src:"search"};
+const PRESETS={
+ pop:{n:"Pop",c:"US",a:["Taylor Swift","Ariana Grande","Dua Lipa","Ed Sheeran","Billie Eilish","Harry Styles","Katy Perry","Bruno Mars","Justin Bieber","Olivia Rodrigo","The Weeknd","Lady Gaga","Sabrina Carpenter","Miley Cyrus","Shawn Mendes","Selena Gomez"]},
+ rock:{n:"Rock",c:"US",a:["Queen","Nirvana","Foo Fighters","Led Zeppelin","AC/DC","The Beatles","Red Hot Chili Peppers","Green Day","U2","Pink Floyd","Arctic Monkeys","Imagine Dragons","Guns N' Roses","The Rolling Stones","Coldplay","Linkin Park"]},
+ hiphop:{n:"Hip-Hop",c:"US",a:["Drake","Kendrick Lamar","Eminem","Kanye West","Travis Scott","J. Cole","Jay-Z","Post Malone","Nicki Minaj","Cardi B","50 Cent","Lil Wayne","Tyler, The Creator","2Pac","The Notorious B.I.G.","Snoop Dogg"]},
+ rnb:{n:"R&B",c:"US",a:["Beyoncé","Rihanna","SZA","Usher","Alicia Keys","Chris Brown","Frank Ocean","Mary J. Blige","Whitney Houston","Daniel Caesar","H.E.R.","Destiny's Child","Aaliyah","Brandy","Jhené Aiko","Miguel"]},
+ country:{n:"Country",c:"US",a:["Luke Combs","Morgan Wallen","Johnny Cash","Dolly Parton","Shania Twain","Zach Bryan","Carrie Underwood","Kenny Chesney","Blake Shelton","Chris Stapleton","Garth Brooks","Luke Bryan","Willie Nelson","Tim McGraw","Lainey Wilson","Keith Urban"]},
+ edm:{n:"Electronic",c:"US",a:["Daft Punk","Calvin Harris","Avicii","David Guetta","Martin Garrix","Skrillex","Marshmello","The Chainsmokers","Kygo","Swedish House Mafia","Zedd","Deadmau5","Disclosure","Diplo","Tiësto","Alesso"]},
+ latin:{n:"Latin",c:"MX",a:["Bad Bunny","Shakira","J Balvin","Karol G","Daddy Yankee","Luis Fonsi","Maluma","Ozuna","Rosalía","Enrique Iglesias","Anitta","Peso Pluma","Becky G","Romeo Santos","Rauw Alejandro","Feid"]},
+ kpop:{n:"K-Pop",c:"US",a:["BTS","BLACKPINK","Stray Kids","TWICE","NewJeans","SEVENTEEN","PSY","EXO","aespa","IVE","ENHYPEN","ITZY","LE SSERAFIM","TOMORROW X TOGETHER","Red Velvet","Girls' Generation"]},
+ metal:{n:"Metal",c:"US",a:["Metallica","Iron Maiden","Black Sabbath","Slipknot","Megadeth","Pantera","System Of A Down","Avenged Sevenfold","Disturbed","Judas Priest","Slayer","Rammstein","Tool","Mastodon","Bring Me The Horizon","Korn"]},
+ indie:{n:"Indie",c:"US",a:["Tame Impala","The Strokes","Radiohead","Arcade Fire","Vampire Weekend","Mac DeMarco","Phoebe Bridgers","Bon Iver","Lana Del Rey","Florence + The Machine","Mitski","The 1975","Glass Animals","MGMT","Beach House","Fleet Foxes"]},
+ "80s":{n:"80s",c:"US",a:["Michael Jackson","Madonna","Prince","Duran Duran","a-ha","Cyndi Lauper","Tears For Fears","Phil Collins","Journey","Bon Jovi","Whitney Houston","Depeche Mode","Billy Idol","Hall & Oates","Wham!","Eurythmics"]},
+ "90s":{n:"90s",c:"US",a:["Backstreet Boys","*NSYNC","Spice Girls","TLC","Oasis","Britney Spears","Mariah Carey","Celine Dion","Alanis Morissette","Blur","Savage Garden","Hanson","Ace of Base","Smash Mouth","Third Eye Blind","Sublime"]},
+ "00s":{n:"2000s",c:"US",a:["Eminem","Usher","Avril Lavigne","Maroon 5","Kelly Clarkson","Fall Out Boy","My Chemical Romance","OutKast","Black Eyed Peas","The Killers","Amy Winehouse","Gorillaz","Paramore","Evanescence","Panic! At The Disco","Linkin Park"]},
+ movies:{n:"Movies & TV",c:"US",a:["Hans Zimmer","John Williams","Alan Menken","Lin-Manuel Miranda","Idina Menzel","Kristen Bell","Ennio Morricone","Howard Shore","Michael Giacchino","Ramin Djawadi","Danny Elfman","Harry Gregson-Williams"]}
+};
+const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:10,steps:"0.1,0.5,1,3,4,5,6",country:"ALL",src:"preset",genres:[]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().replace(/\(.*?\)|\[.*?\]|- .*(remaster|version|edit|mix).*/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-let cfg={...D,...JSON.parse(localStorage.getItem("gts")||"{}")};
+const safeUrl=u=>/^https:\/\//.test(u)?u:"";
+let cfg={...D};try{cfg={...D,...JSON.parse(localStorage.getItem("gts")||"{}")}}catch(e){}
 try{if(location.hash.startsWith("#c="))cfg={...D,...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))}}catch(e){}
+if(!Array.isArray(cfg.genres))cfg.genres=[];
 const show=id=>["setup","game","end"].forEach(s=>$(s).hidden=s!==id);
-function fill(){$("queries").value=cfg.queries;$("list").value=cfg.list;$("rounds").value=cfg.rounds;$("mode").value=cfg.mode;$("steps").value=cfg.steps;$("country").value=cfg.country;tab(cfg.src)}
-function tab(s){cfg.src=s;$("t-search").className=s=="search"?"on":"";$("t-list").className=s=="list"?"on":"";$("p-search").hidden=s!="search";$("p-list").hidden=s!="list"}
-$("t-search").onclick=()=>tab("search");$("t-list").onclick=()=>tab("list");
-function read(){cfg.queries=$("queries").value;cfg.list=$("list").value;cfg.rounds=Math.max(1,Math.min(50,+$("rounds").value||10));cfg.mode=$("mode").value;cfg.steps=$("steps").value;cfg.country=$("country").value;localStorage.setItem("gts",JSON.stringify(cfg))}
+function chips(){$("chips").innerHTML=Object.entries(PRESETS).map(([k,v])=>`<button data-k="${k}" class="${cfg.genres.includes(k)?"on":""}">${esc(v.n)}</button>`).join("");
+ $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;cfg.genres=cfg.genres.includes(k)?cfg.genres.filter(x=>x!=k):[...cfg.genres,k];chips()})}
+function fill(){$("queries").value=cfg.queries;$("list").value=cfg.list;$("rounds").value=cfg.rounds;$("steps").value=cfg.steps;$("country").value=cfg.country;chips();tab(cfg.src);if(cfg.src!="preset")$("adv").open=true}
+function tab(s){cfg.src=s;["preset","search","list"].forEach(t=>$("t-"+t).className=t==s?"on":"");$("p-search").hidden=s!="search";$("p-list").hidden=s!="list";$("chips").parentElement.querySelector("label").hidden=$("chips").hidden=s!="preset"}
+["preset","search","list"].forEach(t=>$("t-"+t).onclick=()=>tab(t));
+function read(){cfg.queries=$("queries").value;cfg.list=$("list").value;cfg.rounds=Math.max(1,Math.min(50,+$("rounds").value||10));cfg.steps=$("steps").value;cfg.country=$("country").value;try{localStorage.setItem("gts",JSON.stringify(cfg))}catch(e){}}
 $("share").onclick=()=>{read();const u=location.origin+location.pathname+"#c="+btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));navigator.clipboard.writeText(u);$("err").textContent="";$("share").textContent="Copied!";setTimeout(()=>$("share").textContent="Copy link to these settings",1500)};
 
-// iTunes Search via JSONP (no key, works from any static host)
-let jid=0;const jsonp=url=>new Promise((ok,no)=>{const n="_it"+jid++,s=document.createElement("script"),t=setTimeout(()=>{cl();no(Error("timeout"))},10000);
- const cl=()=>{clearTimeout(t);delete window[n];s.remove()};window[n]=d=>{cl();ok(d)};s.onerror=()=>{cl();no(Error("network"))};s.src=url+"&callback="+n;document.head.append(s)});
-const search=(term,limit)=>jsonp(`https://itunes.apple.com/search?media=music&entity=song&limit=${limit}&country=${cfg.country}&term=${encodeURIComponent(term)}`).then(d=>d.results.filter(r=>r.previewUrl).map(r=>({id:r.trackId,title:r.trackName,artist:r.artistName,art:r.artworkUrl100.replace("100x100","300x300"),url:r.previewUrl})));
+// iTunes Search via JSONP (no key). Results cached per tab; Apple rate-limits ~20 calls/min so we keep calls few.
+let jid=0;const cache={};
+const jsonp=url=>cache[url]?Promise.resolve(cache[url]):new Promise((ok,no)=>{const n="_it"+jid++,s=document.createElement("script"),t=setTimeout(()=>{cl();no(Error("timeout"))},10000);
+ const cl=()=>{clearTimeout(t);delete window[n];s.remove()};window[n]=d=>{cl();cache[url]=d;ok(d)};s.onerror=()=>{cl();no(Error("network"))};s.src=url+"&callback="+n;document.head.append(s)});
+const ALL=["US","GB","BR","JP"];
+const search=(term,limit,country,only)=>jsonp(`https://itunes.apple.com/search?media=music&entity=song&limit=${limit}&country=${country}&term=${encodeURIComponent(term)}`)
+ .then(d=>d.results.filter(r=>r.previewUrl&&safeUrl(r.previewUrl)&&(!only||norm(r.artistName).includes(norm(term)))).map(r=>({id:r.trackId,title:r.trackName,artist:r.artistName,art:safeUrl(r.artworkUrl100||"").replace("100x100","300x300"),url:r.previewUrl})));
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
 async function build(){
- if(cfg.src=="search"){const qs=cfg.queries.split(",").map(s=>s.trim()).filter(Boolean);if(!qs.length)throw Error("Add at least one artist or keyword.");
-  return (await Promise.all(qs.map(q=>search(q,50)))).flat()}
- const ls=cfg.list.split("\n").map(s=>s.trim()).filter(Boolean);if(!ls.length)throw Error("Add at least one song.");
- return (await Promise.all(ls.map(l=>search(l.replace(/\s+-\s+/," "),1).catch(()=>[])))).flat()}
+ let jobs;
+ if(cfg.src=="preset"){const ks=cfg.genres.length?cfg.genres:Object.keys(PRESETS);
+  const per=Math.max(2,Math.ceil(12/ks.length));
+  jobs=ks.flatMap(k=>pick(PRESETS[k].a,per).map(a=>[a,40,cfg.country=="ALL"?PRESETS[k].c:cfg.country,true]))}
+ else if(cfg.src=="search"){const qs=cfg.queries.split(",").map(s=>s.trim()).filter(Boolean);if(!qs.length)throw Error("Add at least one artist or keyword.");
+  jobs=qs.flatMap(q=>(cfg.country=="ALL"?ALL.slice(0,2):[cfg.country]).map(c=>[q,50,c,false]))}
+ else{const ls=cfg.list.split("\n").map(s=>s.trim()).filter(Boolean);if(!ls.length)throw Error("Add at least one song.");
+  return (await Promise.all(ls.slice(0,40).map(async l=>{for(const c of cfg.country=="ALL"?ALL:[cfg.country]){const r=await search(l.replace(/\s+-\s+/," "),1,c).catch(()=>[]);if(r.length)return r}return[]}))).flat()}
+ return (await Promise.all(jobs.map(j=>search(...j).catch(()=>[])))).flat()}
 
 let pool,songs,round,i,score,steps,res,aud=new Audio(),raf,cur,sel=0,matches=[],marks;
 aud.preload="auto";
 $("start").onclick=async()=>{read();$("err").textContent="";
- steps=cfg.steps.split(",").map(Number).filter(n=>n>0&&n<=30);if(!steps.length)return $("err").textContent="Snippet lengths must be numbers between 1 and 30.";
+ steps=cfg.steps.split(",").map(Number).filter(n=>n>0&&n<=30);if(!steps.length)return $("err").textContent="Snippet lengths must be numbers between 0.1 and 30.";
+ steps=steps.slice(0,12);
  $("start").disabled=true;$("start").textContent="Loading songs…";
  try{const seen=new Set;pool=(await build()).filter(s=>!seen.has(s.id)&&seen.add(s.id));
-  if(pool.length<2)throw Error("Found fewer than 2 playable songs. Try different searches.");
-  songs=[...pool].sort(()=>Math.random()-.5).slice(0,cfg.rounds);round=0;score=0;res=[];next()}
+  if(pool.length<2)throw Error("Couldn't load enough songs (the music catalogue may be rate-limiting; wait a minute and retry).");
+  songs=pick(pool,cfg.rounds);round=0;score=0;res=[];next()}
  catch(e){show("setup");$("err").textContent=e.message=="network"||e.message=="timeout"?"Couldn't reach the music catalogue. Check your connection.":e.message}
  $("start").disabled=false;$("start").textContent="Start game"};
 function next(){if(round>=songs.length)return finish();cur=songs[round];i=0;marks=[];show("game");$("rev").hidden=true;$("guess").hidden=false;
  $("rn").textContent=`Round ${round+1}/${songs.length}`;$("sc").textContent=`Score ${score}`;aud.src=cur.url;bar();guessUI()}
-function bar(){$("bar").innerHTML=steps.map((s,k)=>`<div class="seg ${k<i?(marks[k]?"bad":"used"):""} ${k==i?"cur":""}" style="flex:${s-(steps[k-1]||0)||1}"><div class="fill"></div></div>`).join("")}
-$("play").onclick=()=>{cancelAnimationFrame(raf);aud.currentTime=0;aud.play();const lim=steps[Math.min(i,steps.length-1)],fl=$("bar").querySelectorAll(".fill");
- const tick=()=>{const t=aud.currentTime;if(t>=lim||aud.paused){aud.pause();return}
+function bar(){$("bar").innerHTML=steps.map((s,k)=>`<div class="seg ${k<i?(marks[k]?"bad":"used"):""} ${k==i?"cur":""}" style="flex:1"><div class="fill"></div></div>`).join("")}
+$("play").onclick=()=>{cancelAnimationFrame(raf);aud.currentTime=0;aud.play().catch(()=>{});const lim=steps[Math.min(i,steps.length-1)],fl=$("bar").querySelectorAll(".fill");
+ const tick=()=>{const t=aud.currentTime;if(t>=lim){aud.pause();fl[i]&&(fl[i].style.width="100%");return}
   fl.forEach((f,k)=>{const a=steps[k-1]||0,b=steps[k];f.style.width=k<=i?Math.max(0,Math.min(1,(t-a)/(b-a||1)))*100+"%":0});raf=requestAnimationFrame(tick)};tick()};
 function guessUI(){const g=$("guess");
- if(cfg.mode=="choice"){const o=[cur,...[...pool].filter(s=>norm(s.title)!=norm(cur.title)).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
-  g.innerHTML=`<div class="opts">${o.map((s,k)=>`<button data-k="${k}">${esc(s.title)} <span>— ${esc(s.artist)}</span></button>`).join("")}</div><button id="skip" style="width:100%;margin-top:8px">Skip</button>`;
-  g.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>answer(o[b.dataset.k]))}
- else{g.innerHTML=`<input id="gi" placeholder="Search song or artist…" autocomplete="off"><div class="sug" id="sug" hidden></div><button id="skip" style="width:100%;margin-top:8px">Skip</button>`;
-  const gi=$("gi");gi.oninput=()=>{const q=norm(gi.value);matches=q?pool.filter(s=>norm(s.title+" "+s.artist).includes(q)).slice(0,6):[];sel=0;sug()};
-  gi.onkeydown=e=>{if(e.key=="ArrowDown"){sel=Math.min(sel+1,matches.length-1);sug();e.preventDefault()}else if(e.key=="ArrowUp"){sel=Math.max(sel-1,0);sug();e.preventDefault()}else if(e.key=="Enter"&&matches[sel])answer(matches[sel])};gi.focus()}
+ g.innerHTML=`<input id="gi" placeholder="Search song or artist…" autocomplete="off"><div class="sug" id="sug" hidden></div><button id="skip" style="width:100%;margin-top:8px">Skip</button>`;
+ const gi=$("gi");gi.oninput=()=>{const q=norm(gi.value);matches=q?pool.filter(s=>norm(s.title+" "+s.artist).includes(q)).slice(0,6):[];sel=0;sug()};
+ gi.onkeydown=e=>{if(e.key=="ArrowDown"){sel=Math.min(sel+1,matches.length-1);sug();e.preventDefault()}else if(e.key=="ArrowUp"){sel=Math.max(sel-1,0);sug();e.preventDefault()}else if(e.key=="Enter"&&matches[sel])answer(matches[sel])};gi.focus();
  $("skip").onclick=()=>answer(null)}
 function sug(){const s=$("sug");s.hidden=!matches.length;s.innerHTML=matches.map((m,k)=>`<div class="${k==sel?"sel":""}" data-k="${k}">${esc(m.title)} <span>— ${esc(m.artist)}</span></div>`).join("");
  s.querySelectorAll("div").forEach(d=>d.onmousedown=()=>answer(matches[d.dataset.k]))}
@@ -131,7 +167,7 @@ function answer(g){aud.pause();cancelAnimationFrame(raf);
 function reveal(ok,pts){$("guess").hidden=true;$("sc").textContent=`Score ${score}`;const r=$("rev");r.hidden=false;
  r.innerHTML=`<div class="reveal"><img src="${esc(cur.art)}" alt=""><div><span class="${ok?"good":"bad"}">${ok?`Correct! +${pts}`:"Missed it"}</span><b>${esc(cur.title)}</b>${esc(cur.artist)}</div></div>
  <button class="p" id="nx" style="width:100%;margin-top:12px">${round+1>=songs.length?"See results":"Next song"}</button>`;
- $("bar").innerHTML="";aud.currentTime=0;aud.play();$("nx").onclick=()=>{aud.pause();round++;next()};$("nx").focus()}
+ $("bar").innerHTML="";aud.currentTime=0;aud.play().catch(()=>{});$("nx").onclick=()=>{aud.pause();round++;next()};$("nx").focus()}
 function finish(){show("end");const max=songs.length*steps.length;$("final").textContent=`${score} / ${max}`;
  $("grid").textContent=`Guess the Song · ${score}/${max}\n`+res.map(r=>"🟥".repeat(r.used-(r.ok?1:0))+(r.ok?"🟩":"")+"⬛".repeat(steps.length-r.used)).join("\n")+"\nktens.me/games/guess-the-song"}
 $("copy").onclick=()=>{navigator.clipboard.writeText($("grid").textContent);$("copy").textContent="Copied!";setTimeout(()=>$("copy").textContent="Copy result",1500)};
