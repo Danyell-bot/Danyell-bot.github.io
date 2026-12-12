@@ -163,6 +163,15 @@ h1{padding-bottom:.04em}h1 em{padding-bottom:.16em}.worth strong{padding-bottom:
 @media(max-height:720px){.cover{width:84px;margin:2px auto 6px}.rt{margin-top:10px;font-size:1.05rem}.worth strong{font-size:2.7rem}.wave{height:60px}.dtabs div{padding:6px 0 5px}.gscore{margin-top:6px}.won .worth,.lost .worth{margin:0 0 2px}.revact,.acts{margin-top:10px}.find{margin-top:10px}}
 .hist{display:flex;gap:8px;height:74px;margin-bottom:14px;align-items:flex-end}.hist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.hist i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(#a98bff,#7f93ff)}.hist i.m{background:#ff6f81aa}.hist b{font-size:.78rem}.hist span{font-size:.7rem;color:var(--mute)}
 ol.rl{max-height:28dvh}
+/* spinning CD hero */
+.cdw{display:none;flex-direction:column;align-items:center;margin-bottom:clamp(2px,1.2vh,12px)}
+.cdm .hw,.cdm .pill{display:none}.cdm .cdw{display:flex}
+.cdb{--s:clamp(150px,29dvh,270px);width:var(--s);height:var(--s);background:none;border:0;padding:0;border-radius:50%;cursor:pointer;display:block}
+.cdb canvas{width:100%;height:100%;display:block}.cdb:focus-visible{outline:2px solid #a98bff;outline-offset:4px}
+.cdcap{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:.82rem;color:var(--mute);max-width:min(340px,100%);min-height:30px}
+.cdcap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cdnx{background:#ffffff0d;border:1px solid #ffffff14;color:var(--fg);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;flex:none}.cdnx:hover{background:#ffffff1c}.cdnx .ic{width:14px;height:14px}
+@media(max-height:720px){.cdm .tag{display:none}}
 @media(max-width:899px){
  #setup{grid-template-columns:1fr;gap:0;align-content:center;justify-items:center;text-align:center}.hero{align-items:center}
  .opts{display:none;text-align:left}body.sheet .opts{display:flex;position:fixed;inset:0;z-index:20;border-radius:0;max-height:none;padding:18px}body.sheet .alist{max-height:none}
@@ -195,6 +204,7 @@ ol.rl{max-height:28dvh}
 <section id="setup">
  <div class="hero">
   <canvas class="hw" id="hw" aria-hidden="true"></canvas>
+  <div class="cdw"><button class="cdb" id="cdp" aria-label="Play a random song from the pool"><canvas id="cdc"></canvas></button><p class="cdcap"><span id="cdn">Tap the disc to play a random song</span><button class="cdnx" id="cdx" aria-label="Another random song" title="Another random song"><svg class="ic"><use href="#i-skip"/></svg></button></p></div>
   <span class="pill"><i class="live"></i>Starts at just 0.1 seconds</span>
   <h1>Guess<br>the <em>song</em></h1>
   <p class="tag">Hear as little as you dare, then name the track.</p>
@@ -246,6 +256,7 @@ ol.rl{max-height:28dvh}
  <div class="tabs"><button class="chip on" id="t-preset">Built-in songs</button><button class="chip" id="t-search">Custom search</button><button class="chip" id="t-list">My song list</button></div>
  <div id="p-search" hidden><p class="lab">Artists, genres or keywords (comma-separated)</p><input id="queries" placeholder="Daft Punk, 90s hip hop"></div>
  <div id="p-list" hidden><p class="lab">One per line: Artist - Title</p><textarea id="list" placeholder="Queen - Bohemian Rhapsody"></textarea></div>
+ <p class="lab">Home screen visual</p><div class="tabs" id="hv"><button class="chip" data-h="wave">Waveform</button><button class="chip" data-h="cd">Spinning CD</button></div>
  <p class="lab">Store country (custom modes)</p><select id="country"><option value="ALL">All</option><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option><option>ES</option><option>MX</option><option>BR</option><option>JP</option></select>
  <div class="row" style="margin-top:16px"><button class="btn sec" id="share"><svg class="ic"><use href="#i-copy"/></svg><span>Copy settings link</span></button><button class="btn go" id="dok" style="height:42px;font-size:.92rem">Done</button></div>
 </dialog>
@@ -257,14 +268,14 @@ const PER=10000,WAVE=30,HITS=12;
 const worth=t=>Math.max(500,Math.round(PER*Math.pow(.1/t,.2)/10)*10);
 const fmt=t=>(t<1?t.toFixed(2):t.toFixed(1))+"s",num=n=>n.toLocaleString("en-US");
 const YMAX=new Date().getFullYear(),YMIN=1960,KEY="gts2";
-const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:5,diff:"easy",country:"ALL",src:"preset",genres:[],artists:[],lo:YMIN,hi:YMAX,hits:true,expl:true};
+const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:5,diff:"easy",country:"ALL",src:"preset",genres:[],artists:[],lo:YMIN,hi:YMAX,hits:true,expl:true,hero:"wave"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().replace(/\(.*?\)|\[.*?\]|- .*(remaster|version|edit|mix).*/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
 let cfg={...D};try{cfg={...D,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
 try{if(location.hash.startsWith("#c="))cfg={...D,...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))}}catch(e){}
-if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genres))cfg.genres=[];if(!Array.isArray(cfg.artists))cfg.artists=[];cfg.rounds=Math.max(1,Math.min(20,+cfg.rounds||5));if(!DIFF[cfg.diff])cfg.diff="easy";
-const show=id=>{["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart()};
+if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genres))cfg.genres=[];if(!Array.isArray(cfg.artists))cfg.artists=[];cfg.rounds=Math.max(1,Math.min(20,+cfg.rounds||5));if(!DIFF[cfg.diff])cfg.diff="easy";if(cfg.hero!="cd")cfg.hero="wave";
+const show=id=>{["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart();else cd.a.pause()};
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
 // round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
@@ -371,7 +382,57 @@ function frame(now){if($("game").hidden){rafAll=null;return}
  if(!aud.paused&&stopAt&&aud.currentTime>=stopAt)aud.pause();
  drawWave(stopAt&&aud.currentTime>stopAt?stopAt:aud.currentTime,now);rafAll=requestAnimationFrame(frame)}
 function loop(L){stopAt=L;if(!rafAll)rafAll=requestAnimationFrame(frame)}
-let hrf=null;function heroLoop(now){const c=$("hw");if(!c||$("setup").hidden){hrf=null;return}const r=c.getBoundingClientRect();if(r.width){const dpr=devicePixelRatio||1;if(c.width!=Math.round(r.width*dpr)||c.height!=Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
+/* ---------- spinning CD: a random song from the current pool, bars driven by the real audio ---------- */
+const cd={a:new Audio(),ctx:null,an:null,fq:null,img:null,song:null,rot:0,spin:0,last:0,lvl:0,syn:false,busy:false,v:new Float32Array(48),m:new Float32Array(48)};
+cd.a.crossOrigin="anonymous";cd.a.preload="auto";cd.a.volume=.85;
+const cdSay=t=>$("cdn").textContent=t;
+function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();const src=cd.ctx.createMediaElementSource(cd.a);cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;src.connect(cd.an);cd.an.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount)}catch(e){cd.syn=true;cd.ctx=null}}
+async function cdPick(){if(cd.busy||!CAT)return;const P=poolNow();if(!P.length){cdSay("No songs match your filters");return}
+ cd.busy=true;cdSay("Finding a song…");
+ try{const p=P[Math.floor(Math.random()*P.length)],m=(await lookup([p.id]))[p.id];if(!m)throw 0;
+  cd.song=m;cd.img=null;if(m.art){const im=new Image();im.referrerPolicy="no-referrer";im.onload=()=>cd.img=im;im.src=m.art}
+  cd.a.src=m.url;cdGraph();if(cd.ctx&&cd.ctx.state=="suspended")await cd.ctx.resume();await cd.a.play();cdSay(m.title+" · "+m.artist)}
+ catch(e){cdSay("Couldn't load a song. Tap to retry.")}
+ cd.busy=false}
+cd.a.onerror=()=>{if(cd.a.crossOrigin&&cd.song){cd.syn=true;cd.a.removeAttribute("crossorigin");cd.a.src=cd.song.url;cd.a.play().catch(()=>{})}};
+cd.a.onended=()=>cdPick();
+$("cdp").onclick=()=>{if(!cd.song)return cdPick();if(cd.a.paused){if(cd.ctx&&cd.ctx.state=="suspended")cd.ctx.resume();cd.a.play().catch(()=>{})}else cd.a.pause()};
+$("cdx").onclick=cdPick;
+function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1,S=r.width,W=Math.round(S*dpr);if(c.width!=W||c.height!=W){c.width=c.height=W}
+ const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);
+ const pl=!cd.a.paused&&!cd.a.ended&&cd.a.readyState>2;cd.spin+=((pl?1.5:0)-cd.spin)*Math.min(1,dt*3);cd.rot+=cd.spin*dt;
+ // levels: real FFT when we can read it, otherwise a beat-like stand-in
+ const N=48,t=cd.a.currentTime;let sum=0;
+ if(pl&&cd.an&&!cd.syn){cd.an.getByteFrequencyData(cd.fq)}
+ for(let m=0;m<N;m++){let v;
+  if(!pl)v=.04+.03*Math.sin(now/700+m*.5);
+  else if(cd.an&&!cd.syn){const b=Math.round(2+Math.pow(m/N,1.55)*70),q=((cd.fq[b]||0)+(cd.fq[b+1]||0))/510;cd.m[m]+=(q-cd.m[m])*.015;v=.55*Math.pow(Math.max(0,(q-.3)/.7),1.6)+Math.max(0,(q-cd.m[m])*4.2)}
+  else{const bt=Math.pow(Math.max(0,Math.cos(t*Math.PI*4)),6);v=(.2+.5*Math.abs(Math.sin(t*3+m*.7)*Math.sin(t*1.3+m*.21)))*(.55+.7*bt)}
+  v=Math.min(1,v);cd.v[m]+=(v-cd.v[m])*(v>cd.v[m]?.55:.14);sum+=cd.v[m]}
+ cd.lvl+=(sum/N-cd.lvl)*.2;
+ const cx=S/2,R=S*.31,maxH=S/2-R-7,A=[127,147,255],B=[224,139,255],NB=96;
+ x.lineCap="round";x.lineWidth=Math.max(2,S*.011);
+ for(let i=0;i<NB;i++){const m=i<N?i:NB-1-i,a=i/NB*Math.PI*2-Math.PI/2+Math.PI/NB,h=3+cd.v[m]*maxH,k=m/N,col=A.map((q,j)=>Math.round(q+(B[j]-q)*k)),r0=R+6,r1=r0+h;
+  x.strokeStyle=`rgb(${col})`;x.globalAlpha=.55+.45*cd.v[m];x.beginPath();x.moveTo(cx+Math.cos(a)*r0,cx+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*r1,cx+Math.sin(a)*r1);x.stroke()}
+ x.globalAlpha=1;
+ // glow ring that breathes with loudness
+ x.strokeStyle=`rgba(169,139,255,${.1+cd.lvl*.5})`;x.lineWidth=2;x.beginPath();x.arc(cx,cx,R+3,0,7);x.stroke();
+ // the disc
+ x.save();x.translate(cx,cx);x.rotate(cd.rot);
+ let g=x.createRadialGradient(0,0,R*.1,0,0,R);g.addColorStop(0,"#262a40");g.addColorStop(1,"#0d0f1a");x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,7);x.fill();
+ x.strokeStyle="#ffffff0b";x.lineWidth=1;for(let q=.62;q<.99;q+=.045){x.beginPath();x.arc(0,0,R*q,0,7);x.stroke()}
+ if(x.createConicGradient){const cg=x.createConicGradient(0,0,0);cg.addColorStop(0,"#ffffff00");cg.addColorStop(.06,"#a98bff40");cg.addColorStop(.13,"#ffffff00");cg.addColorStop(.5,"#ffffff00");cg.addColorStop(.56,"#7fe0ff38");cg.addColorStop(.63,"#ffffff00");cg.addColorStop(1,"#ffffff00");x.fillStyle=cg;x.beginPath();x.arc(0,0,R,0,7);x.fill()}
+ x.strokeStyle="#ffffff30";x.lineWidth=1.5;x.beginPath();x.arc(0,0,R-.75,0,7);x.stroke();
+ const cr=R*.56;x.save();x.beginPath();x.arc(0,0,cr,0,7);x.clip();
+ if(cd.img)x.drawImage(cd.img,-cr,-cr,cr*2,cr*2);else{g=x.createLinearGradient(-cr,-cr,cr,cr);g.addColorStop(0,"#7f93ff");g.addColorStop(1,"#e08bff");x.fillStyle=g;x.fillRect(-cr,-cr,cr*2,cr*2)}
+ x.restore();x.strokeStyle="#ffffff40";x.lineWidth=2;x.beginPath();x.arc(0,0,cr,0,7);x.stroke();
+ x.strokeStyle="#ffffff55";x.beginPath();x.arc(0,0,R*.14,0,7);x.stroke();x.globalCompositeOperation="destination-out";x.beginPath();x.arc(0,0,R*.1,0,7);x.fill();
+ x.restore()}
+function heroKind(){document.querySelector(".hero").classList.toggle("cdm",cfg.hero=="cd");if(cfg.hero!="cd")cd.a.pause();$("hv").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.h==cfg.hero))}
+$("hv").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.hero=b.dataset.h;read();heroKind()};
+heroKind();
+let hrf=null;function heroLoop(now){const c=$("hw");if(!c||$("setup").hidden){hrf=null;return}
+ if(cfg.hero=="cd"){drawCd(now);hrf=requestAnimationFrame(heroLoop);return}const r=c.getBoundingClientRect();if(r.width){const dpr=devicePixelRatio||1;if(c.width!=Math.round(r.width*dpr)||c.height!=Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
  const x=c.getContext("2d"),k=c.classList.contains("fast")?3.2:1,n=Math.floor(r.width/7);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
  const gr=x.createLinearGradient(0,0,r.width,0);gr.addColorStop(0,"#7f93ff");gr.addColorStop(.55,"#a98bff");gr.addColorStop(1,"#e08bff");x.fillStyle=gr;
  for(let i=0;i<n;i++){const t=now/1000*k,e=Math.sin(Math.PI*i/n),a=.18+.82*Math.abs(Math.sin(i*.32+t*1.7)*Math.sin(i*.11-t*1.1)+.35*Math.sin(i*.9+t*3))*e;const h=Math.max(4,Math.min(1,a)*r.height);x.globalAlpha=.35+.65*e;x.beginPath();x.roundRect(i*7,(r.height-h)/2,4,h,2);x.fill()}x.globalAlpha=1}
