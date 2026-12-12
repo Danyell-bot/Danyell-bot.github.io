@@ -1,33 +1,33 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Games · ktens.me</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Games · ktens.me</title>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fa0ff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%230b0c14'/%3E%3C/svg%3E">
 <style>
-:root{--radius:.625rem;--bg:#fff;--fg:#0a0a0a;--card:#fff;--primary:#3c8fc3;--primary-fg:#fafafa;--secondary:#f6f5f4;--muted:#f5f5f5;--mute:#737373;--line:#e5e5e5;--ring:#a1a1a1;--good:#16a34a;--bad:#bc0404;--seg:#e5e5e5;--seg-used:#c9c9c9}
-@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fff;--card:#171717;--primary:#fff;--primary-fg:#171717;--secondary:#262626;--muted:#262626;--mute:#a1a1a1;--line:#ffffff1a;--ring:#737373;--good:#4ade80;--bad:#dd8280;--seg:#262626;--seg-used:#525252}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}.wrap{max-width:62rem;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:1.4rem;font-weight:500;transition:transform .2s}.brand:active{transform:scale(.97)}
-.logo{width:28px;height:28px;border-radius:8px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-size:.95rem}
-.nav a{font-size:.875rem;font-weight:500;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color .2s}.nav a:hover{text-decoration-color:currentColor}
-:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-h1{margin:0;font-size:1.9rem;font-weight:600;letter-spacing:-.02em}.sub{color:var(--mute);margin:4px 0 28px}
-
-main{padding:40px 0 64px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 24px}
-.card{display:flex;flex-direction:column;margin:-8px;padding:8px;border-radius:12px;text-decoration:none;transition:background-color .4s,scale .4s}
-a.card:hover,a.card:focus-visible{background:var(--secondary)}a.card:active{scale:.99}
-.thumb{aspect-ratio:16/9;border-radius:6px;display:grid;place-items:center;font-size:3rem;overflow:hidden}
-.card h2{margin:10px 0 0;font-size:1rem;font-weight:600}.card p{margin:2px 0 0;font-size:.875rem;color:var(--mute)}
-.soon{opacity:.5}.soon .thumb{background:var(--muted);border:1px dashed var(--line)}
-footer{margin-top:48px;font-size:.875rem;color:var(--mute)}
+:root{--bg:#0b0c14;--s1:#12141f;--s2:#1a1d2e;--line:#ffffff14;--fg:#eceefa;--mute:#8d93ad;--ac:#8fa0ff}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 500px at 75% -10%,#1b1f45 0,transparent 60%),var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+a{color:inherit}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;padding:14px 24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--ac);color:#0b0c14;display:grid;place-items:center}
+main{max-width:980px;width:100%;margin:0 auto;padding:0 24px;align-self:center;min-height:0}
+h1{font-size:clamp(2rem,6vh + 1rem,3.4rem);letter-spacing:-.04em;line-height:1.05;margin:0 0 8px}h1 em{font-style:normal;color:var(--ac)}
+.sub{color:var(--mute);margin:0 0 clamp(18px,4vh,36px);font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+a.card:hover{transform:translateY(-3px);border-color:#8fa0ff66;background:#161929}
+.thumb{height:clamp(90px,18vh,150px);border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#8fa0ff,#c28bff);color:#0b0c14}.thumb .ic{width:44px;height:44px}
+.card h2{margin:0;font-size:1.1rem}.card p{margin:2px 0 0;color:var(--mute);font-size:.9rem}
+.soon{border-style:dashed;opacity:.55}.soon .thumb{background:var(--s2);color:var(--mute)}
+.foot{padding:8px 24px 14px;text-align:center;color:var(--mute);font-size:.78rem}.foot a{margin:0 8px;text-decoration:none}.foot a:hover{color:var(--fg)}
 </style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="/games/"><span class="logo">▶</span>Games</a><nav class="nav"><a href="/">ktens.me</a></nav></div></header>
-<main class="wrap">
-<h1>Games</h1><p class="sub">Free games in your browser, no sign-up.</p>
+<header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/></svg></span>Games</a></header>
+<main>
+<h1>Quick games,<br><em>no sign-up.</em></h1><p class="sub">Free, runs in your browser, nothing to install.</p>
 <div class="grid">
-<a class="card" href="/games/guess-the-song/"><div class="thumb" style="background:linear-gradient(135deg,#3c8fc3,#7c5cd6)">🎧</div><h2>Guess the Song</h2><p>Hear a snippet, name the track. Use any artist, genre or your own list.</p></a>
-<div class="card soon"><div class="thumb">🧩</div><h2>More coming</h2><p>The next game goes here.</p></div>
+<a class="card" href="/games/guess-the-song/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg></div><div><h2>Guess the Song</h2><p>Hear a snippet, name the track. Pick your genres, artists and era.</p></div></a>
+<div class="card soon"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><h2>Next game</h2><p>Coming soon.</p></div></div>
 </div>
-<footer>Built by ktens · <a href="/games/privacy/">Privacy</a> · <a href="/games/terms/">Terms</a></footer>
-</main></body></html>
+</main>
+<footer class="foot"><a href="/">ktens.me</a><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a></footer>
+</body></html>
