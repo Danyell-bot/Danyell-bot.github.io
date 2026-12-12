@@ -296,7 +296,7 @@ body.kb .sug{max-height:calc(var(--vh,100dvh) - 190px)}
 /* difficulty: cap = longest snippet you can unlock; pills = quick-pick lengths */
 const DIFF={easy:{n:"Easy"},medium:{n:"Medium"},hard:{n:"Hard"},expert:{n:"Expert"},brutal:{n:"Brutal"}},PILLS=[.1,.5,1,3],CAP=10;
 const PER=10000,WAVE=30,HITS=20;
-const worth=t=>Math.max(500,Math.round(PER*Math.pow(.1/t,.2)/10)*10),GUESSES=3,now$=()=>Math.max(500,Math.round(worth(lim)*Math.pow(.725,wrong)/10)*10); // each wrong guess costs one score step (x0.725), not extra audio
+const worth=t=>Math.max(500,Math.round(PER*Math.pow(.1/t,.2)/10)*10),now$=()=>Math.max(500,Math.round(worth(lim)*Math.pow(.725,wrong)/10)*10); // each wrong guess costs one score step (x0.725), not extra audio
 const fmt=t=>(t<1?t.toFixed(2):t.toFixed(1))+"s",num=n=>n.toLocaleString("en-US");
 const YMAX=new Date().getFullYear(),YMIN=1960,KEY="gts2";
 const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:5,diff:"easy",country:"ALL",src:"preset",genres:[],artists:[],lo:YMIN,hi:YMAX,hits:true,expl:true,hero:"wave"};
@@ -526,8 +526,7 @@ const same=(a,b)=>a.id==b.id||(norm(a.title)==norm(b.title)&&norm(a.artist)==nor
 function guess(g){aud.pause();cancelAnimationFrame(raf);gi.value="";matches=[];sug();
  if(same(g,cur))return finishRound(true);
  touched=true;wrong++;
- if(wrong>=GUESSES){$("wr").textContent="✗ "+g.title;return finishRound(false,"Out of guesses")}
- renderGame();const left=GUESSES-wrong;$("wr").textContent="✗ "+g.title+" — "+g.artist+" · "+left+" guess"+(left>1?"es":"")+" left";kick(document.querySelector(".srch.lg"),"shake");$("gi").focus()}
+ renderGame();$("wr").textContent="✗ "+g.title+" — "+g.artist;kick(document.querySelector(".srch.lg"),"shake");$("gi").focus()}
 
 function resetReveal(){rstate=null;$("revtop").hidden=true;$("revact").hidden=true;$("ws").textContent="";$("wl").textContent="Worth now";$("game").classList.remove("won","lost")}
 function finishRound(ok,why){aud.pause();const pts=ok?now$():0;score+=pts;res.push({ok,pts,t:lim,song:cur});
