@@ -387,28 +387,34 @@ function frame(now){if($("game").hidden){rafAll=null;return}
  drawWave(stopAt&&aud.currentTime>stopAt?stopAt:aud.currentTime,now);rafAll=requestAnimationFrame(frame)}
 function loop(L){stopAt=L;if(!rafAll)rafAll=requestAnimationFrame(frame)}
 /* ---------- spinning CD: a random song from the current pool, bars driven by the real audio ---------- */
-const cd={a:new Audio(),ctx:null,an:null,fq:null,img:null,song:null,rot:0,spin:0,last:0,lvl:0,syn:false,busy:false,g:0,gn:null,stopReq:false,after:null,ending:false,prev:null,fx:1,theme:null,ca:[127,147,255],cb:[224,139,255],ta:[127,147,255],tb:[224,139,255],v:new Float32Array(48),m:new Float32Array(48)};
-cd.a.crossOrigin="anonymous";cd.a.preload="auto";cd.a.volume=.9;
+/* two decks: the next song is prefetched and crossfaded in while the current one fades out, so there are no gaps or cuts */
+const mkDeck=()=>{const a=new Audio();a.crossOrigin="anonymous";a.preload="auto";return{a,gn:null,g:0,tg:0,rate:1}},FADE_IN=2.4,XFADE=3.4,SKIP=1.1;
+const cd={D:[mkDeck(),mkDeck()],i:0,ctx:null,an:null,fq:null,img:null,song:null,nxt:null,loading:false,rot:0,spin:0,last:0,lvl:0,syn:false,busy:false,prev:null,fx:1,theme:null,ca:[127,147,255],cb:[224,139,255],ta:[127,147,255],tb:[224,139,255],v:new Float32Array(48),m:new Float32Array(48)};
+Object.defineProperty(cd,"a",{get(){return cd.D[cd.i].a}});
 const cdSay=t=>$("cdn").textContent=t;
-function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();const src=cd.ctx.createMediaElementSource(cd.a);cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;cd.gn=cd.ctx.createGain();cd.gn.gain.value=cd.g*.9;cd.a.volume=1;src.connect(cd.gn);cd.gn.connect(cd.an);cd.an.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount)}catch(e){cd.syn=true;cd.ctx=null}}
-async function cdPick(){if(cd.busy||!CAT)return;const P=poolNow();if(!P.length){cdSay("No songs match your filters");return}
- cd.busy=true;cdSay("Finding a song…");
- try{const p=P[Math.floor(Math.random()*P.length)],m=(await lookup([p.id]))[p.id];if(!m)throw 0;
-  cd.song=m;cd.ending=false;if(m.art){const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";im.onload=()=>{cd.prev=cd.img;cd.img=im;cd.fx=0;cdTheme(im)};im.onerror=()=>{const i2=new Image();i2.referrerPolicy="no-referrer";i2.onload=()=>{cd.prev=cd.img;cd.img=i2;cd.fx=0};i2.src=m.art};im.src=m.art}
-  cd.a.src=m.url;cdGraph();if(cd.ctx&&cd.ctx.state=="suspended")await cd.ctx.resume();await cd.a.play();cdSay(m.title+" · "+m.artist)}
+function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;cd.an.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount);
+ cd.D.forEach(d=>{const src=cd.ctx.createMediaElementSource(d.a);d.gn=cd.ctx.createGain();d.gn.gain.value=0;d.a.volume=1;src.connect(d.gn);d.gn.connect(cd.an)})}catch(e){cd.syn=true;cd.ctx=null}}
+// perceptual curve: loudness is roughly logarithmic, so a plain linear ramp sounds like "loud, loud, gone"
+function setG(d,v){d.g=v;const amp=v*v*v*.9;if(d.gn)d.gn.gain.value=amp;else d.a.volume=amp}
+async function cdFetch(){const P=poolNow();if(!P.length)return null;try{const p=P[Math.floor(Math.random()*P.length)];return(await lookup([p.id]))[p.id]||null}catch(e){return null}}
+async function cdPrefetch(){const d=cd.D[1-cd.i];if(cd.nxt||cd.loading||!d.a.paused||d.g>.01)return;cd.loading=true;const m=await cdFetch();cd.loading=false;if(m&&!cd.nxt&&d.a.paused){d.a.src=m.url;d.a.load();cd.nxt=m}}
+function cdCover(m){if(!m.art)return;const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";im.onload=()=>{cd.prev=cd.img;cd.img=im;cd.fx=0;cdTheme(im)};im.onerror=()=>{const i2=new Image();i2.referrerPolicy="no-referrer";i2.onload=()=>{cd.prev=cd.img;cd.img=i2;cd.fx=0};i2.src=m.art};im.src=m.art}
+// start the next song on the idle deck, fading the current one out underneath it
+async function cdNext(fast){if(cd.busy)return;cd.busy=true;const old=cd.D[cd.i],nd=cd.D[1-cd.i];
+ try{let m=cd.nxt;cd.nxt=null;if(!m){cdSay("Finding a song…");m=await cdFetch();if(!m)throw 0;nd.a.src=m.url}
+  cdGraph();if(cd.ctx&&cd.ctx.state=="suspended")await cd.ctx.resume();
+  nd.g=0;setG(nd,0);nd.tg=1;nd.rate=FADE_IN;await nd.a.play();
+  old.tg=0;old.rate=fast?SKIP:XFADE;cd.i=1-cd.i;cd.song=m;cdCover(m);cdSay(m.title+" · "+m.artist)}
  catch(e){cdSay("Couldn't load a song. Tap to retry.")}
  cd.busy=false}
-cd.a.onerror=()=>{if(cd.a.crossOrigin&&cd.song){cd.syn=true;cd.a.removeAttribute("crossorigin");cd.a.src=cd.song.url;cd.a.play().catch(()=>{})}};
-cd.a.onended=()=>{if(!cd.ending){cd.ending=true;cdPick()}};
-/* smooth audio: ramp the gain so previews never start or end with a pop */
-function cdGain(v){cd.g=v;if(cd.gn)cd.gn.gain.value=v*.9;else cd.a.volume=v*.9}
-function cdHalt(){cd.a.pause();cd.stopReq=false;cd.after=null;cdGain(0)}
-function cdFade(dt){const pl=!cd.a.paused,du=cd.a.duration,ct=cd.a.currentTime,near=pl&&isFinite(du)&&du>3&&ct>du-1.6;
- const tg=pl&&!near&&!cd.stopReq?1:0,rate=tg>cd.g?dt/1.4:dt/(cd.stopReq?.4:1.3);
- cdGain(tg>cd.g?Math.min(tg,cd.g+rate):Math.max(tg,cd.g-rate));
- if(cd.stopReq&&cd.g<=.01){const f=cd.after;cd.stopReq=false;cd.after=null;if(f)f()}
- else if(pl&&isFinite(du)&&du>3&&ct>du-.3&&!cd.busy&&!cd.ending){cd.ending=true;cdPick()}}
-function cdLeave(f){if(cd.a.paused||cd.stopReq)return f();cd.stopReq=true;cd.after=f}
+function cdTick(dt){const c=cd.D[cd.i],a=c.a,du=a.duration,ct=a.currentTime,pl=!a.paused;
+ if(pl&&isFinite(du)&&du>6&&ct>du-XFADE&&!cd.busy)cdNext(false);
+ else if(pl&&ct>2)cdPrefetch();
+ for(const d of cd.D){if(d.g<d.tg)setG(d,Math.min(d.tg,d.g+dt/d.rate));else if(d.g>d.tg)setG(d,Math.max(d.tg,d.g-dt/d.rate));if(d.tg==0&&d.g<=.003&&!d.a.paused)d.a.pause()}}
+function cdHalt(){cd.D.forEach(d=>{d.a.pause();d.tg=0;setG(d,0)})}
+function cdToggle(){const c=cd.D[cd.i];if(!cd.song)return cdNext(true);cdGraph();
+ if(c.a.paused){if(cd.ctx&&cd.ctx.state=="suspended")cd.ctx.resume();c.tg=1;c.rate=.8;c.a.play().catch(()=>{})}else cd.D.forEach(d=>{d.tg=0;d.rate=.6})}
+cd.D.forEach(d=>{d.a.onended=()=>{if(d===cd.D[cd.i]&&!cd.busy)cdNext(false)};d.a.onerror=()=>{if(d.a.crossOrigin&&d.a.src&&!cd.ctx){cd.syn=true;d.a.removeAttribute("crossorigin");d.a.load()}}});
 
 /* theme follows the cover that's playing; default palette comes back for the game itself */
 const hsl2=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]};
@@ -422,12 +428,12 @@ function cdTheme(im){try{const c=document.createElement("canvas");c.width=c.heig
  for(let i=0;i<d.length;i+=4){const[h,s,l]=hsl2(d[i],d[i+1],d[i+2]),w=s*s*Math.sqrt(1-Math.abs(2*l-1)),b=B[Math.floor(h/30)%12];b.w+=w;b.h+=w*h;b.s+=w*s}
  const k=B.reduce((a,b)=>b.w>a.w?b:a);cd.theme=k.w<12?{h:225,s:.14}:{h:k.h/k.w,s:Math.max(.5,Math.min(.95,k.s/k.w))};
  if(!cd.a.paused||cd.busy)cdThemeOn()}catch(e){cd.theme=null}}
-cd.a.onplay=cdThemeOn;
+cd.D.forEach(d=>d.a.onplay=cdThemeOn);
 
-$("cdp").onclick=()=>{if(!cd.song)return cdPick();if(cd.a.paused){cd.stopReq=false;cd.after=null;if(cd.ctx&&cd.ctx.state=="suspended")cd.ctx.resume();cd.a.play().catch(()=>{})}else cdLeave(()=>cd.a.pause())};
-$("cdx").onclick=()=>cdLeave(cdPick);
+$("cdp").onclick=()=>{cdGraph();cdToggle()};
+$("cdx").onclick=()=>{cdGraph();cdNext(true)};
 function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1,S=r.width,W=Math.round(S*dpr);if(c.width!=W||c.height!=W){c.width=c.height=W}
- const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);cdFade(dt);cd.fx=Math.min(1,cd.fx+dt/.9);
+ const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);cdTick(dt);cd.fx=Math.min(1,cd.fx+dt/.9);
  const pl=!cd.a.paused&&!cd.a.ended&&cd.a.readyState>2;cd.spin+=((pl?1.5:0)-cd.spin)*Math.min(1,dt*3);cd.rot+=cd.spin*dt;
  // levels: real FFT when we can read it, otherwise a beat-like stand-in
  const N=48,t=cd.a.currentTime;let sum=0;
