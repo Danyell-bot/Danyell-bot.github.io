@@ -93,7 +93,7 @@ ol.rl li{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;bo
 .view{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .vinyl g{transition:none}.vinyl.fast g{animation-duration:1.6s}
 .mk{transition:left .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1)}
-.play-on,#play.on{animation:ring 1.1s ease-out infinite}@keyframes ring{0%{box-shadow:0 0 0 0 #8fa0ff77}100%{box-shadow:0 0 0 16px #8fa0ff00}}
+#play{position:relative}#play.on::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--t1);pointer-events:none;animation:ring 1.1s ease-out infinite}@keyframes ring{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.1,1.4)}}
 .shake{animation:shake .42s}@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(.8);color:var(--ok)}60%{transform:scale(1.14);color:var(--ok)}100%{transform:none}}
 .dim{animation:dim .5s}@keyframes dim{0%{opacity:.3}100%{opacity:1}}
@@ -103,21 +103,21 @@ ol.rl li{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;bo
 
 /* ===== premium layer ===== */
 body{background:#06070c}
-body::before{content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;background:radial-gradient(38% 34% at 18% 22%,color-mix(in srgb,var(--b1) 25%,transparent),transparent 70%),radial-gradient(34% 30% at 82% 12%,color-mix(in srgb,var(--b2) 19%,transparent),transparent 70%),radial-gradient(44% 38% at 62% 92%,color-mix(in srgb,var(--b1) 15%,transparent),transparent 70%);animation:aurora 22s ease-in-out infinite alternate}
+body::before{content:"";will-change:transform;position:fixed;inset:-25%;z-index:0;pointer-events:none;background:radial-gradient(38% 34% at 18% 22%,color-mix(in srgb,var(--b1) 25%,transparent),transparent 70%),radial-gradient(34% 30% at 82% 12%,color-mix(in srgb,var(--b2) 19%,transparent),transparent 70%),radial-gradient(44% 38% at 62% 92%,color-mix(in srgb,var(--b1) 15%,transparent),transparent 70%);}
 @keyframes aurora{to{transform:translate3d(5%,4%,0) scale(1.1) rotate(4deg)}}
-.frame{position:relative;z-index:1;background:radial-gradient(720px 420px at 28% 38%,color-mix(in srgb,var(--b1) 20%,transparent),transparent 72%),radial-gradient(600px 380px at 85% 0,color-mix(in srgb,var(--b2) 14%,transparent),transparent 70%),linear-gradient(180deg,#0e101acc,#0a0b12ee);backdrop-filter:blur(22px);border-color:#ffffff1c;box-shadow:0 0 0 1px #00000080,0 40px 120px #000a}
+.frame{position:relative;z-index:1;background:radial-gradient(720px 420px at 28% 38%,color-mix(in srgb,var(--b1) 20%,transparent),transparent 72%),radial-gradient(600px 380px at 85% 0,color-mix(in srgb,var(--b2) 14%,transparent),transparent 70%),linear-gradient(180deg,#0e101af2,#0a0b12f8);border-color:#ffffff1c;box-shadow:0 0 0 1px #00000080,0 40px 120px #000a}
 .mark{background:linear-gradient(135deg,var(--t1),var(--t2));box-shadow:0 6px 20px color-mix(in srgb,var(--t2) 33%,transparent)}
 .brand{font-size:1.02rem}
 .hw{width:100%;max-width:400px;height:clamp(64px,13vh,110px);display:block;margin-bottom:clamp(8px,2.5vh,22px)}
 .pill{background:#ffffff0d;border:1px solid #ffffff14;color:#cfd4f0;padding:6px 14px 6px 12px}
-.live{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:livep 1.8s infinite}@keyframes livep{0%{box-shadow:0 0 0 0 #5fe0a899}100%{box-shadow:0 0 0 9px #5fe0a800}}
+.live{position:relative;width:7px;height:7px;border-radius:50%;background:var(--ok)}.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:livep 1.8s ease-out infinite}@keyframes livep{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.2);opacity:0}}
 h1{font-size:clamp(2.6rem,7vh + 1rem,4.4rem);letter-spacing:-.05em;line-height:.98}
 h1 em{background:linear-gradient(100deg,var(--t1),var(--t2) 60%,#ff9bd5);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{font-size:1.1rem;color:#a4a9c4}
 .go{background:linear-gradient(135deg,var(--t1),var(--t2));color:#0b0c14;box-shadow:0 10px 34px color-mix(in srgb,var(--t2) 27%,transparent),inset 0 1px 0 #ffffff55;transition:transform .12s,box-shadow .2s,filter .15s}
 .go:hover{box-shadow:0 14px 44px #8f7dff77,inset 0 1px 0 #ffffff66;transform:translateY(-1px)}.go:active{transform:scale(.98)}
 #start{height:58px;padding:0 34px;border-radius:16px;font-size:1.05rem}
-.opts,.card,dialog{background:linear-gradient(180deg,#181b2bcc,#0f111bd9);border:1px solid #ffffff1a;backdrop-filter:blur(16px);box-shadow:0 30px 90px #0008,inset 0 1px 0 #ffffff0d}
+.opts,.card,dialog{background:linear-gradient(180deg,#181b2bf0,#0f111bf5);border:1px solid #ffffff1a;box-shadow:0 30px 90px #0008,inset 0 1px 0 #ffffff0d}
 .lab{text-transform:none;letter-spacing:0;font-size:.84rem;color:#a7acc8;font-weight:600}
 .chip{background:#ffffff0a;border:1px solid #ffffff10}.chip:hover{background:#ffffff14}.chip.on{background:linear-gradient(135deg,#8fa0ff33,#b58bff2e);border-color:#a98bff88;color:#fff}
 .srch{background:#ffffff08;border-color:#ffffff14}.srch:focus-within{border-color:#a98bff99;box-shadow:0 0 0 3px #a98bff22}
@@ -268,7 +268,7 @@ ol.rl{max-height:28dvh}
 <script>
 /* difficulty: cap = longest snippet you can unlock; pills = quick-pick lengths */
 const DIFF={easy:{n:"Easy"},medium:{n:"Medium"},hard:{n:"Hard"},expert:{n:"Expert"},brutal:{n:"Brutal"}},PILLS=[.1,.5,1,3],CAP=10;
-const PER=10000,WAVE=30,HITS=12;
+const PER=10000,WAVE=30,HITS=20;
 const worth=t=>Math.max(500,Math.round(PER*Math.pow(.1/t,.2)/10)*10);
 const fmt=t=>(t<1?t.toFixed(2):t.toFixed(1))+"s",num=n=>n.toLocaleString("en-US");
 const YMAX=new Date().getFullYear(),YMIN=1960,KEY="gts2";
@@ -374,7 +374,7 @@ function renderGame(){
  const pct=Math.min(100,lim/WAVE*100);$("mk").textContent=fmt(lim);$("mk").style.left=pct+"%";$("mk").style.transform=`translateX(-${pct}%)`;
  drawWave(0)}
 const RM=false;let born=0,stopAt=0,rafAll=null,rstate=null;
-function drawWave(t,now=performance.now()){const c=$("cv"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1;
+function drawWave(t,now=performance.now()){const c=$("cv"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(devicePixelRatio||1,1.5);
  if(c.width!=Math.round(r.width*dpr)||c.height!=Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
  const x=c.getContext("2d"),pl=!aud.paused,gr=x.createLinearGradient(0,0,r.width,0);const C=rstate=="ok"?["#3fcf98","#62e3b4","#9bf0d4"]:rstate=="miss"?["#ff6f81","#ff93a0","#ffb6bd"]:["#7f93ff","#a98bff","#e08bff"];gr.addColorStop(0,C[0]);gr.addColorStop(.6,C[1]);gr.addColorStop(1,C[2]);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
  const n=Math.floor(r.width/4);for(let i=0;i<n;i++){const tm=i/n*WAVE;
@@ -384,6 +384,7 @@ function drawWave(t,now=performance.now()){const c=$("cv"),r=c.getBoundingClient
  const px=Math.min(r.width-1,t/WAVE*r.width);x.globalAlpha=1;x.fillStyle="#fff";x.fillRect(px-.5,6,1.5,r.height-6);x.beginPath();x.arc(px,4,4,0,7);x.fill()}
 function frame(now){if($("game").hidden){rafAll=null;return}
  if(!aud.paused&&stopAt&&aud.currentTime>=stopAt)aud.pause();
+ if(aud.paused&&now-(frame.t||0)<50){rafAll=requestAnimationFrame(frame);return}frame.t=now;
  drawWave(stopAt&&aud.currentTime>stopAt?stopAt:aud.currentTime,now);rafAll=requestAnimationFrame(frame)}
 function loop(L){stopAt=L;if(!rafAll)rafAll=requestAnimationFrame(frame)}
 /* ---------- spinning CD: a random song from the current pool, bars driven by the real audio ---------- */
@@ -432,7 +433,7 @@ cd.D.forEach(d=>d.a.onplay=cdThemeOn);
 
 $("cdp").onclick=()=>{cdGraph();cdToggle()};
 $("cdx").onclick=()=>{cdGraph();cdNext(true)};
-function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1,S=r.width,W=Math.round(S*dpr);if(c.width!=W||c.height!=W){c.width=c.height=W}
+function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(devicePixelRatio||1,1.5),S=r.width,W=Math.round(S*dpr);if(c.width!=W||c.height!=W){c.width=c.height=W}
  const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);cdTick(dt);cd.fx=Math.min(1,cd.fx+dt/.9);
  const pl=!cd.a.paused&&!cd.a.ended&&cd.a.readyState>2;cd.spin+=((pl?1.5:0)-cd.spin)*Math.min(1,dt*3);cd.rot+=cd.spin*dt;
  // levels: real FFT when we can read it, otherwise a beat-like stand-in
@@ -451,8 +452,11 @@ function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)re
  x.globalAlpha=1;
  // glow ring that breathes with loudness
  x.strokeStyle=`rgba(169,139,255,${.1+cd.lvl*.5})`;x.lineWidth=2;x.beginPath();x.arc(cx,cx,R+3,0,7);x.stroke();
- // the disc
- x.save();x.translate(cx,cx);x.rotate(cd.rot);
+ // the disc is painted once into a bitmap (and again only while the cover crossfades), then just rotated
+ const key=(cd.img?cd.img.src:"")+"|"+Math.round(R*dpr);
+ if(!cd.off||cd.fx<1||cd.dk!=key){const W=Math.ceil(2*R*dpr+4);if(!cd.off)cd.off=document.createElement("canvas");if(cd.off.width!=W)cd.off.width=cd.off.height=W;const o=cd.off.getContext("2d");o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,W,W);o.setTransform(dpr,0,0,dpr,W/2,W/2);paintDisc(o,R);cd.dk=cd.fx<1?"":key}
+ const side=cd.off.width/dpr;x.save();x.translate(cx,cx);x.rotate(cd.rot);x.drawImage(cd.off,-side/2,-side/2,side,side);x.restore()}
+function paintDisc(x,R){
  let g=x.createRadialGradient(0,0,R*.1,0,0,R);g.addColorStop(0,"#262a40");g.addColorStop(1,"#0d0f1a");x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,7);x.fill();
  x.strokeStyle="#ffffff0b";x.lineWidth=1;for(let q=.62;q<.99;q+=.045){x.beginPath();x.arc(0,0,R*q,0,7);x.stroke()}
  if(x.createConicGradient){const cg=x.createConicGradient(0,0,0);cg.addColorStop(0,"#ffffff00");cg.addColorStop(.06,"#a98bff40");cg.addColorStop(.13,"#ffffff00");cg.addColorStop(.5,"#ffffff00");cg.addColorStop(.56,"#7fe0ff38");cg.addColorStop(.63,"#ffffff00");cg.addColorStop(1,"#ffffff00");x.fillStyle=cg;x.beginPath();x.arc(0,0,R,0,7);x.fill()}
@@ -462,14 +466,14 @@ function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)re
  if(cd.prev&&cd.fx<1)x.drawImage(cd.prev,-cr,-cr,cr*2,cr*2);
  if(cd.img){x.globalAlpha=cd.fx;x.drawImage(cd.img,-cr,-cr,cr*2,cr*2);x.globalAlpha=1}
  x.restore();x.strokeStyle="#ffffff40";x.lineWidth=2;x.beginPath();x.arc(0,0,cr,0,7);x.stroke();
- x.strokeStyle="#ffffff55";x.beginPath();x.arc(0,0,R*.14,0,7);x.stroke();x.globalCompositeOperation="destination-out";x.beginPath();x.arc(0,0,R*.1,0,7);x.fill();
- x.restore()}
+ x.strokeStyle="#ffffff55";x.beginPath();x.arc(0,0,R*.14,0,7);x.stroke();x.globalCompositeOperation="destination-out";x.beginPath();x.arc(0,0,R*.1,0,7);x.fill();x.globalCompositeOperation="source-over";}
 function heroKind(){document.querySelector(".hero").classList.toggle("cdm",cfg.hero=="cd");if(cfg.hero!="cd"){cdHalt();cdThemeOff()}$("hv").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.h==cfg.hero))}
 const setHero=h=>{cfg.hero=h;read();heroKind()};$("hw").onclick=()=>setHero("cd");$("hw").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();setHero("cd")}};$("cdw2").onclick=()=>setHero("wave");
 $("hv").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.hero=b.dataset.h;read();heroKind()};
 heroKind();
 let hrf=null;function heroLoop(now){const c=$("hw");if(!c||$("setup").hidden){hrf=null;return}
- if(cfg.hero=="cd"){drawCd(now);hrf=requestAnimationFrame(heroLoop);return}const r=c.getBoundingClientRect();if(r.width){const dpr=devicePixelRatio||1;if(c.width!=Math.round(r.width*dpr)||c.height!=Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
+ const gap=cfg.hero=="cd"?(cd.a.paused?55:0):33;if(now-(heroLoop.t||0)<gap){hrf=requestAnimationFrame(heroLoop);return}heroLoop.t=now;
+ if(cfg.hero=="cd"){drawCd(now);hrf=requestAnimationFrame(heroLoop);return}const r=c.getBoundingClientRect();if(r.width){const dpr=Math.min(devicePixelRatio||1,1.5);if(c.width!=Math.round(r.width*dpr)||c.height!=Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
  const x=c.getContext("2d"),k=c.classList.contains("fast")?3.2:1,n=Math.floor(r.width/7);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
  const gr=x.createLinearGradient(0,0,r.width,0);gr.addColorStop(0,"#7f93ff");gr.addColorStop(.55,"#a98bff");gr.addColorStop(1,"#e08bff");x.fillStyle=gr;
  for(let i=0;i<n;i++){const t=now/1000*k,e=Math.sin(Math.PI*i/n),a=.18+.82*Math.abs(Math.sin(i*.32+t*1.7)*Math.sin(i*.11-t*1.1)+.35*Math.sin(i*.9+t*3))*e;const h=Math.max(4,Math.min(1,a)*r.height);x.globalAlpha=.35+.65*e;x.beginPath();x.roundRect(i*7,(r.height-h)/2,4,h,2);x.fill()}x.globalAlpha=1}
