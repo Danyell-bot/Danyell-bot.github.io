@@ -395,9 +395,9 @@ function renderGame(){
  tween($("sc"),score);$("smax").textContent="/ "+num(cfg.rounds*PER);$("rn").textContent=`${round+1} / ${songs.length}`;
  tween($("wn"),now$());
  const vals=PILLS;
- $("pills").innerHTML=vals.map(v=>`<button data-v="${v}" class="${v<=lim?"un":""} ${v==lenSel?"sel":""}">${fmt(v)}</button>`).join("");
- $("pills").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v>lim)lim=v;lenSel=v;renderGame();play()});
- $("pl").textContent="Play "+fmt(lenSel);$("plus").disabled=lim>=CAP;
+ $("pills").innerHTML=vals.map(v=>`<button data-v="${v}" class="${v<=lim?"un":""} ${v==lim?"sel":""}">${fmt(v)}</button>`).join("");
+ $("pills").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v>lim){lim=v;lenSel=v;renderGame();play()}else play(v)}); // longer = unlock; shorter = just a quick replay, the big button keeps the full unlocked length
+ $("pl").textContent="Play "+fmt(lim);$("plus").disabled=lim>=CAP;
  const pct=Math.min(100,lim/WAVE*100);$("mk").textContent=fmt(lim);$("mk").style.left=pct+"%";$("mk").style.transform=`translateX(-${pct}%)`;
  drawWave(0)}
 const RM=false;let born=0,stopAt=0,rafAll=null,rstate=null;
@@ -509,8 +509,8 @@ const heroStart=()=>{if(!hrf)hrf=requestAnimationFrame(heroLoop)};
 const tween=(el,to,f=num)=>{const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(RM||from==to){el.textContent=f(to);return}
  const t0=performance.now(),st=n=>{const p=Math.min(1,(n-t0)/380),e=1-Math.pow(1-p,3);el.textContent=f(Math.round(from+(to-from)*e));if(p<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)};
 const kick=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
-function play(){touched=true;aud.currentTime=0;aud.play().catch(()=>{});loop(lenSel)}
-$("play").onclick=play;
+function play(len=lim){touched=true;aud.currentTime=0;aud.play().catch(()=>{});loop(len)}
+$("play").onclick=()=>play();
 $("plus").onclick=()=>{if(lim>=CAP)return;lim=Math.min(CAP,+(lim+1).toFixed(2));lenSel=lim;renderGame();play()};
 $("giveup").onclick=()=>finishRound(false,"Gave up");
 const gi=$("gi");
