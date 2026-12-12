@@ -266,7 +266,12 @@ try{if(location.hash.startsWith("#c="))cfg={...D,...JSON.parse(decodeURIComponen
 if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genres))cfg.genres=[];if(!Array.isArray(cfg.artists))cfg.artists=[];cfg.rounds=Math.max(1,Math.min(20,+cfg.rounds||5));if(!DIFF[cfg.diff])cfg.diff="easy";
 const show=id=>{["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart()};
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
-const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
+// round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
+function tiers(pool,n){const by=shuf(pool).sort((a,b)=>a.rank-b.rank),used=new Set(),out=[];
+ for(let i=0;i<n;i++){const band=shuf(by.slice(Math.floor(i*by.length/n),Math.floor((i+1)*by.length/n))),c=[];
+  for(const x of band){if(c.length==2)break;if(!used.has(x.ai)){used.add(x.ai);c.push(x)}}
+  for(const x of band){if(c.length==2)break;if(!c.includes(x))c.push(x)}out.push(c)}return out}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
@@ -332,8 +337,8 @@ $("start").onclick=async()=>{read();say("");
  $("start").disabled=true;$("start").lastElementChild.textContent="Loading…";document.body.classList.remove("sheet");$("hw").classList.add("fast");
  try{
   if(cfg.src=="preset"){pool=poolNow();if(pool.length<2)throw Error("few");
-   const cand=pick(pool,cfg.rounds+4),got=await lookup(cand.map(s=>s.id));
-   songs=cand.filter(s=>got[s.id]).slice(0,cfg.rounds).map(s=>({...got[s.id],id:s.id}));
+   const tr=tiers(pool,cfg.rounds),got=await lookup(tr.flat().map(s=>s.id));
+   songs=tr.map(c=>c.find(s=>got[s.id])).filter(Boolean).map(s=>({...got[s.id],id:s.id}));if(songs.length<2)throw Error("few");
    if(songs.length<Math.min(cfg.rounds,pool.length))throw Error("rate")}
   else{pool=await customPool();if(pool.length<2)throw Error("few");songs=pick(pool,cfg.rounds)}
   round=0;score=0;res=[];say("");next()}
@@ -347,7 +352,7 @@ function renderGame(){
  $("dtabs").innerHTML=DK.map((k,i)=>`<div class="${i<didx()?"past":""} ${i==didx()?"on":""}">${DIFF[k].n}</div>`).join("");
  tween($("sc"),score);$("smax").textContent="/ "+num(cfg.rounds*PER);$("rn").textContent=`${round+1} / ${songs.length}`;
  tween($("wn"),worth(lim));
- const vals=[...new Set([...PILLS,lim])].sort((a,b)=>a-b);
+ const vals=PILLS;
  $("pills").innerHTML=vals.map(v=>`<button data-v="${v}" class="${v<=lim?"un":""} ${v==lenSel?"sel":""}">${fmt(v)}</button>`).join("");
  $("pills").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v>lim)lim=v;lenSel=v;renderGame();play()});
  $("pl").textContent="Play "+fmt(lenSel);$("plus").disabled=lim>=CAP;
