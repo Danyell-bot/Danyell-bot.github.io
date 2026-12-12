@@ -170,7 +170,7 @@ ol.rl{max-height:28dvh}
 .cdw{display:none;flex-direction:column;align-items:center;margin-bottom:clamp(2px,1.2vh,12px)}
 .hw{cursor:pointer}.hwh{margin:-8px 0 10px;font-size:.76rem;color:var(--mute)}.cdm .hwh{display:none}@media(max-height:720px){.hwh{display:none}}
 .cdm .hw,.cdm .pill{display:none}.cdm .cdw{display:flex}
-.cdb{--s:clamp(150px,29dvh,270px);width:var(--s);height:var(--s);background:none;border:0;padding:0;border-radius:50%;cursor:pointer;display:block}
+.cdb{--s:clamp(150px,calc(100dvh - 545px),440px);width:var(--s);height:var(--s);background:none;border:0;padding:0;border-radius:50%;cursor:pointer;display:block}
 .cdb canvas{width:100%;height:100%;display:block}.cdb:focus-visible{outline:2px solid #a98bff;outline-offset:4px}
 .cdcap{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:.82rem;color:var(--mute);max-width:min(340px,100%);min-height:30px}
 .cdcap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -279,7 +279,7 @@ const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
 let cfg={...D};try{cfg={...D,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
 try{if(location.hash.startsWith("#c="))cfg={...D,...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))}}catch(e){}
 if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genres))cfg.genres=[];if(!Array.isArray(cfg.artists))cfg.artists=[];cfg.rounds=Math.max(1,Math.min(20,+cfg.rounds||5));if(!DIFF[cfg.diff])cfg.diff="easy";if(cfg.hero!="cd")cfg.hero="wave";
-const show=id=>{["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart();else{cd.a.pause();cdThemeOff()}};
+const show=id=>{["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart();else{cdHalt();cdThemeOff()}};
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
 // round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
@@ -387,19 +387,29 @@ function frame(now){if($("game").hidden){rafAll=null;return}
  drawWave(stopAt&&aud.currentTime>stopAt?stopAt:aud.currentTime,now);rafAll=requestAnimationFrame(frame)}
 function loop(L){stopAt=L;if(!rafAll)rafAll=requestAnimationFrame(frame)}
 /* ---------- spinning CD: a random song from the current pool, bars driven by the real audio ---------- */
-const cd={a:new Audio(),ctx:null,an:null,fq:null,img:null,song:null,rot:0,spin:0,last:0,lvl:0,syn:false,busy:false,theme:null,ca:[127,147,255],cb:[224,139,255],ta:[127,147,255],tb:[224,139,255],v:new Float32Array(48),m:new Float32Array(48)};
-cd.a.crossOrigin="anonymous";cd.a.preload="auto";cd.a.volume=.85;
+const cd={a:new Audio(),ctx:null,an:null,fq:null,img:null,song:null,rot:0,spin:0,last:0,lvl:0,syn:false,busy:false,g:0,gn:null,stopReq:false,after:null,ending:false,prev:null,fx:1,theme:null,ca:[127,147,255],cb:[224,139,255],ta:[127,147,255],tb:[224,139,255],v:new Float32Array(48),m:new Float32Array(48)};
+cd.a.crossOrigin="anonymous";cd.a.preload="auto";cd.a.volume=.9;
 const cdSay=t=>$("cdn").textContent=t;
-function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();const src=cd.ctx.createMediaElementSource(cd.a);cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;src.connect(cd.an);cd.an.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount)}catch(e){cd.syn=true;cd.ctx=null}}
+function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();const src=cd.ctx.createMediaElementSource(cd.a);cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;cd.gn=cd.ctx.createGain();cd.gn.gain.value=cd.g*.9;cd.a.volume=1;src.connect(cd.gn);cd.gn.connect(cd.an);cd.an.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount)}catch(e){cd.syn=true;cd.ctx=null}}
 async function cdPick(){if(cd.busy||!CAT)return;const P=poolNow();if(!P.length){cdSay("No songs match your filters");return}
  cd.busy=true;cdSay("Finding a song…");
  try{const p=P[Math.floor(Math.random()*P.length)],m=(await lookup([p.id]))[p.id];if(!m)throw 0;
-  cd.song=m;cd.img=null;if(m.art){const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";im.onload=()=>{cd.img=im;cdTheme(im)};im.onerror=()=>{const i2=new Image();i2.referrerPolicy="no-referrer";i2.onload=()=>cd.img=i2;i2.src=m.art};im.src=m.art}
+  cd.song=m;cd.ending=false;if(m.art){const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";im.onload=()=>{cd.prev=cd.img;cd.img=im;cd.fx=0;cdTheme(im)};im.onerror=()=>{const i2=new Image();i2.referrerPolicy="no-referrer";i2.onload=()=>{cd.prev=cd.img;cd.img=i2;cd.fx=0};i2.src=m.art};im.src=m.art}
   cd.a.src=m.url;cdGraph();if(cd.ctx&&cd.ctx.state=="suspended")await cd.ctx.resume();await cd.a.play();cdSay(m.title+" · "+m.artist)}
  catch(e){cdSay("Couldn't load a song. Tap to retry.")}
  cd.busy=false}
 cd.a.onerror=()=>{if(cd.a.crossOrigin&&cd.song){cd.syn=true;cd.a.removeAttribute("crossorigin");cd.a.src=cd.song.url;cd.a.play().catch(()=>{})}};
-cd.a.onended=()=>cdPick();
+cd.a.onended=()=>{if(!cd.ending){cd.ending=true;cdPick()}};
+/* smooth audio: ramp the gain so previews never start or end with a pop */
+function cdGain(v){cd.g=v;if(cd.gn)cd.gn.gain.value=v*.9;else cd.a.volume=v*.9}
+function cdHalt(){cd.a.pause();cd.stopReq=false;cd.after=null;cdGain(0)}
+function cdFade(dt){const pl=!cd.a.paused,du=cd.a.duration,ct=cd.a.currentTime,near=pl&&isFinite(du)&&du>3&&ct>du-1.6;
+ const tg=pl&&!near&&!cd.stopReq?1:0,rate=tg>cd.g?dt/1.4:dt/(cd.stopReq?.4:1.3);
+ cdGain(tg>cd.g?Math.min(tg,cd.g+rate):Math.max(tg,cd.g-rate));
+ if(cd.stopReq&&cd.g<=.01){const f=cd.after;cd.stopReq=false;cd.after=null;if(f)f()}
+ else if(pl&&isFinite(du)&&du>3&&ct>du-.3&&!cd.busy&&!cd.ending){cd.ending=true;cdPick()}}
+function cdLeave(f){if(cd.a.paused||cd.stopReq)return f();cd.stopReq=true;cd.after=f}
+
 /* theme follows the cover that's playing; default palette comes back for the game itself */
 const hsl2=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]};
 const rgb2=(h,s,l)=>{h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[r,g,b].map(v=>Math.round((v+m)*255))};
@@ -414,10 +424,10 @@ function cdTheme(im){try{const c=document.createElement("canvas");c.width=c.heig
  if(!cd.a.paused||cd.busy)cdThemeOn()}catch(e){cd.theme=null}}
 cd.a.onplay=cdThemeOn;
 
-$("cdp").onclick=()=>{if(!cd.song)return cdPick();if(cd.a.paused){if(cd.ctx&&cd.ctx.state=="suspended")cd.ctx.resume();cd.a.play().catch(()=>{})}else cd.a.pause()};
-$("cdx").onclick=cdPick;
+$("cdp").onclick=()=>{if(!cd.song)return cdPick();if(cd.a.paused){cd.stopReq=false;cd.after=null;if(cd.ctx&&cd.ctx.state=="suspended")cd.ctx.resume();cd.a.play().catch(()=>{})}else cdLeave(()=>cd.a.pause())};
+$("cdx").onclick=()=>cdLeave(cdPick);
 function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1,S=r.width,W=Math.round(S*dpr);if(c.width!=W||c.height!=W){c.width=c.height=W}
- const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);
+ const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);cdFade(dt);cd.fx=Math.min(1,cd.fx+dt/.9);
  const pl=!cd.a.paused&&!cd.a.ended&&cd.a.readyState>2;cd.spin+=((pl?1.5:0)-cd.spin)*Math.min(1,dt*3);cd.rot+=cd.spin*dt;
  // levels: real FFT when we can read it, otherwise a beat-like stand-in
  const N=48,t=cd.a.currentTime;let sum=0;
@@ -442,11 +452,13 @@ function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)re
  if(x.createConicGradient){const cg=x.createConicGradient(0,0,0);cg.addColorStop(0,"#ffffff00");cg.addColorStop(.06,"#a98bff40");cg.addColorStop(.13,"#ffffff00");cg.addColorStop(.5,"#ffffff00");cg.addColorStop(.56,"#7fe0ff38");cg.addColorStop(.63,"#ffffff00");cg.addColorStop(1,"#ffffff00");x.fillStyle=cg;x.beginPath();x.arc(0,0,R,0,7);x.fill()}
  x.strokeStyle="#ffffff30";x.lineWidth=1.5;x.beginPath();x.arc(0,0,R-.75,0,7);x.stroke();
  const cr=R*.56;x.save();x.beginPath();x.arc(0,0,cr,0,7);x.clip();
- if(cd.img)x.drawImage(cd.img,-cr,-cr,cr*2,cr*2);else{g=x.createLinearGradient(-cr,-cr,cr,cr);g.addColorStop(0,"#7f93ff");g.addColorStop(1,"#e08bff");x.fillStyle=g;x.fillRect(-cr,-cr,cr*2,cr*2)}
+ g=x.createLinearGradient(-cr,-cr,cr,cr);g.addColorStop(0,"#7f93ff");g.addColorStop(1,"#e08bff");x.fillStyle=g;x.fillRect(-cr,-cr,cr*2,cr*2);
+ if(cd.prev&&cd.fx<1)x.drawImage(cd.prev,-cr,-cr,cr*2,cr*2);
+ if(cd.img){x.globalAlpha=cd.fx;x.drawImage(cd.img,-cr,-cr,cr*2,cr*2);x.globalAlpha=1}
  x.restore();x.strokeStyle="#ffffff40";x.lineWidth=2;x.beginPath();x.arc(0,0,cr,0,7);x.stroke();
  x.strokeStyle="#ffffff55";x.beginPath();x.arc(0,0,R*.14,0,7);x.stroke();x.globalCompositeOperation="destination-out";x.beginPath();x.arc(0,0,R*.1,0,7);x.fill();
  x.restore()}
-function heroKind(){document.querySelector(".hero").classList.toggle("cdm",cfg.hero=="cd");if(cfg.hero!="cd"){cd.a.pause();cdThemeOff()}$("hv").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.h==cfg.hero))}
+function heroKind(){document.querySelector(".hero").classList.toggle("cdm",cfg.hero=="cd");if(cfg.hero!="cd"){cdHalt();cdThemeOff()}$("hv").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.h==cfg.hero))}
 const setHero=h=>{cfg.hero=h;read();heroKind()};$("hw").onclick=()=>setHero("cd");$("hw").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();setHero("cd")}};$("cdw2").onclick=()=>setHero("wave");
 $("hv").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.hero=b.dataset.h;read();heroKind()};
 heroKind();
