@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090f">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#08090f">
 <title>Guess the Song · ktens.me</title>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com; style-src 'unsafe-inline'; img-src https: data:; media-src https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
@@ -9,7 +9,7 @@
 :root{transition:--t1 1.6s,--t2 1.6s,--b1 1.6s,--b2 1.6s}
 :root{--bg:#08090f;--frame:#0e0f18;--s1:#12141f;--s2:#1a1d2e;--s3:#262a42;--line:#ffffff14;--fg:#eceefa;--mute:#8d93ad;--ac:#8fa0ff;--acd:#8fa0ff24;--ok:#5fe0a8;--bad:#ff7b8a}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;height:100dvh;overflow:hidden;padding:12px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;height:100dvh;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .frame{height:100%;background:radial-gradient(900px 480px at 78% -12%,#1b1f45 0,transparent 62%),var(--frame);border:1px solid var(--line);border-radius:22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 a{color:inherit}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -36,7 +36,7 @@ h1{font-size:clamp(2.2rem,5.4vh + 1rem,3.6rem);line-height:1.02;letter-spacing:-
 .go{background:var(--ac);color:#0b0c14}.sec{background:var(--s2);color:var(--fg);border:1px solid var(--line);height:42px;font-size:.92rem;padding:0 16px;border-radius:12px}
 .pc{margin:14px 0 0;color:var(--mute);font-size:.92rem}.pc b{color:var(--fg);font-weight:600}
 .msg{min-height:1.4em;margin:6px 0 0;font-size:.9rem;color:var(--mute)}.msg.err{color:var(--bad)}
-.only-m{display:none!important}
+.only-m{display:none!important}body:not([data-view=setup]) #openopts{display:none!important}
 .opts{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;max-height:100%;min-height:0;overflow:auto;box-shadow:0 30px 80px #0006}
 .oh{display:flex;align-items:center;justify-content:space-between;gap:10px}.oh b{font-size:1rem}
 .lab{color:var(--mute);font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0 0 7px}
@@ -176,15 +176,42 @@ ol.rl{max-height:28dvh}
 .cdcap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cdnx{background:#ffffff0d;border:1px solid #ffffff14;color:var(--fg);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;flex:none}.cdnx:hover{background:#ffffff1c}.cdnx .ic{width:14px;height:14px}
 @media(max-height:720px){.cdm .tag{display:none}}
-@media(max-width:899px){
+@media(max-width:899px),(max-height:520px) and (orientation:landscape){
  #setup{grid-template-columns:1fr;gap:0;align-content:center;justify-items:center;text-align:center}.hero{align-items:center}
  .opts{display:none;text-align:left}body.sheet .opts{display:flex;position:fixed;inset:0;z-index:20;border-radius:0;max-height:none;padding:18px}body.sheet .alist{max-height:none}
  .only-m{display:inline-flex!important}.vinyl{width:clamp(110px,22vh,180px)}
 }
-@media(max-width:520px){.crumb{display:none}body{padding:0}.frame{border-radius:0;border:0}}
+@media(max-width:520px){.crumb{display:none}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.frame{border-radius:0;border:0}}
 @media(max-height:560px){.vinyl{display:none}.opts{gap:9px}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
-</style></head><body>
+
+/* ===== phones & tablets ===== */
+.opts>*{flex-shrink:0}.opts .alist{flex-shrink:1}
+body.sheet .opts{background:#0c0e18;width:100%;max-width:none;overflow-y:auto;animation:none;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+body.sheet .foot{visibility:hidden}
+body.kb .dtabs,body.kb .wave,body.kb .pills,body.kb .gscore,body.kb .foot,body.kb .hwh{display:none}
+body.kb .worth strong{font-size:2.4rem}body.kb .worth{margin:0 0 8px}
+body.kb .sug{max-height:calc(var(--vh,100dvh) - 190px)}
+@media (max-height:520px) and (orientation:landscape){
+ .foot,.hwh,.pill,.tag{display:none}
+ .top{padding:6px 18px}.mark{width:28px;height:28px}
+ .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:24px;justify-items:center;text-align:center;width:100%}
+ .hero>.hw,.hero>.cdw{grid-column:1;grid-row:1/8}.hero>:not(.hw):not(.cdw){grid-column:2}
+ h1{font-size:1.9rem;margin:0 0 8px}h1 em{padding-bottom:.1em}
+ .cdb{--s:clamp(100px,calc(100dvh - 190px),230px)}.hw{height:96px}
+ #game{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:4px;align-content:center;width:min(900px,100% - 32px);padding:4px 0}
+ #game>.dtabs,#game>.gscore{grid-column:1/-1}
+ #game>.worth{grid-column:1;grid-row:3;margin:0}#game>.wave{grid-column:1;grid-row:4;height:64px}
+ #game>#play-ui{grid-column:2;grid-row:3/5;align-self:center}
+ #game>#revtop{grid-column:1;grid-row:3/5;align-self:center}
+ #game.won>.worth,#game.lost>.worth{grid-column:2;grid-row:3}#game.won>.wave,#game.lost>.wave{grid-column:2;grid-row:4}
+ #game>.revact{grid-column:2;grid-row:5;margin-top:6px}
+ .worth strong{font-size:2.6rem}.cover{width:70px;margin:0 auto 4px}.rt{margin-top:8px;font-size:1rem}.dtabs div{padding:5px 0 4px}
+ #end{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:center;width:min(900px,100% - 32px);padding:4px 0}
+ #end>.lab,#end>.big,#end>#fsub,#end>.row{grid-column:1}#end>ol.rl{grid-column:2;grid-row:1/4;max-height:130px}#end>#histn,#end>.hist{grid-column:2}
+ #end>.row{grid-row:4/6;align-self:end}.hist{height:60px;margin-bottom:0}
+}
+</style></head><body data-view="setup">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.4-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
@@ -279,7 +306,7 @@ const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
 let cfg={...D};try{cfg={...D,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
 try{if(location.hash.startsWith("#c="))cfg={...D,...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))}}catch(e){}
 if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genres))cfg.genres=[];if(!Array.isArray(cfg.artists))cfg.artists=[];cfg.rounds=Math.max(1,Math.min(20,+cfg.rounds||5));if(!DIFF[cfg.diff])cfg.diff="easy";if(cfg.hero!="cd")cfg.hero="wave";
-const show=id=>{["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart();else{cdHalt();cdThemeOff()}};
+const show=id=>{document.body.dataset.view=id;["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart();else{cdHalt();cdThemeOff()}};
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
 // round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
@@ -522,5 +549,6 @@ function finish(){const h=JSON.parse(localStorage.getItem(HK)||"null")||{n:[0,0,
 $("copy").onclick=()=>{navigator.clipboard.writeText(`Guess the Song · ${num(score)}/${num(songs.length*PER)}\n`+res.map((r,k)=>`${k+1}. ${r.ok?"✓ "+fmt(r.t):"✗"}`).join("\n")+"\nktens.me/games/guess-the-song");const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1500)};
 $("again").onclick=()=>$("start").click();$("back").onclick=()=>show("setup");$("leave").onclick=()=>{aud.pause();cancelAnimationFrame(raf);$("wl").textContent="Worth now";show("setup")};
 addEventListener("resize",()=>{if(!$("game").hidden)drawWave(0)});
+if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&&vv.height<innerHeight*.75;document.body.classList.toggle("kb",kb);document.documentElement.style.setProperty("--vh",vv.height+"px");document.body.style.height=kb?vv.height+"px":"";if(kb)scrollTo(0,0)};vv.addEventListener("resize",f);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb"))scrollTo(0,0)})}
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 </script></body></html>
