@@ -275,7 +275,7 @@ aud.onended=()=>advance();
 aud.onerror=async()=>{const t=tr[idx];if(!t||t.retried||$("play").hidden)return;t.retried=true;const m=await lookup([t.id]);if(m[t.id]){t.url=m[t.id].url;playAt(idx)}};
 let fading=false;function fadeOut(ms,cb){cancelAnimationFrame(raf);cancelAnimationFrame(bgRaf);if(aud.paused){cb();return}const g0=gn?gn.gain.value:aud.volume,t0=performance.now();(function f(now){const k=Math.min(1,(now-t0)/ms);gv(g0*(1-k)*(1-k));if(k<1)requestAnimationFrame(f);else cb()})(t0)}
 function skipNow(){if(phase=="listen"&&idx>=0&&!fading){fading=true;fadeOut(380,()=>{fading=false;advance()})}}
-$("play").addEventListener("click",e=>{if(phase=="listen"&&!e.target.closest("#leave,.fm")){if(blocked&&aud.paused){blocked=false;aud.play().then(()=>{paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;$("hint").textContent="Sound is blocked in this browser"});return}skipNow()}});
+document.addEventListener("click",e=>{if($("play").hidden)return;if(phase=="listen"&&!e.target.closest("#leave,.fm,a")){if(blocked&&aud.paused){blocked=false;aud.play().then(()=>{paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;$("hint").textContent="Sound is blocked in this browser"});return}skipNow()}});
 function toggle(){if(idx<0)return;if(aud.paused){aud.play().then(()=>{paint();raf=requestAnimationFrame(tick)}).catch(()=>{})}else{aud.pause();cancelAnimationFrame(raf);paint()}}
 function cover(i){if(phase=="listen")return;if(i!=sel){sel=i;playAt(i);return}toggle()}
 addEventListener("keydown",e=>{if(e.code=="Space"&&!$("play").hidden&&$("tip").hidden){e.preventDefault();toggle()}});
@@ -313,5 +313,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AB";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AC";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
