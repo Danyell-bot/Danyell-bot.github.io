@@ -368,7 +368,7 @@ const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
 let cfg={...D};try{cfg={...D,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
 try{if(location.hash.startsWith("#c="))cfg={...D,...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))}}catch(e){}
 if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genres))cfg.genres=[];if(!Array.isArray(cfg.artists))cfg.artists=[];cfg.rounds=Math.max(1,Math.min(20,+cfg.rounds||5));if(!DIFF[cfg.diff])cfg.diff="easy";cfg.hero="cd";
-const show=id=>{document.body.dataset.view=id;["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup")heroStart();else{cdHalt();cdThemeOff()}};
+const show=id=>{document.body.dataset.view=id;["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup"){cdThemeOff();heroStart()}else{cdHalt();cdThemeOff()}};
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
 // round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
@@ -459,7 +459,9 @@ function seedBars(id){let s=(id>>>0)||1;const r=()=>(s=Math.imul(s^s>>>15,s|1),s
  const ph=r()*6;return Array.from({length:200},(_,i)=>{const env=.55+.45*Math.sin(i/11+ph)*Math.sin(i/37+ph*2);return Math.max(.08,Math.min(1,env*(.35+.75*r())))})}
 function next(){if(round>=songs.length)return finish();cur=songs[round];wrong=0;bars=seedBars(cur.id);lim=.1;lenSel=.1;touched=false;aud.pause();aud.src=cur.url;aud.muted=true;primeP=aud.play().then(()=>{aud.pause();aud.currentTime=0}).catch(()=>{}).finally(()=>{aud.muted=false;primeP=null});
  stopAt=0;born=performance.now();show("game");resetReveal();$("play-ui").hidden=false;$("wr").textContent="";$("gi").value="";matches=[];sug();renderGame();loop(0);matchMedia("(pointer:coarse)").matches||$("gi").focus()}
-function renderGame(){
+const TIER=[["#8cf0b0","#35d0b5","#20b377","#1c9bb5"],["#8ec9ff","#5b8cff","#3b78ff","#6a5cff"],["#ffcf6b","#ff9a3d","#ff9a1f","#ffb347"],["#f5a0ff","#b36bff","#b043ff","#ff4fd0"],["#ff8a8a","#ff3d4f","#ff2d3d","#ff6a2d"]];
+function tierTheme(){const p=TIER[didx()]||TIER[2],R=document.documentElement.style;["--t1","--t2","--b1","--b2"].forEach((k,i)=>R.setProperty(k,p[i]));document.querySelector('meta[name="theme-color"]').content=p[2]}
+function renderGame(){tierTheme();
  $("dtabs").innerHTML=DK.map((k,i)=>`<div class="${i<didx()?"past":""} ${i==didx()?"on":""}">${DIFF[k].n}</div>`).join("");
  tween($("sc"),score);$("smax").textContent="/ "+num(cfg.rounds*PER);$("rn").textContent=`${round+1} / ${songs.length}`;
  tween($("wn"),now$());ring(now$());
@@ -622,5 +624,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-T";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-U";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
