@@ -4,7 +4,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'unsafe-inline'; img-src https: data:; media-src https: data:; connect-src 'self' https://abacus.jasoncameron.dev; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233cffd0'/%3E%3Cpath d='M10 7h12v18l-6-5-6 5z' fill='%23000'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#131313;--fg:#fff;--mute:#949494;--mint:#3cffd0;--uv:#5200ff;--slate:#2d2d2d;--mono:ui-monospace,"SF Mono","Cascadia Mono","Space Mono",Consolas,monospace;--disp:Impact,"Haettenschweiler","Arial Narrow Bold","sans-serif-condensed","Roboto Condensed","Arial Black",sans-serif}
+/* theme matches Guess the Song */
+:root{--bg:#0a0807;--fg:#f7eee5;--mute:#a59585;--mint:#ffb454;--uv:#251c18;--slate:#251c18;--mono:ui-monospace,"SF Mono","Cascadia Mono","Space Mono",Consolas,monospace;--disp:Impact,"Haettenschweiler","Arial Narrow Bold","sans-serif-condensed","Roboto Condensed","Arial Black",sans-serif}
 *{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}html,body{height:100%}
 body{margin:0;background:#000;color:var(--fg);font:15px/1.4 "Helvetica Neue","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;height:100dvh;overflow:hidden}
 .frame{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--bg)}
@@ -26,7 +27,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .yr{display:flex;align-items:baseline;gap:12px;margin:4px 0 4px}#yto{font:600 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
 #ys{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer;display:block}
 #ys::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#ffffff33}#ys::-moz-range-track{height:4px;border-radius:2px;background:#ffffff33}
-#ys::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--mint);border:0;margin-top:-11px;box-shadow:0 0 0 4px #3cffd033}#ys::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--mint);border:0;box-shadow:0 0 0 4px #3cffd033}
+#ys::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--mint);border:0;margin-top:-11px;box-shadow:0 0 0 4px #ffb45433}#ys::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--mint);border:0;box-shadow:0 0 0 4px #ffb45433}
 .yl{display:flex;justify-content:space-between;font:600 .62rem var(--mono);letter-spacing:.14em;color:var(--mute);margin:0 0 14px}
 .yr b{font:900 clamp(3.6rem,13vh,6rem)/.9 var(--disp);letter-spacing:.02em}
 
@@ -110,7 +111,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .cr span{display:none}
 .cr button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:#000;border:0;display:grid;place-items:center;opacity:0;transition:opacity .15s}.cr:hover button,.cr:focus-within button{opacity:1}
 @media(hover:none){.cr button{opacity:1}}
-#prevy{white-space:nowrap}
+
 @media(max-width:899px){
  #setup{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}#setup>*{min-width:0}
  .sl h1{font-size:clamp(3.6rem,13vh,5rem);margin:0 0 6px}.dbr{display:none}
@@ -120,6 +121,19 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
  .sr .cap{margin-top:12px}
 }
 @media(max-height:520px) and (orientation:landscape){#setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.sl h1{font-size:2.6rem}.chips{flex-wrap:wrap;overflow:visible;margin:0}.tile .yr b{font-size:3.4rem}.cap{display:none}}
+
+/* ---- Guess the Song theme overrides ---- */
+:root{--mono:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--disp:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ac2:#ff7a59}
+body{background:radial-gradient(900px 520px at 12% -8%,#ffb45422,transparent 60%),radial-gradient(800px 520px at 100% 4%,#ff7a5920,transparent 55%),#0a0807}
+h1,.yr b,.py b,.tile .yr b,#done h2,.tip h3,.pc{font-weight:800;text-transform:none;letter-spacing:-.04em}
+h1{font-size:clamp(2.6rem,7vh + 1rem,4.4rem);line-height:.98}.tag{font-size:1.05rem;letter-spacing:0;text-transform:none;color:#b0a093}
+h1 em,.py span{background:linear-gradient(100deg,#ffb454,#ff7a59 60%,#ffcf86);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn,.sv,.chip,.badge,.brand,.crumb,.lab,#yto,.foot,.hint,.fm,.yp{text-transform:none;letter-spacing:0;font-family:var(--mono)}
+.btn{border-radius:14px;font-size:.95rem;font-weight:600}.sv{border-radius:12px;font-size:.88rem}.chip{font-size:.86rem;border-radius:999px;border-color:#ffffff1a;background:#ffffff0a}.chip.on{background:linear-gradient(135deg,#ffb45433,#ff7a592e);border-color:#ff8a5c88;color:#fff}
+.btn.go{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07;box-shadow:0 10px 34px #ff7a5944,inset 0 1px 0 #ffffff55}.btn.go:hover{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07;filter:brightness(1.08)}
+.tile{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07}.tile *{color:inherit}
+.badge{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07}.mark{background:linear-gradient(135deg,#ffb454,#ff7a59)}
+.big{background:linear-gradient(135deg,#ffb454,#ff7a59)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -152,7 +166,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
  <div class="pt"><label class="fm"><input type="checkbox" id="fast"><span class="sw"></span>Fast mode</label><button class="iconbtn" id="leave" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="py"><b id="py">1970</b><span id="pc"></span></div>
  <div class="grid" id="grid"></div>
- <div class="pb"><button class="btn ghost" id="prevy"><svg class="ic"><use href="#i-back"/></svg>Prev year</button><span class="hint" id="hint"></span></div>
+ <div class="pb"><span class="hint" id="hint"></span></div>
 </section>
 <section id="done" hidden>
  <div class="dh"><span class="badge" id="dby">Saved</span><span class="lab" id="rn"></span></div>
@@ -164,7 +178,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 <div class="tip" id="tip" hidden><div><h3>Did you know?</h3><p>Tap a cover to <b>skip</b> a preview.</p><p>Once all ten cards appear, tap a cover to <b>play or pause</b>.</p><p>Press <b>Save</b> to keep that song. Space pauses.</p><button class="btn" id="tipok">Continue</button></div></div>
 </div>
 <script>
-const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261213f";
+const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261213g";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"",wait=ms=>new Promise(r=>setTimeout(r,ms));
 let CAT=null,GN={},ART=[],GEN=[],YEARS=[],yi=0,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -227,7 +241,7 @@ function drawSaved(){const ys=Object.keys(saved).sort((a,b)=>b-a);$("capn").text
 $("go").onclick=()=>start();
 
 /* ---- game ---- */
-const aud=new Audio();aud.preload="auto";let tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,shown=0,phase="listen",year=0,raf=0,busy=false;
+const aud=new Audio();aud.preload="auto";let blocked=false,tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,shown=0,phase="listen",year=0,raf=0,busy=false;
 const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.checked?4:8};setClip();fast.onchange=()=>{ls("so1f",fast.checked?"1":"0");setClip()};
 const eio=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -248,7 +262,7 @@ function paint(){$("grid").classList.toggle("fin",phase!="listen");const cs=$("g
 function begin(){playAt(0)}
 function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];aud.src=t.url;aud.currentTime=0;aud.volume=0;
  document.querySelectorAll(".cv .bar i").forEach(b=>b.style.transform="scaleX(0)");paint();
- aud.play().then(()=>{paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>paint());
+ aud.play().then(()=>{blocked=false;paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;paint();$("hint").textContent="Tap to start the sound"});
  const c=$("grid").children[i];if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function tick(){if(aud.paused)return;const ct=aud.currentTime,c=$("grid").children[idx];if(c)c.querySelector(".bar i").style.transform=`scaleX(${Math.min(1,ct/CLIP)})`;
  aud.volume=eio(Math.min(ct/(CLIP*.2),(CLIP-ct)/(CLIP*.26)));if(ct>=CLIP)return advance();raf=requestAnimationFrame(tick)}
@@ -256,7 +270,7 @@ function advance(){if(bg>=0)return;aud.pause();cancelAnimationFrame(raf);if(phas
 aud.onended=()=>advance();
 aud.onerror=async()=>{const t=tr[idx];if(!t||t.retried||$("play").hidden)return;t.retried=true;const m=await lookup([t.id]);if(m[t.id]){t.url=m[t.id].url;playAt(idx)}};
 function skipNow(){if(phase=="listen"&&idx>=0){cancelAnimationFrame(raf);advance()}}
-$("play").addEventListener("click",e=>{if(phase=="listen"&&!e.target.closest("#leave,.fm,#prevy"))skipNow()});
+$("play").addEventListener("click",e=>{if(phase=="listen"&&!e.target.closest("#leave,.fm")){if(blocked&&aud.paused){blocked=false;aud.play().then(()=>{paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;$("hint").textContent="Sound is blocked in this browser"});return}skipNow()}});
 function toggle(){if(idx<0)return;if(aud.paused){aud.play().then(()=>{paint();raf=requestAnimationFrame(tick)}).catch(()=>{})}else{aud.pause();cancelAnimationFrame(raf);paint()}}
 function cover(i){if(phase=="listen")return;if(i!=sel){sel=i;playAt(i);return}toggle()}
 addEventListener("keydown",e=>{if(e.code=="Space"&&!$("play").hidden&&$("tip").hidden){e.preventDefault();toggle()}});
@@ -282,12 +296,11 @@ function bgStop(){bg=-1;rtok++;cancelAnimationFrame(bgRaf);aud.loop=false;aud.pa
 function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i)}
 $("nexty").onclick=()=>{bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
 $("undo").onclick=()=>{bgStop();sel=-1;phase="free";shown=tr.length;delete saved[year];store();drawSaved();show("play");paint()};
-$("prevy").onclick=()=>{if(yi>0){bgStop();aud.pause();cancelAnimationFrame(raf);yi--;drawYear();start()}else{say("");$("hint").textContent="That's the earliest year"}};
 $("leave").onclick=()=>{bgStop();aud.pause();cancelAnimationFrame(raf);$("tip").hidden=true;show("setup")};
 $("copy").onclick=()=>{const t=saved[year];if(!t)return;navigator.clipboard&&navigator.clipboard.writeText(`My song of ${year}: ${t.t} — ${t.a}\nktens.me/games/save-one`);const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1400)};
 addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-H";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-I";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
