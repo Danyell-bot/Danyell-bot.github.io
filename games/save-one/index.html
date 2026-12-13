@@ -242,7 +242,7 @@ function drawSaved(){const ys=Object.keys(saved).sort((a,b)=>b-a);$("capn").text
 $("go").onclick=()=>start();
 
 /* ---- game ---- */
-const aud=new Audio();aud.preload="auto";let blocked=false,tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,shown=0,phase="listen",year=0,raf=0,busy=false;
+let wd=0;const aud=new Audio();aud.preload="auto";let blocked=false,tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,shown=0,phase="listen",year=0,raf=0,busy=false;
 const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.checked?4:8};setClip();fast.onchange=()=>{ls("so1f",fast.checked?"1":"0");setClip()};
 const eio=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -264,6 +264,7 @@ function begin(){playAt(0)}
 function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];aud.src=t.url;aud.currentTime=0;aud.volume=0;
  document.querySelectorAll(".cv .bar i").forEach(b=>b.style.transform="scaleX(0)");paint();
  aud.play().then(()=>{blocked=false;paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;paint();$("hint").textContent="Tap to start the sound"});
+ clearTimeout(wd);wd=setTimeout(()=>{if(idx!==i||phase!=="listen"||$("play").hidden)return;if(aud.error||aud.paused||aud.currentTime<.15){$("hint").textContent="No sound: "+(aud.error?"preview failed to load (code "+aud.error.code+")":aud.paused?"browser blocked it, tap the screen":"preview is not loading")+" ["+aud.readyState+"/"+aud.networkState+"]"}},2500);
  const c=$("grid").children[i];if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function tick(){if(aud.paused)return;const ct=aud.currentTime,c=$("grid").children[idx];if(c)c.querySelector(".bar i").style.transform=`scaleX(${Math.min(1,ct/CLIP)})`;
  aud.volume=eio(Math.min(ct/(CLIP*.2),(CLIP-ct)/(CLIP*.26)));if(ct>=CLIP)return advance();raf=requestAnimationFrame(tick)}
@@ -303,5 +304,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-S";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-T";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
