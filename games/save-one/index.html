@@ -249,7 +249,7 @@ const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.c
 const eio=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 async function start(){if(busy)return;busy=true;graph();bgStop();sel=-1;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
- try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id],show:s.show}));if(MODE=="bang")tr=shuf(tr);
+ try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id],show:s.show,hot:s.hot}));if(MODE=="bang")tr=shuf(tr);
   if(tr.length<6)throw Error("few");year=y;phase="listen";idx=-1;shown=0;aud.pause();buildGrid();show("play");
   if(ls("so1tip")){begin()}else{$("tip").hidden=false}}
  catch(e){show("setup");say(e.message=="few"?"Couldn't load enough previews for that year. Try again or pick another.":"Couldn't reach the music service. Check your connection and try again.")}
@@ -283,16 +283,18 @@ function save(i){aud.pause();cancelAnimationFrame(raf);const t=tr[i];saved[year]
 const VB="https://abacus.jasoncameron.dev",VNS=location.hostname=="ktens.me"?"ktens-saveone":"ktens-saveone-dev";
 const vkey=t=>"y"+year+"-"+(t.id>0?"a"+t.id:"d"+-t.id);
 const vget=async t=>{try{const r=await fetch(VB+"/get/"+VNS+"/"+vkey(t));if(!r.ok)return 0;return+(await r.json()).value||0}catch(e){return 0}};
-function renderRes(pick,counts){const tot=counts?counts.reduce((x,y)=>x+y,0):0;let top=-1;if(counts&&tot){const m=Math.max(...counts);top=counts.indexOf(m)}
- $("rn").textContent=counts?(tot?tot+" vote"+(tot==1?"":"s"):"be the first"):"counting…";
- $("rl").innerHTML=tr.map((t,i)=>{const p=counts&&tot?Math.round(1000*counts[i]/tot)/10:0,col=t.col||{};
-  return `<div class="cd rc${i==pick?" me":""}${i==top?" top":""}" data-i="${i}" style="--tb:${esc(col.bg||"#2d2d2d")};--tf:${esc(col.fg||"#fff")}"><div class="cv"><img src="${esc(t.art)}" alt="">${i==pick?'<em class="yp">Your pick</em>':""}<span class="pc">${counts?(tot?p+"%":"–"):""}</span></div><b>${esc(t.title)}${i==top?'<span class="eqb"><i></i><i></i><i></i></span>':""}</b><span class="ar">${esc(t.artist)}</span>${t.show?`<span class="ar sh">${esc(t.show.split("|")[0])} · ${esc((t.show.split("|")[1]||"").split(" · ")[0])}</span>`:""}</div>`}).join("");
+/* percentages = real saves blended with Deezer streaming popularity (10 pseudo-votes), so a fresh lineup is not all 0% */
+function shares(counts){const tot=counts.reduce((x,y)=>x+y,0),k=tr.map(t=>t.hot||0),known=k.filter(Boolean),fb=known.length?known.reduce((x,y)=>x+y,0)/known.length:1,w=k.map(h=>Math.pow(h||fb,2)),ws=w.reduce((x,y)=>x+y,0),K=10;return counts.map((c,i)=>(c+K*w[i]/ws)/(tot+K))}
+function renderRes(pick,counts){const tot=counts?counts.reduce((x,y)=>x+y,0):0,sh=counts?shares(counts):null;let top=-1;if(sh){const m=Math.max(...sh);top=sh.indexOf(m)}
+ $("rn").textContent=counts?(tot?tot+" vote"+(tot==1?"":"s"):"no votes yet")+" · blended with Deezer streams":"counting…";
+ $("rl").innerHTML=tr.map((t,i)=>{const p=sh?Math.round(1000*sh[i])/10:0,col=t.col||{};
+  return `<div class="cd rc${i==pick?" me":""}${i==top?" top":""}" data-i="${i}" style="--tb:${esc(col.bg||"#2d2d2d")};--tf:${esc(col.fg||"#fff")}"><div class="cv"><img src="${esc(t.art)}" alt="">${i==pick?'<em class="yp">Your pick</em>':""}<span class="pc">${sh?p+"%":""}</span></div><b>${esc(t.title)}${i==top?'<span class="eqb"><i></i><i></i><i></i></span>':""}</b><span class="ar">${esc(t.artist)}</span>${t.show?`<span class="ar sh">${esc(t.show.split("|")[0])} · ${esc((t.show.split("|")[1]||"").split(" · ")[0])}</span>`:""}</div>`}).join("");
  $("rl").querySelectorAll(".cd").forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(i==bg&&!aud.paused){aud.pause();cancelAnimationFrame(bgRaf)}else bgPlay(i)})}
 async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=null;
  try{const v=JSON.parse(ls("so1v")||"{}");if(!v[year]){v[year]=vkey(tr[pick]);ls("so1v",JSON.stringify(v));await fetch(VB+"/hit/"+VNS+"/"+vkey(tr[pick])).catch(()=>{})}
   counts=await Promise.all(tr.map(vget))}catch(e){}
- if(tok!=rtok||$("done").hidden)return;renderRes(pick,counts);
- let top=pick;if(counts){const m=Math.max(...counts);if(m>0)top=counts.indexOf(m)}bgPlay(top)}
+ if(!counts)counts=tr.map(()=>0);if(tok!=rtok||$("done").hidden)return;renderRes(pick,counts);
+ let top=pick;if(counts){const sh=shares(counts),m=Math.max(...sh);top=sh.indexOf(m)}bgPlay(top)}
 /* music for the most-saved song: loops with long fades, stops when you leave the results */
 function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
 function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;gv(.7*eio(Math.min(ct/1.6,(d-ct)/2.2)));bgRaf=requestAnimationFrame(bgTick)}
@@ -310,5 +312,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-Z";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AA";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
