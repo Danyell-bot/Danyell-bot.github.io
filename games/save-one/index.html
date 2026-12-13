@@ -51,7 +51,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .fm input:checked+.sw{background:var(--mint)}.fm input:checked+.sw:after{left:19px;background:#000}
 .py{text-align:center;line-height:1}.py b{display:block;font:900 clamp(3rem,11vh,5.2rem)/.9 var(--disp);letter-spacing:.03em}
 .py span{font:600 .66rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mint)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:auto;min-height:0;align-content:start;padding:2px 0 8px;scroll-behavior:smooth}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:auto;min-height:0;align-content:start;padding:5px 5px 10px;scroll-behavior:smooth}
 @media(min-width:700px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .cd{--tb:#2d2d2d;--tf:#fff;display:flex;flex-direction:column;gap:8px;background:var(--tb);color:var(--tf);border-radius:20px;padding:8px;opacity:0;transform:translateY(14px);pointer-events:none;transition:background-color .5s,color .5s,opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .15s}
 .cd.in{opacity:1;transform:none;pointer-events:auto}.grid.fin .cd{cursor:pointer}
@@ -182,6 +182,7 @@ h1 em,.py span{background:linear-gradient(100deg,var(--t1),var(--t2) 60%,#ffcf86
 .rr.me{border-color:#fff}.rr.top{border-color:#ffd66b;box-shadow:0 0 0 1px #ffd66b55,0 8px 34px #ffb45433}.rr.top .n{color:#ffd66b}.rr.top .rp{color:#ffd66b}
 @keyframes rowin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:560px){.rr{gap:9px;padding:5px 10px 5px 6px;grid-template-columns:18px var(--rh) minmax(0,1fr) auto}.rr b{font-size:.88rem}.rp{font-size:1rem}}
+.tile .btn.go,.tile .btn.go:hover{background:#150d08;color:#fff3e6;box-shadow:0 10px 26px #0005;filter:none}.tile .btn.go:hover{background:#25160d}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -420,5 +421,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AJ";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AK";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>

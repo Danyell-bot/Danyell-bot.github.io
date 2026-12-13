@@ -593,7 +593,7 @@ const endDrag=()=>{if(!dragging)return;dragging=false;play()};wv.addEventListene
 $("plus").onclick=()=>{if(lim>=CAP)return;lim=Math.min(CAP,+(lim+1).toFixed(2));lenSel=lim;renderGame();play()};
 $("giveup").onclick=()=>finishRound(false,"Gave up");
 const gi=$("gi");
-gi.oninput=()=>{const q=nk(gi.value);matches=[];if(q){const a=[],b=[],c=[];for(const s of pool){if(!s.k.includes(q))continue;const t=norm(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>400)break}matches=[...a,...b,...c].slice(0,30)}sel=0;sug()};
+gi.oninput=()=>{const q=nk(gi.value);matches=[];if(q){const a=[],b=[],c=[];for(const s of pool){if(!s.k.includes(q))continue;const t=norm(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>4000)break}const pop=(x,y)=>(x.diff==null?999:x.diff)-(y.diff==null?999:y.diff);matches=[...a.sort(pop),...b.sort(pop),...c.sort(pop)].slice(0,30)}sel=0;sug()};
 /* clicking anywhere outside the search box closes the suggestions; focusing it brings them back */
 addEventListener("pointerdown",e=>{if(!e.target.closest(".find"))$("sug").hidden=true});gi.onfocus=()=>{if(matches.length)sug()};
 $("clr").onclick=()=>{gi.value="";matches=[];sug();gi.focus()};
@@ -633,5 +633,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AJ";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AK";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
