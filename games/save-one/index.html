@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Save One · ktens.me</title>
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0a0807">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'unsafe-inline'; img-src https: data:; media-src https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb454'/%3E%3Cpath d='M10 7h12v18l-6-5-6 5z' fill='%231b0f07'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0807;--s1:#1a1411;--s2:#251c18;--s3:#362b25;--line:#ffffff14;--fg:#f7eee5;--mute:#a59585;--t1:#ffb454;--t2:#ff6b57;--ok:#5fe0a8;--mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#070504;color:var(--fg);font:15px/1.45 "Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;height:100dvh;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.frame{height:100%;border:1px solid var(--line);border-radius:20px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(720px 420px at 25% 30%,#ff8a3d33,transparent 72%),radial-gradient(600px 380px at 90% 0,#ff4f6d24,transparent 70%),linear-gradient(180deg,#130e0b,#0b0807)}
+a{color:inherit}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--t1);outline-offset:2px}button{font:inherit;color:inherit;cursor:pointer}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;padding:14px 22px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}.crumb{color:var(--mute);font:400 .9rem var(--mono)}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--t1),var(--t2));color:#1b0f07;display:grid;place-items:center}
+main{min-height:0;display:grid;overflow:auto}
+section{width:min(560px,100% - 32px);margin:auto;min-height:0}
+.lab{font:600 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.btn{border:0;border-radius:14px;height:50px;padding:0 24px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,var(--t1),var(--t2));color:#1b0f07;box-shadow:0 10px 30px #ff6b5740,inset 0 1px 0 #ffffff55;transition:transform .12s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;cursor:default;box-shadow:none;filter:none}
+.ghost{background:#ffffff0a;color:var(--fg);border:1px solid #ffffff1f;box-shadow:none;font-weight:600}
+.iconbtn{background:var(--s2);border:1px solid var(--line);border-radius:10px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+h1{text-transform:uppercase;font-weight:800;letter-spacing:-.045em;line-height:.92;font-size:clamp(2.2rem,6vh + .8rem,3.8rem);margin:0 0 10px}h1 em{font-style:normal;background:linear-gradient(100deg,var(--t1),var(--t2));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.12em}
+.tag{color:var(--mute);margin:0 0 18px}
+/* setup */
+#setup{text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 6px}.chip{background:#ffffff0a;border:1px solid #ffffff10;border-radius:9px;padding:5px 11px;font-size:.82rem;color:#e6d6c6;transition:.12s}.chip:hover{background:#ffffff14}.chip.on{background:#ffb45429;border-color:#ffb45499;color:#fff}
+.yr{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px}
+.yr b{font:800 clamp(3rem,10vh,4.6rem)/1 var(--mono);letter-spacing:-.04em;min-width:4.6ch}
+.yr button{width:46px;height:46px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0a;display:grid;place-items:center}.yr button:hover{background:#ffffff14}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.msg{min-height:1.4em;color:#ff5d6c;font-size:.9rem;margin:10px 0 0}
+.cap{margin:20px 0 0;text-align:left}.cap .lab{display:flex;justify-content:space-between}
+.capl{max-height:min(30dvh,240px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:#00000040}
+.capl:empty:before{content:"Nothing saved yet. Your picks show up here.";display:block;padding:14px;color:var(--mute);font-size:.88rem}
+.cr{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}.cr:last-child{border:0}
+.cr img{width:36px;height:36px;border-radius:7px;object-fit:cover;background:var(--s3)}.cr b{font:700 .9rem var(--mono);color:var(--t1);min-width:3.2ch}
+.cr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}.cr span i{font-style:normal;color:var(--mute)}
+.cr button{background:none;border:0;color:var(--mute);width:28px;height:28px;border-radius:50%}.cr button:hover{background:#ffffff14;color:var(--fg)}
+/* play */
+#play{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;height:100%;padding:6px 0}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.ph b{font:800 2.2rem/1 var(--mono);letter-spacing:-.04em}.ph span{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.np{display:flex;gap:14px;align-items:center;background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;padding:12px}
+.np img{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--s3);flex:none}
+.np div{min-width:0;flex:1}.np h2{margin:0;font-size:1.05rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.np p{margin:2px 0 10px;color:var(--mute);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;border-radius:3px;background:var(--s3);overflow:hidden}.bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--t1),var(--t2))}
+.list{overflow:auto;min-height:0;border:1px solid var(--line);border-radius:16px;background:#00000040;padding:4px}
+.tr{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:12px;padding:6px 8px;text-align:left;transition:background .12s}
+.tr:hover{background:#ffffff0d}.tr .n{font:600 .75rem var(--mono);color:var(--mute);width:1.6rem;text-align:center;flex:none}
+.tr img{width:42px;height:42px;border-radius:8px;object-fit:cover;background:var(--s3);flex:none;opacity:.55;transition:opacity .2s}
+.tr .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.tr .t b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr .t span{font-size:.8rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .m{width:22px;flex:none;color:var(--ok);display:grid;place-items:center}
+.tr.heard img{opacity:.9}.tr.on{background:linear-gradient(90deg,#ffb45426,transparent)}.tr.on img{opacity:1}
+.tr.sel{background:#ffb45422;box-shadow:inset 0 0 0 1.5px var(--t1)}.tr.sel img{opacity:1}
+.eqb{display:flex;gap:2px;align-items:flex-end;height:14px}.eqb i{width:3px;height:14px;background:var(--t1);border-radius:2px;transform-origin:bottom;animation:eqb .9s ease-in-out infinite}.eqb i:nth-child(2){animation-delay:.2s}.eqb i:nth-child(3){animation-delay:.4s}
+@keyframes eqb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.act{display:flex;gap:10px;align-items:center}.act .btn{flex:1}.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-decoration-color:#ffffff33;text-underline-offset:4px;padding:8px 4px}.link:hover{color:var(--fg)}
+/* done */
+#done{text-align:center}
+.big{width:clamp(150px,30vh,230px);aspect-ratio:1;margin:0 auto 16px;border-radius:16px;box-shadow:0 20px 60px #000a,0 0 0 1px #ffffff1a;overflow:hidden;background:var(--s3);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.big img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+#done h2{margin:6px 0 2px;font-size:1.5rem}#done p{margin:0 0 4px;color:var(--mute)}
+.badge{display:inline-block;font:700 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#1b0f07;background:var(--ok);border-radius:6px;padding:3px 10px;margin-bottom:10px}
+.foot{padding:8px 24px 14px;text-align:center;color:var(--mute);font-size:.74rem}.foot a{margin:0 8px;text-decoration:none}.foot a:hover{color:var(--fg)}
+.view{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-height:700px){.np img{width:64px;height:64px}.np p{margin-bottom:6px}.ph b{font-size:1.7rem}#play{gap:8px}.btn{height:46px}}
+@media(max-width:520px){.crumb{display:none}.frame{border-radius:0;border:0}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
+@media(max-height:520px) and (orientation:landscape){.foot,.tag{display:none}.top{padding:8px 18px}h1{font-size:1.7rem;margin-bottom:6px}.yr{margin:2px 0 8px}.yr b{font-size:2.4rem}.chips{margin-bottom:2px}
+ #play{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px;row-gap:8px}#play .ph{grid-column:1;grid-row:1}#play .np{grid-column:1;grid-row:2;align-self:start}#play .list{grid-column:2;grid-row:1/3}#play .act{grid-column:1/-1;grid-row:3}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol><symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"/></symbol>
+<symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol></defs></svg>
+<div class="frame">
+<header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic"><use href="#i-mark"/></svg></span>Games <span class="crumb">/ Save One</span></a></header>
+<main>
+<section id="setup" class="view">
+ <h1>Save <em>one</em> song<br>per year</h1>
+ <p class="tag">Ten hits from one year. Listen to each, keep only one.</p>
+ <p class="lab" style="margin-top:4px">Genre</p><div class="chips" id="chips"></div>
+ <div class="yr"><button id="yp" aria-label="Previous year"><svg class="ic"><use href="#i-back"/></svg></button><b id="yv">----</b><button id="yn" aria-label="Next year"><svg class="ic"><use href="#i-next"/></svg></button></div>
+ <div class="row"><button class="btn" id="go" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button><button class="btn ghost" id="rnd"><svg class="ic"><use href="#i-dice"/></svg>Random year</button></div>
+ <p class="msg" id="msg" role="status" aria-live="polite"></p>
+ <div class="cap"><p class="lab"><span>Your saved songs</span><span id="capn"></span></p><div class="capl" id="capl"></div></div>
+</section>
+<section id="play" hidden>
+ <div class="ph"><b id="py">2016</b><span id="pc">1 / 10</span></div>
+ <div class="np"><img id="npi" alt=""><div><h2 id="npt"></h2><p id="npa"></p><div class="bar"><i id="bar"></i></div></div></div>
+ <div class="list" id="list"></div>
+ <div class="act"><button class="link" id="leave">Back</button><button class="btn ghost" id="skip"><svg class="ic"><use href="#i-skip"/></svg><span id="skipl">Skip</span></button><button class="btn" id="save" hidden><svg class="ic"><use href="#i-mark"/></svg>Save this one</button></div>
+</section>
+<section id="done" hidden>
+ <span class="badge" id="dby">Saved</span>
+ <div class="big"><img id="di" alt=""></div><h2 id="dt"></h2><p id="da"></p>
+ <div class="row" style="margin-top:18px"><button class="btn" id="again"><svg class="ic"><use href="#i-dice"/></svg>Another year</button><button class="btn ghost" id="copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="undo">Change pick</button></div>
+</section>
+</main>
+<footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Song previews and info by Apple Music &amp; Deezer · not affiliated with Apple, Deezer or any artist</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10;let CLIP=15;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"",wait=ms=>new Promise(r=>setTimeout(r,ms));
+let CAT=null,GN={},ART=[],GEN=[],YEARS=[],yi=0,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const say=(t)=>$("msg").textContent=t||"";
+function show(id){["setup","play","done"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view")}
+
+/* ---- catalogue (shared with Guess the Song) ---- */
+async function loadCat(){const r=await fetch("../guess-the-song/songs.json");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;ART=j.artists;
+ CAT=j.songs.filter(a=>a[3]>1950).map(a=>({id:a[0],title:a[1],artist:ART[a[2]].n,ai:a[2],year:a[3],diff:a[7]??a[5]}))}
+const inGen=s=>!GEN.length||ART[s.ai].g.some(g=>GEN.includes(g));
+function setYears(keep){const by={};for(const s of CAT)if(inGen(s))(by[s.year]??=[]).push(s);YEARS=Object.keys(by).map(Number).filter(y=>by[y].length>=MIN_HITS).sort((a,b)=>a-b);
+ if(!YEARS.length){yi=0;return}const near=keep?YEARS.reduce((p,y)=>Math.abs(y-keep)<Math.abs(p-keep)?y:p,YEARS[0]):null;
+ if(near)yi=YEARS.indexOf(near);else{const free=YEARS.filter(y=>!saved[y]),pool=free.length?free:YEARS;yi=YEARS.indexOf(pool[Math.floor(Math.random()*pool.length)])}}
+function drawChips(){$("chips").innerHTML=`<button class="chip${GEN.length?"":" on"}" data-g="">All</button>`+Object.entries(GN).map(([k,n])=>`<button class="chip${GEN.includes(k)?" on":""}" data-g="${esc(k)}">${esc(n)}</button>`).join("");
+ $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(!g)GEN=[];else GEN=GEN.includes(g)?GEN.filter(x=>x!=g):[...GEN,g];const y=YEARS[yi];setYears(y);drawChips();drawYear()})}
+/* ---- previews: Apple lookups are batched, Deezer links expire in minutes so they're fetched fresh ---- */
+let jid=0;const jsonp=url=>new Promise((ok,no)=>{const n="_cb"+jid++,s=document.createElement("script"),t=setTimeout(()=>{cl();no(Error("timeout"))},9000);
+ const cl=()=>{clearTimeout(t);delete window[n];s.remove()};window[n]=d=>{cl();ok(d)};s.onerror=()=>{cl();no(Error("network"))};s.src=url+"&callback="+n;document.head.append(s)});
+const api=async u=>{try{return await jsonp(u)}catch(e){await wait(1200);return jsonp(u)}};
+async function lookup(ids){const m={},ap=ids.filter(i=>i>0),dz=ids.filter(i=>i<0);
+ const A=ap.length?api(`https://itunes.apple.com/lookup?id=${ap.join(",")}&country=US`).then(d=>{for(const r of d.results)if(r.previewUrl&&safeUrl(r.previewUrl))m[r.trackId]={id:r.trackId,title:r.trackName,artist:r.artistName,art:safeUrl(r.artworkUrl100).replace("100x100","300x300"),url:safeUrl(r.previewUrl)}}):null;
+ const D=Promise.all(dz.map(i=>jsonp(`https://api.deezer.com/track/${-i}?output=jsonp&t=${Date.now()}`).then(r=>{if(r&&r.preview&&safeUrl(r.preview)&&r.artist)m[i]={id:i,title:r.title,artist:r.artist.name,art:safeUrl(r.album&&r.album.cover_big),url:safeUrl(r.preview)}},()=>{})));
+ await Promise.all([A,D]);return m}
+
+/* ---- picking ten hits for a year: most popular per artist, shuffled so it isn't always the same ten ---- */
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function candidates(y){const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>a.diff-b.diff),seen=new Set(),out=[];for(const s of all){if(seen.has(s.ai))continue;seen.add(s.ai);out.push(s);if(out.length>=32)break}
+ if(out.length<15)for(const s of all){if(!out.includes(s))out.push(s);if(out.length>=24)break}return shuf(out).slice(0,15)}
+
+/* ---- setup ---- */
+function drawYear(){$("yv").textContent=YEARS.length?YEARS[yi]:"—";$("go").disabled=!YEARS.length;$("rnd").disabled=!YEARS.length;$("yp").disabled=yi<=0;$("yn").disabled=yi>=YEARS.length-1}
+function drawSaved(){const ys=Object.keys(saved).sort((a,b)=>b-a);$("capn").textContent=ys.length?ys.length+" saved":"";
+ $("capl").innerHTML=ys.map(y=>{const s=saved[y];return `<div class="cr">${s.art?`<img src="${esc(s.art)}" alt="">`:`<img alt="">`}<b>${esc(y)}</b><span>${esc(s.t)} <i>· ${esc(s.a)}</i></span><button data-y="${esc(y)}" aria-label="Remove ${esc(y)}"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg></button></div>`}).join("");
+ $("capl").querySelectorAll("button").forEach(b=>b.onclick=()=>{delete saved[b.dataset.y];store();drawSaved()})}
+$("yp").onclick=()=>{if(yi>0){yi--;drawYear()}};$("yn").onclick=()=>{if(yi<YEARS.length-1){yi++;drawYear()}};
+$("rnd").onclick=()=>{if(!YEARS.length)return;const free=YEARS.filter(y=>!saved[y]),pool=free.length?free:YEARS;yi=YEARS.indexOf(pool[Math.floor(Math.random()*pool.length)]);drawYear();start()};
+$("go").onclick=()=>start();
+
+/* ---- game ---- */
+const aud=new Audio();aud.preload="auto";let tr=[],idx=-1,phase="listen",pick=-1,year=0,raf=0;
+async function start(){const y=YEARS[yi];say("");$("go").disabled=true;$("rnd").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
+ try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,MIN_HITS).map(s=>({...got[s.id],heard:false}));
+  if(tr.length<6)throw Error("few");year=y;phase="listen";pick=-1;idx=-1;show("play");render();playAt(0)}
+ catch(e){say(e.message=="few"?"Couldn't load enough previews for that year. Try again or pick another.":"Couldn't reach the music service. Check your connection and try again.")}
+ $("go").disabled=false;$("rnd").disabled=false;$("go").lastElementChild.textContent="Play"}
+function render(){const t=tr[idx>=0?idx:0];$("py").textContent=year;
+ $("pc").textContent=phase=="listen"?`${idx+1} / ${tr.length}`:"Pick your one";
+ $("npi").src=t.art||"";$("npt").textContent=t.title;$("npa").textContent=t.artist;
+ $("list").innerHTML=tr.map((x,i)=>`<button class="tr${x.heard?" heard":""}${i==idx&&!aud.paused?" on":""}${i==pick?" sel":""}" data-i="${i}"><span class="n">${i+1}</span><img src="${esc(x.art)}" alt="" loading="lazy"><span class="t"><b>${esc(x.title)}</b><span>${esc(x.artist)}</span></span><span class="m">${i==pick?'<svg class="ic"><use href="#i-check"/></svg>':i==idx&&!aud.paused?'<span class="eqb"><i></i><i></i><i></i></span>':""}</span></button>`).join("");
+ $("list").querySelectorAll(".tr").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ $("skip").hidden=phase!="listen";$("skipl").textContent=idx>=tr.length-1?"Done listening":"Skip";$("save").hidden=phase!="choose";$("save").disabled=pick<0;
+ const on=$("list").querySelector(".on,.sel");if(on)on.scrollIntoView({block:"nearest"})}
+function playAt(i){idx=i;const t=tr[i];t.heard=true;aud.src=t.url;aud.currentTime=0;aud.volume=0;$("bar").style.transform="scaleX(0)";
+ aud.play().then(()=>{render();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>render());render()}
+function tick(){if(aud.paused)return;const ct=aud.currentTime;$("bar").style.transform=`scaleX(${Math.min(1,ct/CLIP)})`;
+ aud.volume=Math.max(0,Math.min(1,ct/.5,(CLIP-ct)/.8));if(ct>=CLIP)return advance();raf=requestAnimationFrame(tick)}
+function advance(){aud.pause();if(phase=="listen"){if(idx<tr.length-1)playAt(idx+1);else{phase="choose";render()}}else render()}
+aud.onended=()=>advance();
+aud.onerror=async()=>{const t=tr[idx];if(!t||t.retried||$("play").hidden)return;t.retried=true;const m=await lookup([t.id]);if(m[t.id]){t.url=m[t.id].url;playAt(idx)}};
+function choose(i){if(phase=="listen"){playAt(i);return}pick=i;playAt(i);render()}
+$("skip").onclick=()=>{cancelAnimationFrame(raf);advance()};
+$("leave").onclick=()=>{aud.pause();cancelAnimationFrame(raf);show("setup")};
+$("save").onclick=()=>{if(pick<0)return;aud.pause();cancelAnimationFrame(raf);const t=tr[pick];saved[year]={t:t.title,a:t.artist,art:t.art};store();drawSaved();done(t)};
+function done(t){$("dby").textContent="Saved for "+year;$("di").src=t.art||"";$("dt").textContent=t.title;$("da").textContent=t.artist;show("done")}
+$("again").onclick=()=>$("rnd").click();
+$("undo").onclick=()=>{phase="choose";pick=-1;delete saved[year];store();drawSaved();show("play");render()};
+$("copy").onclick=()=>{const t=saved[year];if(!t)return;navigator.clipboard&&navigator.clipboard.writeText(`My song of ${year}: ${t.t} — ${t.a}\nktens.me/games/save-one`);const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1400)};
+addEventListener("pagehide",()=>aud.pause());
+loadCat().then(()=>{setYears();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
+</script></body></html>
