@@ -376,13 +376,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
 let CAT=null,GN={};
-async function loadCat(){const r=await fetch("songs.json?v=20261213d");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
- CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||""))}})}}
+async function loadCat(){const r=await fetch("songs.json?v=20261213e");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
+ CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],an:a[10]===1,art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||""))}})}}
 const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.rank<HITS);
-const genreOk=s=>!cfg.genres.length||CAT.artists[s.ai].g.some(g=>cfg.genres.includes(g));
+const genreOk=s=>!cfg.genres.length||(s.an&&cfg.genres.includes("anime"))||CAT.artists[s.ai].g.some(g=>cfg.genres.includes(g));
 const artistOk=s=>!cfg.artists.length||cfg.artists.includes(s.artist);
 const poolNow=()=>CAT.songs.filter(s=>baseOk(s)&&genreOk(s)&&artistOk(s));
-function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){ac[s.ai]=(ac[s.ai]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;all++}return{ac,gc,all}}
+function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){ac[s.ai]=(ac[s.ai]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;if(s.an&&!CAT.artists[s.ai].g.includes("anime"))gc.anime=(gc.anime||0)+1;all++}return{ac,gc,all}}
 
 /* ---------- setup UI ---------- */
 function refresh(){if(!CAT)return;const c=counts();chips(c);alist(c);
@@ -616,5 +616,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-F";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-G";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
