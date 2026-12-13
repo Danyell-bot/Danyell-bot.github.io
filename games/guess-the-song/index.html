@@ -352,7 +352,7 @@ ol.rl,.hist i{border-radius:12px}.hist i{border-radius:5px 5px 1px 1px}
  <div id="p-search" hidden><p class="lab">Artists, genres or keywords (comma-separated)</p><input id="queries" placeholder="Daft Punk, 90s hip hop"></div>
  <div id="p-list" hidden><p class="lab">One per line: Artist - Title</p><textarea id="list" placeholder="Queen - Bohemian Rhapsody"></textarea></div>
  <p class="lab">Home screen visual</p><div class="tabs" id="hv"><button class="chip" data-h="wave">Waveform</button><button class="chip" data-h="cd">Spinning CD</button></div>
- <p class="lab">Store country (custom modes)</p><select id="country"><option value="ALL">All</option><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option><option>ES</option><option>MX</option><option>BR</option><option>JP</option></select>
+ <div id="p-country" hidden><p class="lab">Store country (for your custom search / song list)</p><select id="country"><option value="ALL">All</option><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option><option>ES</option><option>MX</option><option>BR</option><option>JP</option></select></div>
  <div class="row" style="margin-top:16px"><button class="btn sec" id="share"><svg class="ic"><use href="#i-copy"/></svg><span>Copy settings link</span></button><button class="btn go" id="dok" style="height:42px;font-size:.92rem">Done</button></div>
 </dialog>
 
@@ -410,7 +410,7 @@ function era(){let l=+$("lo").value,h=+$("hi").value;if(l>h)[l,h]=[h,l];cfg.lo=l
 function rounds(d){cfg.rounds=Math.max(1,Math.min(20,cfg.rounds+d));$("rv").textContent=cfg.rounds}
 
 $("rm").onclick=()=>rounds(-1);$("rp").onclick=()=>rounds(1);
-function tab(s){cfg.src=s;["preset","search","list"].forEach(t=>$("t-"+t).className="chip"+(t==s?" on":""));$("p-search").hidden=s!="search";$("p-list").hidden=s!="list";refresh()}
+function tab(s){cfg.src=s;["preset","search","list"].forEach(t=>$("t-"+t).className="chip"+(t==s?" on":""));$("p-search").hidden=s!="search";$("p-list").hidden=s!="list";$("p-country").hidden=s=="preset";refresh()}
 ["preset","search","list"].forEach(t=>$("t-"+t).onclick=()=>tab(t));
 $("gear").onclick=()=>$("dlg").showModal();$("dx").onclick=$("dok").onclick=()=>$("dlg").close();
 $("openopts").onclick=()=>document.body.classList.add("sheet");$("closeopts").onclick=()=>document.body.classList.remove("sheet");
