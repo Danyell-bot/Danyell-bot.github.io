@@ -242,11 +242,12 @@ function drawSaved(){const ys=Object.keys(saved).sort((a,b)=>b-a);$("capn").text
 $("go").onclick=()=>start();
 
 /* ---- game ---- */
-let wd=0;const aud=new Audio();aud.preload="auto";let blocked=false,tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,shown=0,phase="listen",year=0,raf=0,busy=false;
+addEventListener("pointerdown",()=>{if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})},true);let wd=0;const aud=new Audio();aud.crossOrigin="anonymous";let ctx=null,gn=null;const gv=v=>{if(gn)gn.gain.value=v;else aud.volume=v};function graph(){if(ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();const src=ctx.createMediaElementSource(aud);gn=ctx.createGain();src.connect(gn);gn.connect(ctx.destination)}catch(e){ctx=null;gn=null}if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})}
+aud.preload="auto";let blocked=false,tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,shown=0,phase="listen",year=0,raf=0,busy=false;
 const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.checked?4:8};setClip();fast.onchange=()=>{ls("so1f",fast.checked?"1":"0");setClip()};
 const eio=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-async function start(){if(busy)return;busy=true;bgStop();sel=-1;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
+async function start(){if(busy)return;busy=true;graph();bgStop();sel=-1;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
  try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id],show:s.show}));if(MODE=="bang")tr=shuf(tr);
   if(tr.length<6)throw Error("few");year=y;phase="listen";idx=-1;shown=0;aud.pause();buildGrid();show("play");
   if(ls("so1tip")){begin()}else{$("tip").hidden=false}}
@@ -261,13 +262,13 @@ function paint(){$("grid").classList.toggle("fin",phase!="listen");const cs=$("g
  $("pc").textContent=(MODE=="bang"?"Absolute Bangers · ":"")+(phase=="listen"?(idx>=0?`Preview ${idx+1} of ${tr.length}`:""):"Pick your one");
  $("hint").textContent=phase=="listen"?"Tap anywhere to skip":"Tap a song to select it, then Save"}
 function begin(){playAt(0)}
-function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];aud.src=t.url;aud.currentTime=0;aud.volume=0;
+function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];aud.src=t.url;aud.currentTime=0;gv(0);
  document.querySelectorAll(".cv .bar i").forEach(b=>b.style.transform="scaleX(0)");paint();
  aud.play().then(()=>{blocked=false;paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;paint();$("hint").textContent="Tap to start the sound"});
  clearTimeout(wd);wd=setTimeout(()=>{if(idx!==i||phase!=="listen"||$("play").hidden)return;if(aud.error||aud.paused||aud.currentTime<.15){$("hint").textContent="No sound: "+(aud.error?"preview failed to load (code "+aud.error.code+")":aud.paused?"browser blocked it, tap the screen":"preview is not loading")+" ["+aud.readyState+"/"+aud.networkState+"]"}},2500);
  const c=$("grid").children[i];if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function tick(){if(aud.paused)return;const ct=aud.currentTime,c=$("grid").children[idx];if(c)c.querySelector(".bar i").style.transform=`scaleX(${Math.min(1,ct/CLIP)})`;
- aud.volume=eio(Math.min(ct/(CLIP*.2),(CLIP-ct)/(CLIP*.26)));if(ct>=CLIP)return advance();raf=requestAnimationFrame(tick)}
+ gv(eio(Math.min(ct/(CLIP*.2),(CLIP-ct)/(CLIP*.26))));if(ct>=CLIP)return advance();raf=requestAnimationFrame(tick)}
 function advance(){if(bg>=0)return;aud.pause();cancelAnimationFrame(raf);if(phase=="listen"){if(idx<tr.length-1)playAt(idx+1);else{phase="free";paint()}}else paint()}
 aud.onended=()=>advance();
 aud.onerror=async()=>{const t=tr[idx];if(!t||t.retried||$("play").hidden)return;t.retried=true;const m=await lookup([t.id]);if(m[t.id]){t.url=m[t.id].url;playAt(idx)}};
@@ -292,8 +293,8 @@ async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=nu
  if(tok!=rtok||$("done").hidden)return;renderRes(pick,counts);
  let top=pick;if(counts){const m=Math.max(...counts);if(m>0)top=counts.indexOf(m)}bgPlay(top)}
 /* music for the most-saved song: loops with long fades, stops when you leave the results */
-function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;aud.volume=0;aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
-function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;aud.volume=.7*eio(Math.min(ct/1.6,(d-ct)/2.2));bgRaf=requestAnimationFrame(bgTick)}
+function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
+function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;gv(.7*eio(Math.min(ct/1.6,(d-ct)/2.2)));bgRaf=requestAnimationFrame(bgTick)}
 function bgStop(){bg=-1;rtok++;cancelAnimationFrame(bgRaf);aud.loop=false;aud.pause()}
 function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i)}
 $("nexty").onclick=()=>{bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
@@ -304,5 +305,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-U";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-V";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
