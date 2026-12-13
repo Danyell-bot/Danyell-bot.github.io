@@ -614,4 +614,7 @@ $("again").onclick=()=>$("start").click();$("back").onclick=()=>show("setup");$(
 addEventListener("resize",()=>{if(!$("game").hidden)drawWave(0)});
 if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&&vv.height<innerHeight*.75;document.body.classList.toggle("kb",kb);document.documentElement.style.setProperty("--vh",vv.height+"px");document.body.style.height=kb?vv.height+"px":"";if(kb)scrollTo(0,0)};vv.addEventListener("resize",f);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb"))scrollTo(0,0)})}
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
+
+/* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
+(()=>{const BUILD="BUILD-A";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
