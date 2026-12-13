@@ -77,7 +77,7 @@ dialog .lab{margin-top:12px}.row{display:flex;gap:8px}.row>*{flex:1;justify-cont
 .mk{position:absolute;top:calc(100% + 6px);background:var(--ac);color:#0b0c14;border-radius:999px;padding:1px 9px;font-size:.76rem;font-weight:600;white-space:nowrap}
 .wend{position:absolute;right:0;top:calc(100% + 7px);color:var(--mute);font-size:.76rem}
 .pills{display:flex;background:var(--s2);border-radius:999px;padding:4px;border:1px solid var(--line)}
-.pills button{flex:1;background:none;border:0;border-radius:999px;padding:8px 0;color:#5c6280;font-size:.9rem;transition:.12s}.pills button.un{color:var(--fg)}.pills button.sel{background:var(--s3);color:#fff}.pills button:hover{color:#fff}
+.pills button{flex:1;background:none;border:0;border-radius:999px;padding:8px 0;color:#5c6280;font-size:.9rem;transition:.12s}.pills button.un{color:var(--fg)}.pills button:disabled{opacity:1;cursor:default;pointer-events:none}.pills button.sel{background:var(--s3);color:#fff}.pills button:hover{color:#fff}
 .acts{display:flex;gap:10px;margin-top:14px}.acts .go{flex:1;justify-content:center;height:48px;border-radius:999px}
 .acts .ghost{height:48px;border-radius:999px;background:none;border:1px solid var(--s3);padding:0 18px;font-weight:600;display:inline-flex;align-items:center;gap:6px}.acts .ghost:hover{background:var(--s2)}.acts .ghost:disabled{opacity:.4;cursor:default;background:none}
 .acts .sq{width:48px;padding:0;border-radius:999px;height:48px}
@@ -395,8 +395,8 @@ function renderGame(){
  tween($("sc"),score);$("smax").textContent="/ "+num(cfg.rounds*PER);$("rn").textContent=`${round+1} / ${songs.length}`;
  tween($("wn"),now$());
  const vals=PILLS;
- $("pills").innerHTML=vals.map(v=>`<button data-v="${v}" class="${v<=lim?"un":""} ${v==lim?"sel":""}">${fmt(v)}</button>`).join("");
- $("pills").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v>lim){lim=v;lenSel=v;renderGame();play()}else play(v)}); // longer = unlock; shorter = just a quick replay, the big button keeps the full unlocked length
+ $("pills").innerHTML=vals.map(v=>`<button data-v="${v}" class="${v<=lim?"un":""} ${v==lim?"sel":""}" ${v<=lim?"disabled":""}>${fmt(v)}</button>`).join("");
+ $("pills").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v>lim){lim=v;lenSel=v;renderGame();play()}}); // shorter/equal lengths are locked: only the big button plays, always at the longest unlocked length
  $("pl").textContent="Play "+fmt(lim);$("plus").disabled=lim>=CAP;
  const pct=Math.min(100,lim/WAVE*100);$("mk").textContent=fmt(lim);$("mk").style.left=pct+"%";$("mk").style.transform=`translateX(-${pct}%)`;
  drawWave(0)}
