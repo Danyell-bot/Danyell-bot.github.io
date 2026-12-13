@@ -264,8 +264,9 @@ const dResolve=o=>{if(o.id)return o.id;const t=dn(o.t),a=dn(o.a);const m=CAT&&CA
 let br=null,dCur=-1,dRaf=0,dBusy=false;
 const dRound=n=>n<=2?"Final":n<=4?"Semi-final":n<=8?"Quarter-final":"Round of "+n;
 function dStop(cb){cancelAnimationFrame(dRaf);const done=()=>{dCur=-1;aud.loop=false;aud.pause();cb&&cb()};if(aud.paused)done();else fadeOut(320,done)}
-function dPlay(o,key){if(dBusy||!o.url)return;if(dCur===key&&!aud.paused){dStop(dPaint);return}
- dBusy=true;const go=()=>{dCur=key;aud.loop=true;aud.src=o.url;aud.currentTime=0;gv(0);aud.play().then(()=>{dBusy=false;dPaint();const f=()=>{if(dCur!==key||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;gv(.9*eio(Math.min(ct/1.4,(d-ct)/2)));dRaf=requestAnimationFrame(f)};dRaf=requestAnimationFrame(f)}).catch(()=>{dBusy=false;$("dhint").textContent="Tap again to start the sound"})};
+let dSeq=0;
+function dPlay(o,key,lim,end){if(dBusy||!o.url)return;if(dCur===key&&!aud.paused){dStop(dPaint);return}
+ dBusy=true;const go=()=>{dCur=key;aud.loop=!lim;aud.src=o.url;aud.currentTime=0;gv(0);aud.play().then(()=>{dBusy=false;dPaint();const f=()=>{if(dCur!==key||aud.paused)return;const ct=aud.currentTime,d=lim||aud.duration||30;if(lim&&ct>=lim){dStop(end);return}gv(.9*eio(Math.min(ct/1.4,(d-ct)/2)));dRaf=requestAnimationFrame(f)};dRaf=requestAnimationFrame(f)}).catch(()=>{dBusy=false;$("dhint").textContent="Tap again to start the sound"})};
  if(aud.paused)go();else{cancelAnimationFrame(dRaf);fadeOut(220,go)}}
 function dPaint(){document.querySelectorAll("#dv .dc,#champ .dc").forEach(c=>c.classList.toggle("on",+c.dataset.k===dCur&&!aud.paused))}
 const dCard=(o,k)=>'<div class="dc" data-k="'+k+'"><div class="dcv"><img src="'+esc(o.art||"")+'" alt=""><i class="eq"><b></b><b></b><b></b></i></div><b class="dt">'+esc(o.t)+'</b><span class="da">'+esc(o.a)+'</span><span class="dy">Saved for '+esc(o.y)+'</span></div>';
@@ -280,16 +281,17 @@ function duelNext(){if(!br)return;$("champ").hidden=true;$("dv").hidden=false;
  if(br.i+1>=br.r.length){br.next.push(br.r[br.i]);br.i++;return duelNext()}
  const a=br.r[br.i],b=br.r[br.i+1];$("dround").textContent=dRound(br.r.length)+" · match "+(br.i/2+1)+" of "+Math.ceil(br.r.length/2);
  $("dv").innerHTML=dCard(a,0)+'<span class="vs">VS</span>'+dCard(b,1)+'<button class="btn go dpk" data-p="0">Pick this one</button><button class="btn go dpk" data-p="1">Pick this one</button>';
- $("dhint").textContent=a.url||b.url?"Tap a cover to hear it, then pick your favorite":"No previews for these, pick by gut";
- $("dv").querySelectorAll(".dc").forEach(c=>c.onclick=()=>dPlay(br.r[br.i+ +c.dataset.k],+c.dataset.k));
- $("dv").querySelectorAll(".dpk").forEach(p=>p.onclick=()=>{if(dBusy)return;const w=br.r[br.i+ +p.dataset.p];dBusy=true;dStop(()=>{dBusy=false;br.next.push(w);br.i+=2;duelNext()})})}
+$("dhint").textContent=a.url||b.url?"Playing 8 seconds of each · tap a cover to replay, then pick your favorite":"No previews for these, pick by gut";
+ const tok=++dSeq,runD=(o,k,next)=>{if(tok!==dSeq||!br||$("duel").hidden)return;if(!o.url)return next&&next();dPlay(o,k,8,()=>{if(tok===dSeq&&next)next()})};setTimeout(()=>runD(a,0,()=>runD(b,1,null)),350);
+ $("dv").querySelectorAll(".dc").forEach(c=>c.onclick=()=>{dSeq++;dPlay(br.r[br.i+ +c.dataset.k],+c.dataset.k)});
+ $("dv").querySelectorAll(".dpk").forEach(p=>p.onclick=()=>{if(dBusy)return;dSeq++;const w=br.r[br.i+ +p.dataset.p];dBusy=true;dStop(()=>{dBusy=false;br.next.push(w);br.i+=2;duelNext()})})}
 function champion(o){dStop();$("dround").textContent="Champion";$("dv").hidden=true;const c=$("champ");c.hidden=false;
  c.innerHTML=dCard(o,9)+'<div class="row"><button class="btn go" id="dagain">Run it again</button><button class="btn ghost" id="dcopy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="dback">Back</button></div>';
  $("dhint").textContent="Your number one";c.querySelector(".dc").onclick=()=>dPlay(o,9);
  $("dagain").onclick=()=>dStop(()=>duelStart());$("dback").onclick=()=>dStop(()=>show("setup"));
  $("dcopy").onclick=()=>{const t="My #1 out of "+Object.keys(saved).length+" saved songs: "+o.t+" by "+o.a+" ("+o.y+") · ktens.me/games/save-one/";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("dcopy").lastElementChild.textContent="Copied"}).catch(()=>{$("dhint").textContent=t})};
  if(o.url)setTimeout(()=>{if(!$("duel").hidden&&br)dPlay(o,9)},400)}
-$("duelbtn").onclick=duelStart;$("dleave").onclick=()=>dStop(()=>show("setup"));
+$("duelbtn").onclick=duelStart;$("dleave").onclick=()=>{dSeq++;dStop(()=>show("setup"))};
 
 
 /* ---- game ---- */
@@ -363,5 +365,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AD";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AE";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
