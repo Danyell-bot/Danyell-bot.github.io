@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Save One · ktens.me</title>
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#131313">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'unsafe-inline'; img-src https: data:; media-src https: data:; connect-src 'self' https://abacus.jasoncameron.dev; base-uri 'none'; form-action 'none'">
+<link rel="preconnect" href="https://audio-ssl.itunes.apple.com" crossorigin><link rel="preconnect" href="https://itunes.apple.com" crossorigin><link rel="preconnect" href="https://api.deezer.com" crossorigin><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#131313">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'unsafe-inline'; img-src https: data:; media-src https: data: blob:; connect-src 'self' https://abacus.jasoncameron.dev https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233cffd0'/%3E%3Cpath d='M10 7h12v18l-6-5-6 5z' fill='%23000'/%3E%3C/svg%3E">
 <style>
 @property --t1{syntax:"<color>";inherits:true;initial-value:#ffb454}@property --t2{syntax:"<color>";inherits:true;initial-value:#ff7a59}
@@ -333,9 +333,15 @@ aud.preload="auto";let blocked=false,tr=[],idx=-1,sel=-1,bg=-1,bgRaf=0,rtok=0,sh
 const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.checked?4:8};setClip();fast.onchange=()=>{ls("so1f",fast.checked?"1":"0");setClip()};
 const eio=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+/* ---- preload every preview as a blob and find its loudest stretch (usually the chorus) ---- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function energy(buf){const x=buf.getChannelData(0),hop=Math.floor(buf.sampleRate*.1),n=Math.floor(x.length/hop),e=new Float32Array(n);for(let i=0;i<n;i++){let a=0,d=0,c=0;for(let j=i*hop,k=Math.min(x.length-1,j+hop);j<k;j+=4){a+=x[j]*x[j];const df=x[j+1]-x[j];d+=df*df;c++}e[i]=Math.sqrt(a/c)+3*Math.sqrt(d/c)}return e}
+function bestStart(e,clip){const W=Math.round(clip*10),n=e.length;if(!e||n<=W+2)return 0;const ps=new Float64Array(n+1);for(let i=0;i<n;i++)ps[i+1]=ps[i]+e[i];let bi=0,bv=-1;for(let i=0;i+W<=n;i++){const v=ps[i+W]-ps[i];if(v>bv){bv=v;bi=i}}
+ let o=bi,ov=-1e9;for(let i=Math.max(1,bi-6);i<=Math.min(n-W,bi+6);i++){const r=(e[Math.min(n-1,i+2)]||0)-(e[i-1]||0);if(r>ov){ov=r;o=i}}return Math.max(0,o/10-.08)}
+function prep(t){if(t.p)return t.p;return t.p=(async()=>{try{const r=await fetch(t.url);if(!r.ok)throw 0;const ab=await r.arrayBuffer();t.blob=URL.createObjectURL(new Blob([ab],{type:r.headers.get("content-type")||"audio/mp4"}));graph();if(ctx){const b=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab.slice(0),ok,no);p&&p.catch&&p.catch(no)});t.e=energy(b)}}catch(e){}})()}
 async function start(){if(busy)return;busy=true;graph();bgStop();sel=-1;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
- try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id],show:s.show,hot:s.hot}));if(MODE=="bang")tr=shuf(tr);
-  if(tr.length<6)throw Error("few");year=y;phase="listen";idx=-1;shown=0;aud.pause();buildGrid();show("play");
+ try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr.forEach(t=>t.blob&&URL.revokeObjectURL(t.blob));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id],show:s.show,hot:s.hot}));if(MODE=="bang")tr=shuf(tr);
+  if(tr.length<6)throw Error("few");year=y;phase="listen";idx=-1;shown=0;aud.pause();tr.forEach(prep);$("go").lastElementChild.textContent="Loading previews…";await Promise.race([tr[0].p,sleep(2500)]);buildGrid();show("play");
   if(ls("so1tip")){begin()}else{$("tip").hidden=false}}
  catch(e){show("setup");say(e.message=="few"?"Couldn't load enough previews for that year. Try again or pick another.":"Couldn't reach the music service. Check your connection and try again.")}
  busy=false;drawYear();$("go").lastElementChild.textContent="Play"}
@@ -348,12 +354,14 @@ function paint(){$("grid").classList.toggle("fin",phase!="listen");const cs=$("g
  $("pc").textContent=(MODE=="bang"?"Absolute Bangers · ":"")+(phase=="listen"?(idx>=0?`Preview ${idx+1} of ${tr.length}`:""):"Pick your one");
  $("hint").textContent=phase=="listen"?"Tap anywhere to skip":"Tap a song to select it, then Save"}
 function begin(){playAt(0)}
-function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];aud.src=t.url;aud.currentTime=0;gv(0);
+async function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];gv(0);cancelAnimationFrame(raf);aud.pause();
  document.querySelectorAll(".cv .bar i").forEach(b=>b.style.transform="scaleX(0)");paint();
+ if(!t.blob&&t.p)await Promise.race([t.p,sleep(1500)]);if(idx!==i)return;
+ t.off=t.e?bestStart(t.e,CLIP):0;aud.src=t.blob||t.url;aud.load();await new Promise(r=>{const f=()=>{aud.removeEventListener("loadedmetadata",f);r()};aud.addEventListener("loadedmetadata",f);setTimeout(r,2500)});if(idx!==i)return;if(t.off)try{aud.currentTime=t.off}catch(e){}
  aud.play().then(()=>{blocked=false;paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}).catch(()=>{blocked=true;paint();$("hint").textContent="Tap to start the sound"});
- clearTimeout(wd);wd=setTimeout(()=>{if(idx!==i||phase!=="listen"||$("play").hidden)return;if(aud.error||aud.paused||aud.currentTime<.15){$("hint").textContent="No sound: "+(aud.error?"preview failed to load (code "+aud.error.code+")":aud.paused?"browser blocked it, tap the screen":"preview is not loading")+" ["+aud.readyState+"/"+aud.networkState+"]"}},2500);
+ clearTimeout(wd);wd=setTimeout(()=>{if(idx!==i||phase!=="listen"||$("play").hidden)return;if(aud.error||aud.paused||aud.currentTime<(t.off||0)+.15){$("hint").textContent="No sound: "+(aud.error?"preview failed to load (code "+aud.error.code+")":aud.paused?"browser blocked it, tap the screen":"preview is not loading")+" ["+aud.readyState+"/"+aud.networkState+"]"}},3500);
  const c=$("grid").children[i];if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})}
-function tick(){if(aud.paused)return;const ct=aud.currentTime,c=$("grid").children[idx];if(c)c.querySelector(".bar i").style.transform=`scaleX(${Math.min(1,ct/CLIP)})`;
+function tick(){if(aud.paused)return;const ct=aud.currentTime-((tr[idx]&&tr[idx].off)||0),c=$("grid").children[idx];if(c)c.querySelector(".bar i").style.transform=`scaleX(${Math.min(1,ct/CLIP)})`;
  gv(eio(Math.min(ct/(CLIP*.2),(CLIP-ct)/(CLIP*.26))));if(ct>=CLIP)return advance();raf=requestAnimationFrame(tick)}
 function advance(){if(bg>=0)return;aud.pause();cancelAnimationFrame(raf);if(phase=="listen"){if(idx<tr.length-1)playAt(idx+1);else{phase="free";paint()}}else paint()}
 aud.onended=()=>advance();
@@ -382,7 +390,7 @@ async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=nu
  if(!counts)counts=tr.map(()=>0);if(tok!=rtok||$("done").hidden)return;renderRes(pick,counts);
  let top=pick;if(counts){const sh=shares(counts,pick),m=Math.max(...sh);top=sh.indexOf(m)}bgPlay(top)}
 /* music for the most-saved song: loops with long fades, stops when you leave the results */
-function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
+function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.blob||t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
 function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;gv(.7*eio(Math.min(ct/1.6,(d-ct)/2.2)));bgRaf=requestAnimationFrame(bgTick)}
 function bgStop(){bg=-1;rtok++;cancelAnimationFrame(bgRaf);aud.loop=false;aud.pause()}
 function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i);autoStart()}
@@ -398,5 +406,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AH";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AI";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>

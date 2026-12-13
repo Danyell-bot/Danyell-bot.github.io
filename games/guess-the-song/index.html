@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0a0807">
 <title>Guess the Song · ktens.me</title>
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'unsafe-inline'; img-src https: data:; media-src https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="preconnect" href="https://audio-ssl.itunes.apple.com" crossorigin><link rel="preconnect" href="https://itunes.apple.com" crossorigin><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'unsafe-inline'; img-src https: data:; media-src https:; connect-src 'self' https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fa0ff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%230b0c14'/%3E%3C/svg%3E">
 <style>
 @property --t1{syntax:"<color>";inherits:true;initial-value:#ffb454}@property --t2{syntax:"<color>";inherits:true;initial-value:#ff7a59}@property --b1{syntax:"<color>";inherits:true;initial-value:#ff8a3d}@property --b2{syntax:"<color>";inherits:true;initial-value:#ff4f6d}
@@ -441,9 +441,18 @@ async function customPool(){const cs=cfg.country=="ALL"?["US","GB"]:[cfg.country
 
 /* ---------- game ---------- */
 let wrong=0,pool,songs,round,score,res,cur,lim,lenSel,touched,bars,aud=new Audio(),raf,sel=0,matches=[];
+/* exact-length snippets: decode the preview once, play it through Web Audio so 0.1s is exactly 0.1s even on iOS */
+const SN={ctx:null,buf:null,url:null,src:null,t0:0,len:0,on:false,p:null};
+function snCtx(){if(!SN.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SN.ctx=new C({latencyHint:"interactive"})}if(SN.ctx.state!=="running")SN.ctx.resume().catch(()=>{});return SN.ctx}
+function snFetch(url){const c=snCtx();if(!c||!url)return Promise.resolve(null);SN.c=SN.c||new Map;if(!SN.c.has(url)){if(SN.c.size>5)SN.c.delete(SN.c.keys().next().value);SN.c.set(url,fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>{const p=c.decodeAudioData(ab,ok,no);p&&p.catch&&p.catch(no)})).catch(()=>null))}return SN.c.get(url)}
+function snLoad(url){SN.buf=null;SN.url=url;const p=SN.p=snFetch(url).then(b=>{if(SN.url===url)SN.buf=b});const nx=songs&&songs[round+1];if(nx)p.then(()=>snFetch(nx.url));return p}
+function snStop(){if(SN.src){try{SN.src.onended=null;SN.src.stop()}catch(e){}SN.src=null}if(SN.on){SN.on=false;$("play").classList.remove("on");$("stopl").textContent="Play"}}
+function snPlay(len){const c=snCtx();snStop();if(!c||!SN.buf)return false;aud.pause();const src=c.createBufferSource(),g=c.createGain(),d=Math.min(len,SN.buf.duration);src.buffer=SN.buf;src.connect(g);g.connect(c.destination);const t=c.currentTime+.01;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.004);g.gain.setValueAtTime(1,t+Math.max(.005,d-.01));g.gain.linearRampToValueAtTime(0,t+d);src.start(t,0,d);SN.src=src;SN.t0=t;SN.len=d;SN.on=true;$("play").classList.add("on");$("stopl").textContent="Stop";src.onended=()=>{if(SN.src===src){SN.src=null;SN.on=false;$("play").classList.remove("on");$("stopl").textContent="Play"}};return true}
+const snPos=()=>SN.on?Math.max(0,Math.min(SN.ctx.currentTime-SN.t0,SN.len)):aud.currentTime,isPlaying=()=>SN.on||!aud.paused;
+const _ap=aud.pause.bind(aud);aud.pause=()=>{snStop();_ap()};
 aud.preload="auto";let stopT=0,primeP=null;aud.onplaying=()=>{clearTimeout(stopT);if(aud.muted)return;$("play").classList.add("on");$("stopl").textContent="Stop";if(stopAt&&stopAt<30)stopT=setTimeout(()=>{if(!aud.paused&&aud.currentTime>=stopAt-.03)aud.pause()},Math.max(0,(stopAt-aud.currentTime)*1000-12))};aud.onpause=aud.onended=()=>{$("play").classList.remove("on");$("stopl").textContent="Play"};
 const DK=Object.keys(DIFF),didx=()=>Math.min(DK.length-1,Math.floor(round*DK.length/songs.length));
-$("start").onclick=async()=>{read();say("");
+$("start").onclick=async()=>{snCtx();read();say("");
  $("start").disabled=true;$("start").lastElementChild.textContent="Loading…";document.body.classList.remove("sheet");
  try{
   if(cfg.src=="preset"){pool=poolNow();if(pool.length<2)throw Error("few");
@@ -457,7 +466,7 @@ $("start").onclick=async()=>{read();say("");
  $("start").disabled=false;$("start").lastElementChild.textContent="Play";};
 function seedBars(id){let s=(id>>>0)||1;const r=()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296);
  const ph=r()*6;return Array.from({length:200},(_,i)=>{const env=.55+.45*Math.sin(i/11+ph)*Math.sin(i/37+ph*2);return Math.max(.08,Math.min(1,env*(.35+.75*r())))})}
-function next(){if(round>=songs.length)return finish();cur=songs[round];wrong=0;bars=seedBars(cur.id);lim=.1;lenSel=.1;touched=false;aud.pause();aud.src=cur.url;aud.muted=true;primeP=aud.play().then(()=>{aud.pause();aud.currentTime=0}).catch(()=>{}).finally(()=>{aud.muted=false;primeP=null});
+function next(){if(round>=songs.length)return finish();cur=songs[round];wrong=0;bars=seedBars(cur.id);lim=.1;lenSel=.1;touched=false;aud.pause();snLoad(cur.url);aud.src=cur.url;aud.muted=true;primeP=aud.play().then(()=>{aud.pause();aud.currentTime=0}).catch(()=>{}).finally(()=>{aud.muted=false;primeP=null});
  stopAt=0;born=performance.now();show("game");resetReveal();$("play-ui").hidden=false;$("wr").textContent="";$("gi").value="";matches=[];sug();renderGame();loop(0);matchMedia("(pointer:coarse)").matches||$("gi").focus()}
 const TIER=[["#8cf0b0","#35d0b5","#20b377","#1c9bb5"],["#8ec9ff","#5b8cff","#3b78ff","#6a5cff"],["#ffcf6b","#ff9a3d","#ff9a1f","#ffb347"],["#f5a0ff","#b36bff","#b043ff","#ff4fd0"],["#ff8a8a","#ff3d4f","#ff2d3d","#ff6a2d"]];
 function tierTheme(){const p=TIER[didx()]||TIER[2],R=document.documentElement.style;["--t1","--t2","--b1","--b2"].forEach((k,i)=>R.setProperty(k,p[i]));document.querySelector('meta[name="theme-color"]').content=p[2]}
@@ -474,7 +483,7 @@ function renderGame(){tierTheme();
 const RM=false;let born=0,stopAt=0,rafAll=null,rstate=null;
 function drawWave(t,now=performance.now()){const c=$("cv"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(devicePixelRatio||1,1.5);
  if(c.width!=Math.round(r.width*dpr)||c.height!=Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
- const x=c.getContext("2d"),pl=!aud.paused,gr=x.createLinearGradient(0,0,r.width,0);const C=rstate=="ok"?["#3fcf98","#62e3b4","#9bf0d4"]:rstate=="miss"?["#ff5d6c","#ff93a0","#ffb6bd"]:["#ffb454","#ff8a5c","#ff6b57"];gr.addColorStop(0,C[0]);gr.addColorStop(.6,C[1]);gr.addColorStop(1,C[2]);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
+ const x=c.getContext("2d"),pl=isPlaying(),gr=x.createLinearGradient(0,0,r.width,0);const C=rstate=="ok"?["#3fcf98","#62e3b4","#9bf0d4"]:rstate=="miss"?["#ff5d6c","#ff93a0","#ffb6bd"]:["#ffb454","#ff8a5c","#ff6b57"];gr.addColorStop(0,C[0]);gr.addColorStop(.6,C[1]);gr.addColorStop(1,C[2]);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
  const n=Math.floor(r.width/4);for(let i=0;i<n;i++){const tm=i/n*WAVE;
   const g=RM?1:Math.min(1,Math.max(0,(now-born)/550-i/n*.5)),e=1-Math.pow(1-g,3);let a=bars[i%bars.length]*e;
     const h=Math.max(2,a*r.height*.92);
@@ -482,8 +491,8 @@ function drawWave(t,now=performance.now()){const c=$("cv"),r=c.getBoundingClient
  const px=Math.min(r.width-1,t/WAVE*r.width);x.globalAlpha=1;x.fillStyle="#fff";x.fillRect(px-.5,6,1.5,r.height-6);x.beginPath();x.arc(px,4,4,0,7);x.fill()}
 function frame(now){if($("game").hidden){rafAll=null;return}
  if(!aud.paused&&stopAt&&aud.currentTime>=stopAt)aud.pause();
- if(aud.paused&&now-(frame.t||0)<50){rafAll=requestAnimationFrame(frame);return}frame.t=now;
- drawWave(stopAt&&aud.currentTime>stopAt?stopAt:aud.currentTime,now);rafAll=requestAnimationFrame(frame)}
+ if(!isPlaying()&&now-(frame.t||0)<50){rafAll=requestAnimationFrame(frame);return}frame.t=now;
+ drawWave(stopAt&&snPos()>stopAt?stopAt:snPos(),now);rafAll=requestAnimationFrame(frame)}
 function loop(L){stopAt=L;if(!rafAll)rafAll=requestAnimationFrame(frame)}
 /* ---------- spinning CD: a random song from the current pool, bars driven by the real audio ---------- */
 /* two decks: the next song is prefetched and crossfaded in while the current one fades out, so there are no gaps or cuts */
@@ -573,7 +582,7 @@ const heroStart=()=>{if(!hrf)hrf=requestAnimationFrame(heroLoop)};
 const tween=(el,to,f=num)=>{const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(RM||from==to){el.textContent=f(to);return}
  const t0=performance.now(),st=n=>{const p=Math.min(1,(n-t0)/380),e=1-Math.pow(1-p,3);el.textContent=f(Math.round(from+(to-from)*e));if(p<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)};
 const kick=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
-function play(len=lim){if(primeP){primeP.then(()=>play(len));return}touched=true;aud.currentTime=0;aud.play().catch(()=>{});loop(len)}
+function play(len=lim){snCtx();touched=true;if(snPlay(len)){loop(len);return}const go=()=>{if(snPlay(len)){loop(len);return}if(primeP){primeP.then(()=>{aud.currentTime=0;aud.play().catch(()=>{});loop(len)});return}aud.currentTime=0;aud.play().catch(()=>{});loop(len)};if(SN.p&&!SN.buf){loop(len);Promise.race([SN.p,new Promise(r=>setTimeout(r,1800))]).then(go)}else go()}
 $("play").onclick=()=>play();
 /* drag the waveform to reveal more of the song: pulling the marker out unlocks (and charges for) that length; it never goes back */
 const wv=document.querySelector(".wave");let dragging=false;
@@ -610,7 +619,7 @@ function finishRound(ok,why){aud.pause();const pts=ok?now$():0;score+=pts;res.pu
  lim=WAVE;aud.currentTime=0;aud.play().catch(()=>{});loop(WAVE)}
 $("nx").onclick=()=>{aud.pause();round++;next()};
 addEventListener("keydown",e=>{if(e.key=="Enter"&&!$("revact").hidden&&!$("game").hidden&&document.activeElement.tagName!="INPUT"){e.preventDefault();$("nx").click()}});
-$("stop").onclick=()=>{if(aud.paused){aud.play().catch(()=>{});loop(WAVE)}else aud.pause()};
+$("stop").onclick=()=>{if(!isPlaying()){aud.play().catch(()=>{});loop(WAVE)}else aud.pause()};
 const HK="gts-hist",BK=[[.1,"0.1s"],[.5,"0.5s"],[1,"1s"],[3,"3s"],[1e9,"4s+"]];
 function finish(){const h=JSON.parse(localStorage.getItem(HK)||"null")||{n:[0,0,0,0,0,0]};if(!Array.isArray(h.n)||h.n.length!=6)h.n=[0,0,0,0,0,0];res.forEach(r=>{h.n[r.ok?BK.findIndex(b=>r.t<=b[0]):5]++});try{localStorage.setItem(HK,JSON.stringify(h))}catch{}
  const tot=h.n.reduce((a,b)=>a+b,0)||1,mx=Math.max(...h.n,1);
@@ -624,5 +633,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AH";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AI";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
