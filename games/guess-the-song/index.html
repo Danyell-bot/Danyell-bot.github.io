@@ -494,12 +494,12 @@ function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||win
 // perceptual curve: loudness is roughly logarithmic, so a plain linear ramp sounds like "loud, loud, gone"
 function setG(d,v){d.g=v;const amp=v*v*v*.9;if(d.gn)d.gn.gain.value=amp;else d.a.volume=amp}
 async function cdFetch(){const P=poolNow();if(!P.length)return null;try{const p=P[Math.floor(Math.random()*P.length)];return(await lookup([p.id]))[p.id]||null}catch(e){return null}}
-async function cdPrefetch(){const d=cd.D[1-cd.i];if(cd.nxt||cd.loading||!d.a.paused||d.g>.01)return;cd.loading=true;const m=await cdFetch();cd.loading=false;if(m&&!cd.nxt&&d.a.paused){d.a.src=m.url;d.a.load();cd.nxt=m}}
+async function cdPrefetch(){const d=cd.D[1-cd.i];if(cd.nxt||cd.loading||cd.busy||!d.a.paused||d.g>.01)return;cd.loading=true;const m=await cdFetch();cd.loading=false;if(m&&!cd.nxt&&!cd.busy&&d===cd.D[1-cd.i]&&d.a.paused){d.a.src=m.url;d.a.load();cd.nxt=m}}
 function cdCover(m){if(!m.art)return;const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";im.onload=()=>{cd.prev=cd.img;cd.img=im;cd.fx=0;cdTheme(im)};im.onerror=()=>{const i2=new Image();i2.referrerPolicy="no-referrer";i2.onload=()=>{cd.prev=cd.img;cd.img=i2;cd.fx=0};i2.src=m.art};im.src=m.art}
 // start the next song on the idle deck, fading the current one out underneath it
 async function cdNext(fast){if(cd.busy)return;cd.busy=true;const old=cd.D[cd.i],nd=cd.D[1-cd.i];
- try{let m=cd.nxt;cd.nxt=null;if(!m){cdSay("Finding a song…");m=await cdFetch();if(!m)throw 0;nd.a.src=m.url}
-  cdGraph();if(cd.ctx&&cd.ctx.state=="suspended")await cd.ctx.resume();
+ try{let m=cd.nxt;cd.nxt=null;if(m&&nd.a.src!==m.url)m=null; /* only trust a prefetched song if that deck really holds it */if(!m){cdSay("Finding a song…");m=await cdFetch();if(!m)throw 0;nd.a.src=m.url}
+  if(nd.a.src!==m.url)nd.a.src=m.url;cdGraph();if(cd.ctx&&cd.ctx.state=="suspended")await cd.ctx.resume();
   nd.g=0;setG(nd,0);nd.tg=1;nd.rate=FADE_IN;await nd.a.play();
   old.tg=0;old.rate=fast?SKIP:XFADE;cd.i=1-cd.i;cd.song=m;cdCover(m);cdSay(m.title+" · "+m.artist)}
  catch(e){cdSay("Couldn't load a song. Tap to retry.")}
