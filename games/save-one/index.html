@@ -167,7 +167,9 @@ function show(id){["setup","play","done"].forEach(s=>$(s).hidden=s!==id);const e
 async function loadCat(){const r=await fetch("../guess-the-song/songs.json");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;ART=j.artists;
  CAT=j.songs.filter(a=>a[3]>1950).map(a=>({id:a[0],title:a[1],artist:ART[a[2]].n,ai:a[2],year:a[3],diff:a[7]??a[5]}))}
 const inGen=s=>!GEN.length||ART[s.ai].g.some(g=>GEN.includes(g));
-function setYears(keep){const by={};for(const s of CAT)if(inGen(s))(by[s.year]??=[]).push(s);YEARS=Object.keys(by).map(Number).filter(y=>by[y].length>=MIN_HITS).sort((a,b)=>a-b);
+const MAXPER=2,MINART=7;
+function playable(list){const c={};for(const s of list)c[s.ai]=(c[s.ai]||0)+1;const ks=Object.values(c);return ks.length>=MINART&&ks.reduce((t,n)=>t+Math.min(n,MAXPER),0)>=MIN_HITS+2}
+function setYears(keep){const by={};for(const s of CAT)if(inGen(s))(by[s.year]??=[]).push(s);YEARS=Object.keys(by).map(Number).filter(y=>playable(by[y])).sort((a,b)=>a-b);
  if(!YEARS.length){yi=0;return}const near=keep?YEARS.reduce((p,y)=>Math.abs(y-keep)<Math.abs(p-keep)?y:p,YEARS[0]):null;
  if(near)yi=YEARS.indexOf(near);else{const free=YEARS.filter(y=>!saved[y]),pool=free.length?free:YEARS;yi=YEARS.indexOf(pool[Math.floor(Math.random()*pool.length)])}}
 function drawChips(){$("chips").innerHTML=`<button class="chip${GEN.length?"":" on"}" data-g="">All</button>`+Object.entries(GN).map(([k,n])=>`<button class="chip${GEN.includes(k)?" on":""}" data-g="${esc(k)}">${esc(n)}</button>`).join("");
@@ -184,8 +186,10 @@ async function lookup(ids){const m={},ap=ids.filter(i=>i>0),dz=ids.filter(i=>i<0
 
 /* ---- ten hits for a year: most popular per artist, shuffled so it isn't always the same ten ---- */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function candidates(y){const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>a.diff-b.diff),seen=new Set(),out=[];for(const s of all){if(seen.has(s.ai))continue;seen.add(s.ai);out.push(s);if(out.length>=32)break}
- if(out.length<15)for(const s of all){if(!out.includes(s))out.push(s);if(out.length>=24)break}return shuf(out).slice(0,15)}
+function candidates(y){const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>a.diff-b.diff),n={},out=[];
+ for(const s of all){if(n[s.ai])continue;n[s.ai]=1;out.push(s);if(out.length>=32)break}
+ if(out.length<16)for(const s of all){if(n[s.ai]>=MAXPER||out.includes(s))continue;n[s.ai]=(n[s.ai]||0)+1;out.push(s);if(out.length>=18)break}
+ return shuf(out).slice(0,15)}
 
 /* ---- setup ---- */
 function drawYear(){const n=YEARS.length;$("yv").textContent=n?YEARS[yi]:"—";$("go").disabled=!n;const sl=$("ys");sl.max=Math.max(0,n-1);sl.value=yi;sl.disabled=n<2;
