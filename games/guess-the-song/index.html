@@ -602,7 +602,7 @@ function guess(g){aud.pause();cancelAnimationFrame(raf);gi.value="";matches=[];s
 function resetReveal(){rstate=null;$("revtop").hidden=true;$("revact").hidden=true;$("ws").textContent="";$("wl").textContent="Worth now";$("game").classList.remove("won","lost")}
 function finishRound(ok,why){aud.pause();const pts=ok?now$():0;score+=pts;res.push({ok,pts,t:lim,song:cur});
  rstate=ok?"ok":"miss";$("play-ui").hidden=true;$("game").classList.toggle("won",ok);$("game").classList.toggle("lost",!ok);
- $("revtop").hidden=false;$("revtop").innerHTML=`<div class="cover">${cur.art?`<img src="${esc(cur.art)}" alt="">`:""}<span class="bdg ${ok?"":"bad"}">${ok?"Named":"Missed"}</span></div><div class="rt">${esc(cur.title)}</div><div class="rm">${esc(cur.artist)}${cur.year?" · "+cur.year:""}</div>${cur.show?(()=>{const p=cur.show.split("|");return `<div class="rs"><b>From ${esc(p[0])}</b><span>${esc(p[1]||"")}</span></div>`})():""}`;
+ $("revtop").hidden=false;$("revtop").innerHTML=`<div class="cover">${cur.art?`<img src="${esc(cur.art)}" alt="">`:""}<span class="bdg ${ok?"":"bad"}">${ok?"Named":"Missed"}</span></div><div class="rt">${esc(cur.title)}</div><div class="rm">${esc(cur.artist)}${cur.year?" · "+cur.year:""}</div>${cur.show?(()=>{const p=cur.show.split("|");return `<div class="rs"><b>From ${esc(p[0])}</b><span>${esc((p[1]||"").replace("eps eps","eps"))}</span></div>`})():""}`;
  tween($("sc"),score);$("wl").textContent="";tween($("wn"),pts);ring(pts);$("ws").textContent=ok?"Named at "+fmt(lim):(why||"Out of attempts");kick($("wn"),ok?"pop":"dim");
  $("nxl").textContent=round+1>=songs.length?"See results":"Next";$("revact").hidden=false;$("stopl").textContent="Stop";
  lim=WAVE;aud.currentTime=0;aud.play().catch(()=>{});loop(WAVE)}
@@ -622,5 +622,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-Q";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-R";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
