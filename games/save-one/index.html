@@ -22,7 +22,6 @@ section{width:min(620px,100% - 32px);margin:auto;min-height:0}
 .iconbtn{background:var(--slate);border:0;border-radius:50%;height:40px;width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}.iconbtn:hover{background:#ffffff33}
 h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-transform:uppercase;margin:0 0 8px}h1 em{font-style:normal;color:var(--mint)}
 .tag{font:300 .82rem var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#e9e9e9;margin:0 0 18px}
-#setup{text-align:left}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 6px}.chip{background:none;border:1px solid #ffffff44;border-radius:40px;padding:5px 12px;font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#e9e9e9;transition:.15s}.chip:hover{border-color:var(--mint);color:var(--mint)}.chip.on{background:var(--mint);border-color:var(--mint);color:#000}
 .yr{display:flex;align-items:baseline;gap:12px;margin:4px 0 4px}#yto{font:600 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
 #ys{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer;display:block}
@@ -52,7 +51,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 @media(min-width:700px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .cd{--tb:var(--mint);--tf:#000;display:flex;flex-direction:column;gap:8px;background:var(--tb);color:var(--tf);border-radius:20px;padding:8px;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .15s}
 .cd:nth-child(6n+2){--tb:var(--uv);--tf:#fff}.cd:nth-child(6n+3){--tb:#ffe500}.cd:nth-child(6n+4){--tb:#ff3eb5}.cd:nth-child(6n+5){--tb:#ff7a00}.cd:nth-child(6n+6){--tb:#2f6bff;--tf:#fff}
-.cd.in{opacity:1;transform:none;pointer-events:auto}
+.cd.in{opacity:1;transform:none;pointer-events:auto}.grid.fin .cd{cursor:pointer}
 .cd.on{box-shadow:0 0 0 3px #fff}
 .cv{position:relative;display:block;width:100%;aspect-ratio:1;border:1px solid #00000033;border-radius:13px;overflow:hidden;padding:0;background:#00000033}
 .cv img{width:100%;height:100%;object-fit:cover;display:block}
@@ -61,6 +60,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .cv .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0006}.cv .bar i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:#fff}
 .cd b{font:700 .9rem/1.15 "Helvetica Neue","Segoe UI",system-ui,sans-serif;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em;padding:0 4px}
 .cd .ar{font:600 .62rem var(--mono);letter-spacing:.12em;text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.grid:not(.fin) .sv{visibility:hidden;pointer-events:none}
 .sv{border:0;border-radius:24px;height:38px;font:700 .7rem var(--mono);letter-spacing:.16em;text-transform:uppercase;background:#131313;color:#fff;transition:background .15s,color .15s}.sv:hover{background:#fff;color:#000}.sv:active{opacity:.6}
 .pb{display:flex;align-items:center;justify-content:space-between;gap:12px}.hint{color:var(--mute);font:500 .62rem var(--mono);letter-spacing:.12em;text-transform:uppercase;text-align:right}
 .pb .btn{height:42px;padding:0 20px;font-size:.7rem}
@@ -80,6 +80,37 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 @media(max-width:520px){.crumb{display:none}.foot span{display:none}}
 @media(max-height:520px) and (orientation:landscape){.foot,.tag{display:none}.top{padding:6px 16px}h1{font-size:2.4rem;margin-bottom:4px}.yr{margin:0 0 6px}.yr b{font-size:2.6rem}.py b{font-size:2rem}.py span{display:none}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.cap{display:none}}
 @media(prefers-reduced-motion:reduce){.cd{transition:none}.view,.big{animation:none}}
+
+#setup{width:min(1080px,100% - 32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+#setup>*{min-width:0}.sl h1{font-size:clamp(5rem,20vh,10rem);line-height:.84;margin:0 0 14px}.tag{margin:0 0 22px}
+.tile{background:var(--mint);color:#000;border-radius:28px;padding:22px 24px 24px}
+.tl{margin:0;font:700 .68rem var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.tile .yr{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 2px}
+.tile .yr b{font:900 clamp(5rem,17vh,9rem)/.9 var(--disp);letter-spacing:.01em;min-width:0;text-align:left}
+.tile #yto{color:#000;font:700 .7rem var(--mono);letter-spacing:.14em}
+.tile #ys::-webkit-slider-runnable-track{background:#00000033}.tile #ys::-moz-range-track{background:#00000033}
+.tile #ys::-webkit-slider-thumb{background:#000;box-shadow:0 0 0 4px #00000022}.tile #ys::-moz-range-thumb{background:#000;box-shadow:0 0 0 4px #00000022}
+.tile .yl{color:#000;opacity:.65;margin:0 0 16px}
+.btn.go{width:100%;height:54px;background:#000;color:var(--mint);font-size:.82rem}.btn.go:hover{background:#131313;color:#fff;box-shadow:none}.btn.go:disabled:hover{background:#000;color:var(--mint)}
+.sr .cap{margin:18px 0 0}.sr .msg{margin:10px 2px 0}
+.capl{display:flex;gap:10px;overflow-x:auto;max-height:none;border:0;border-radius:0;padding:2px 0 4px}
+.capl:empty:before{padding:0;border:1px dashed #ffffff44;border-radius:16px;padding:14px 16px;width:100%}
+.cr{position:relative;display:block;flex:none;width:68px;padding:0;border:0;text-align:center}.cr:last-child{border:0}
+.cr img{display:block;width:68px;height:68px;border-radius:12px;object-fit:cover;background:var(--slate)}
+.cr b{display:block;margin-top:5px;font:700 .66rem var(--mono);letter-spacing:.1em;color:var(--mint);min-width:0}
+.cr span{display:none}
+.cr button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:#000;border:0;display:grid;place-items:center;opacity:0;transition:opacity .15s}.cr:hover button,.cr:focus-within button{opacity:1}
+@media(hover:none){.cr button{opacity:1}}
+#prevy{white-space:nowrap}
+@media(max-width:899px){
+ #setup{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}#setup>*{min-width:0}
+ .sl h1{font-size:clamp(3.6rem,13vh,5rem);margin:0 0 6px}.dbr{display:none}
+ .tag{margin:0 0 10px;font-size:.7rem}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 4px;padding:0 16px 4px}.chip{flex:none}
+ .tile{padding:16px 18px 18px;border-radius:24px}.tile .yr b{font-size:clamp(4rem,14vh,6rem)}.tile .yl{margin-bottom:12px}.btn.go{height:50px}
+ .sr .cap{margin-top:12px}
+}
+@media(max-height:520px) and (orientation:landscape){#setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.sl h1{font-size:2.6rem}.chips{flex-wrap:wrap;overflow:visible;margin:0}.tile .yr b{font-size:3.4rem}.cap{display:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -91,20 +122,27 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 <header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic"><use href="#i-mark"/></svg></span>Games <span class="crumb">/ Save One</span></a></header>
 <main>
 <section id="setup" class="view">
- <h1>Save <em>One</em></h1>
- <p class="tag">One song per year. Pick a start year and climb.</p>
- <p class="lab" style="margin-top:4px">Genre</p><div class="chips" id="chips"></div>
- <div class="yr"><b id="yv">----</b><span id="yto"></span></div>
- <input type="range" id="ys" min="0" max="0" value="0" aria-label="Start year"><div class="yl"><span id="y0"></span><span id="y1"></span></div>
- <div class="row"><button class="btn" id="go" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button></div>
- <p class="msg" id="msg" role="status" aria-live="polite"></p>
- <div class="cap"><p class="lab"><span>Your saved songs</span><span id="capn"></span></p><div class="capl" id="capl"></div></div>
+ <div class="sl">
+  <h1>Save <br class="dbr"><em>One</em></h1>
+  <p class="tag">One song per year. Pick a start year and climb.</p>
+  <p class="lab">Genre</p><div class="chips" id="chips"></div>
+ </div>
+ <div class="sr">
+  <div class="tile">
+   <p class="tl">Start year</p>
+   <div class="yr"><b id="yv">----</b><span id="yto"></span></div>
+   <input type="range" id="ys" min="0" max="0" value="0" aria-label="Start year"><div class="yl"><span id="y0"></span><span id="y1"></span></div>
+   <button class="btn go" id="go" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button>
+  </div>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="cap"><p class="lab"><span>Your timeline</span><span id="capn"></span></p><div class="capl" id="capl"></div></div>
+ </div>
 </section>
 <section id="play" hidden>
  <div class="pt"><label class="fm"><input type="checkbox" id="fast"><span class="sw"></span>Fast mode</label><button class="iconbtn" id="leave" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="py"><b id="py">1970</b><span id="pc"></span></div>
  <div class="grid" id="grid"></div>
- <div class="pb"><button class="btn ghost" id="prevy"><svg class="ic"><use href="#i-back"/></svg>Previous year</button><span class="hint" id="hint"></span><button class="btn" id="skip"><span>Skip</span><svg class="ic"><use href="#i-next"/></svg></button></div>
+ <div class="pb"><button class="btn ghost" id="prevy"><svg class="ic"><use href="#i-back"/></svg>Prev year</button><span class="hint" id="hint"></span></div>
 </section>
 <section id="done" hidden>
  <span class="badge" id="dby">Saved</span>
@@ -154,7 +192,7 @@ function drawYear(){const n=YEARS.length;$("yv").textContent=n?YEARS[yi]:"—";$
  $("y0").textContent=n?YEARS[0]:"";$("y1").textContent=n?YEARS[n-1]:"";$("yto").textContent=n?"→ "+YEARS[n-1]:""}
 $("ys").oninput=e=>{yi=+e.target.value;drawYear()};
 function drawSaved(){const ys=Object.keys(saved).sort((a,b)=>b-a);$("capn").textContent=ys.length?ys.length+" saved":"";
- $("capl").innerHTML=ys.map(y=>{const s=saved[y];return `<div class="cr"><img src="${esc(s.art||"")}" alt=""><b>${esc(y)}</b><span>${esc(s.t)} <i>· ${esc(s.a)}</i></span><button data-y="${esc(y)}" aria-label="Remove ${esc(y)}"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg></button></div>`}).join("");
+ $("capl").innerHTML=ys.map(y=>{const s=saved[y];return `<div class="cr" title="${esc(s.t)} · ${esc(s.a)}"><img src="${esc(s.art||"")}" alt="${esc(s.t)}"><b>${esc(y)}</b><button data-y="${esc(y)}" aria-label="Remove ${esc(y)}"><svg class="ic" style="width:12px;height:12px"><use href="#i-x"/></svg></button></div>`}).join("");
  $("capl").querySelectorAll("button").forEach(b=>b.onclick=()=>{delete saved[b.dataset.y];store();drawSaved()})}
 $("go").onclick=()=>start();
 
@@ -171,11 +209,11 @@ async function start(){if(busy)return;busy=true;aud.src=SIL;aud.play().catch(()=
 $("tipok").onclick=()=>{ls("so1tip","1");$("tip").hidden=true;begin()};
 function buildGrid(){$("py").textContent=year;
  $("grid").innerHTML=tr.map((t,i)=>`<div class="cd" data-i="${i}"><button class="cv" aria-label="Play or skip ${esc(t.title)}"><img src="${esc(t.art)}" alt=""><span class="pp"><svg class="ic pl"><use href="#i-play"/></svg><svg class="ic pa"><use href="#i-pause"/></svg></span><span class="bar"><i></i></span></button><b>${esc(t.title)}</b><span class="ar">${esc(t.artist)}</span><button class="sv">Save</button></div>`).join("");
- $("grid").querySelectorAll(".cd").forEach(c=>{const i=+c.dataset.i;c.querySelector(".cv").onclick=()=>cover(i);c.querySelector(".sv").onclick=()=>save(i)});
+ $("grid").querySelectorAll(".cd").forEach(c=>{const i=+c.dataset.i;c.querySelector(".sv").onclick=e=>{e.stopPropagation();save(i)};c.onclick=()=>cover(i)});
  $("grid").scrollTop=0;paint()}
-function paint(){const cs=$("grid").children;for(let i=0;i<cs.length;i++){cs[i].classList.toggle("in",i<shown);cs[i].classList.toggle("on",i==idx&&!aud.paused)}
+function paint(){$("grid").classList.toggle("fin",phase!="listen");const cs=$("grid").children;for(let i=0;i<cs.length;i++){cs[i].classList.toggle("in",i<shown);cs[i].classList.toggle("on",i==idx&&!aud.paused)}
  $("pc").textContent=phase=="listen"?(idx>=0?`Preview ${idx+1} of ${tr.length}`:""):"Pick your one";
- $("hint").textContent=phase=="listen"?"Tap a cover to skip":"Tap a cover to play / pause";$("skip").hidden=phase!="listen"}
+ $("hint").textContent=phase=="listen"?"Tap anywhere to skip":"Tap a cover to play / pause"}
 function begin(){playAt(0)}
 function playAt(i){idx=i;shown=Math.max(shown,i+1);const t=tr[i];aud.src=t.url;aud.currentTime=0;aud.volume=0;
  document.querySelectorAll(".cv .bar i").forEach(b=>b.style.transform="scaleX(0)");paint();
@@ -187,9 +225,9 @@ function advance(){aud.pause();cancelAnimationFrame(raf);if(phase=="listen"){if(
 aud.onended=()=>advance();
 aud.onerror=async()=>{const t=tr[idx];if(!t||t.retried||$("play").hidden)return;t.retried=true;const m=await lookup([t.id]);if(m[t.id]){t.url=m[t.id].url;playAt(idx)}};
 function skipNow(){if(phase=="listen"&&idx>=0){cancelAnimationFrame(raf);advance()}}
-$("skip").onclick=skipNow;
+$("play").addEventListener("click",e=>{if(phase=="listen"&&!e.target.closest("#leave,.fm,#prevy"))skipNow()});
 function toggle(){if(idx<0)return;if(aud.paused){aud.play().then(()=>{paint();raf=requestAnimationFrame(tick)}).catch(()=>{})}else{aud.pause();cancelAnimationFrame(raf);paint()}}
-function cover(i){if(phase=="listen"){skipNow();return}if(i==idx)toggle();else playAt(i)}
+function cover(i){if(phase=="listen")return;if(i==idx)toggle();else playAt(i)}
 addEventListener("keydown",e=>{if(e.code=="Space"&&!$("play").hidden&&$("tip").hidden){e.preventDefault();toggle()}});
 function save(i){aud.pause();cancelAnimationFrame(raf);const t=tr[i];saved[year]={t:t.title,a:t.artist,art:t.art};store();drawSaved();idx=i;done(t)}
 function done(t){$("dby").textContent="Saved for "+year;$("di").src=t.art||"";$("dt").textContent=t.title;$("da").textContent=t.artist;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done")}
