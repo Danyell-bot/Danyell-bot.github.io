@@ -147,6 +147,25 @@ h1 em,.py span{background:linear-gradient(100deg,#ffb454,#ff7a59 60%,#ffcf86);-w
 .dpk{width:100%}.champ{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}.champ .dc{max-width:420px;width:100%;border-color:var(--ac)}.champ .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #duelbtn{margin-top:10px;width:100%}
 @media(max-width:560px){.dcv{width:100%}.vs{top:30%}}
+/* 1v1 motion */
+.dv>.dc:first-child{animation:inL .6s cubic-bezier(.2,1.15,.35,1) both}.dv>.dc:nth-child(3){animation:inR .6s cubic-bezier(.2,1.15,.35,1) both}.dv>.vs{animation:vsPop .7s .3s cubic-bezier(.2,1.6,.4,1) both}.dpk{animation:rise .5s .45s both}
+@keyframes inL{from{opacity:0;transform:translateX(-90px) rotate(-3deg)}to{opacity:1;transform:none}}@keyframes inR{from{opacity:0;transform:translateX(90px) rotate(3deg)}to{opacity:1;transform:none}}
+@keyframes vsPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-200deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+#dround{animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}
+.dc.on{animation:dglow 1.6s ease-in-out infinite}@keyframes dglow{50%{box-shadow:0 0 0 6px #ffb45422,0 0 38px #ffb45455}}
+.dc.win{animation:winP .75s cubic-bezier(.3,1.5,.5,1) forwards!important;border-color:#ffd66b;box-shadow:0 0 0 4px #ffd66b55,0 0 60px #ffb454aa;z-index:3}@keyframes winP{0%{transform:none}40%{transform:scale(1.09) rotate(-1.5deg)}100%{transform:scale(1.05)}}
+.dc.lose{animation:loseP .7s ease-in forwards!important}@keyframes loseP{to{transform:scale(.82) translateY(30px) rotate(5deg);opacity:.12;filter:grayscale(1)}}
+.dv:has(.win)>.vs{animation:vsOut .4s forwards}@keyframes vsOut{to{transform:translate(-50%,-50%) scale(0) rotate(160deg);opacity:0}}
+.champ{position:relative;isolation:isolate;overflow:hidden;width:100%}
+.champ::before{content:"";position:absolute;left:50%;top:44%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;z-index:-2;background:repeating-conic-gradient(from 0deg,#ffb4542b 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0,#0006 22%,transparent 37%);mask-image:radial-gradient(circle,#000 0,#0006 22%,transparent 37%);animation:cspin 60s linear infinite;will-change:transform}@keyframes cspin{to{transform:rotate(360deg)}}
+.champ::after{content:"";position:absolute;left:50%;top:46%;width:min(80vw,640px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;background:radial-gradient(circle,#ffb4543d,#ff7a5922 45%,transparent 70%);animation:cglow 3s ease-in-out infinite}@keyframes cglow{50%{transform:translate(-50%,-50%) scale(1.18);opacity:.75}}
+.crown{width:clamp(44px,8vh,66px);color:#ffd66b;filter:drop-shadow(0 6px 22px #ffb454aa);animation:crownIn 1.1s .35s cubic-bezier(.3,1.7,.5,1) both,crownFloat 3s 1.5s ease-in-out infinite}@keyframes crownIn{from{transform:translateY(-120px) rotate(-30deg) scale(.4);opacity:0}to{transform:none;opacity:1}}@keyframes crownFloat{50%{transform:translateY(-6px) rotate(2deg)}}
+.ctitle{margin:0;font:800 clamp(2.2rem,8vh,4.2rem)/.95 var(--disp);letter-spacing:-.045em;text-transform:none;background:linear-gradient(100deg,#ffe29a,#ffb454 45%,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleIn .9s .55s cubic-bezier(.2,1.3,.4,1) both}@keyframes titleIn{from{opacity:0;transform:scale(.6) translateY(20px);letter-spacing:.2em}to{opacity:1;transform:none}}
+.cwrap{width:100%;max-width:420px;animation:cardIn 1s .15s cubic-bezier(.2,1.35,.4,1) both,cfloat 4s 1.3s ease-in-out infinite}@keyframes cardIn{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}@keyframes cfloat{50%{transform:translateY(-7px)}}
+.champ .dc{border-color:#ffd66b;box-shadow:0 0 0 3px #ffd66b44,0 20px 70px #ffb45444}.champ .dc.on{box-shadow:0 0 0 5px #ffd66b55,0 0 70px #ffb45477}.champ .dcv{width:min(100%,30vh)}
+.beat{display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise .6s 1s both}.beat span{font:600 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.beat div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.beat img{width:38px;height:38px;border-radius:9px;object-fit:cover;filter:grayscale(.6) brightness(.8);animation:pop .5s both}
+.champ .row .btn{width:auto}.champ .row{animation:rise .6s 1.2s both}
+.cf{position:absolute;left:50%;top:40%;width:var(--w);height:calc(var(--w)*1.6);background:var(--c);border-radius:2px;animation:conf var(--d) cubic-bezier(.15,.7,.4,1) forwards;pointer-events:none;z-index:4}@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}80%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -279,18 +298,21 @@ function duelNext(){if(!br)return;$("champ").hidden=true;$("dv").hidden=false;
  if(br.i>=br.r.length){if(br.next.length==1)return champion(br.next[0]);br.r=br.next;br.next=[];br.i=0}
  if(br.r.length==1)return champion(br.r[0]);
  if(br.i+1>=br.r.length){br.next.push(br.r[br.i]);br.i++;return duelNext()}
- const a=br.r[br.i],b=br.r[br.i+1];$("dround").textContent=dRound(br.r.length)+" · match "+(br.i/2+1)+" of "+Math.ceil(br.r.length/2);
+ const a=br.r[br.i],b=br.r[br.i+1];const rb=$("dround");rb.textContent=dRound(br.r.length)+" · match "+(br.i/2+1)+" of "+Math.ceil(br.r.length/2);rb.style.animation="none";void rb.offsetWidth;rb.style.animation="";
  $("dv").innerHTML=dCard(a,0)+'<span class="vs">VS</span>'+dCard(b,1)+'<button class="btn go dpk" data-p="0">Pick this one</button><button class="btn go dpk" data-p="1">Pick this one</button>';
 $("dhint").textContent=a.url||b.url?"Playing 8 seconds of each · tap a cover to replay, then pick your favorite":"No previews for these, pick by gut";
  const tok=++dSeq,runD=(o,k,next)=>{if(tok!==dSeq||!br||$("duel").hidden)return;if(!o.url)return next&&next();dPlay(o,k,8,()=>{if(tok===dSeq&&next)next()})};setTimeout(()=>runD(a,0,()=>runD(b,1,null)),350);
  $("dv").querySelectorAll(".dc").forEach(c=>c.onclick=()=>{dSeq++;dPlay(br.r[br.i+ +c.dataset.k],+c.dataset.k)});
- $("dv").querySelectorAll(".dpk").forEach(p=>p.onclick=()=>{if(dBusy)return;dSeq++;const w=br.r[br.i+ +p.dataset.p];dBusy=true;dStop(()=>{dBusy=false;br.next.push(w);br.i+=2;duelNext()})})}
-function champion(o){dStop();$("dround").textContent="Champion";$("dv").hidden=true;const c=$("champ");c.hidden=false;
- c.innerHTML=dCard(o,9)+'<div class="row"><button class="btn go" id="dagain">Run it again</button><button class="btn ghost" id="dcopy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="dback">Back</button></div>';
- $("dhint").textContent="Your number one";c.querySelector(".dc").onclick=()=>dPlay(o,9);
+ $("dv").querySelectorAll(".dpk").forEach(p=>p.onclick=()=>{if(dBusy)return;dSeq++;const w=br.r[br.i+ +p.dataset.p];dBusy=true;const cs=$("dv").querySelectorAll(".dc"),wi=+p.dataset.p;cs[wi].classList.add("win");cs[1-wi].classList.add("lose");const lo=br.r[br.i+1-wi];w.beat=(w.beat||[]).concat([lo]);dStop();setTimeout(()=>{dBusy=false;br.next.push(w);br.i+=2;duelNext()},780)})}
+function confetti(host){const cols=["#ffd66b","#ffb454","#ff7a59","#ff5d8a","#7be0c3","#8ec9ff","#fff"];for(let i=0;i<90;i++){const e=document.createElement("i");e.className="cf";const ang=Math.random()*Math.PI*2,v=120+Math.random()*340;e.style.cssText="--x:"+Math.cos(ang)*v+"px;--y:"+(Math.sin(ang)*v*.7+260+Math.random()*220)+"px;--r:"+(Math.random()*900-450)+"deg;--c:"+cols[i%cols.length]+";--d:"+(2.2+Math.random()*1.8)+"s;--w:"+(6+Math.random()*7)+"px";host.appendChild(e)}setTimeout(()=>host.querySelectorAll(".cf").forEach(x=>x.remove()),4600)}
+function champion(o){dStop();dSeq++;$("dround").textContent="Champion";$("dv").hidden=true;const c=$("champ");c.hidden=false;
+ const beat=(o.beat||[]).map((x,i)=>'<img src="'+esc(x.art||"")+'" alt="'+esc(x.t)+'" title="'+esc(x.t+" · "+x.a)+'" style="animation-delay:'+(1.1+i*.12)+'s">').join("");
+ c.innerHTML='<svg class="crown" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 40 0 8l16 14L32 0l16 22L64 8l-4 32z" fill="currentColor"/><rect x="6" y="42" width="52" height="6" rx="3" fill="currentColor"/></svg><h2 class="ctitle">Your #1</h2><div class="cwrap">'+dCard(o,9)+'</div>'+(beat?'<div class="beat"><span>Beat '+(o.beat.length)+' in the bracket</span><div>'+beat+'</div></div>':"")+'<div class="row"><button class="btn go" id="dagain">Run it again</button><button class="btn ghost" id="dcopy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="dback">Back</button></div>';
+ $("dhint").textContent="Tap the cover to replay it";c.querySelector(".dc").onclick=()=>dPlay(o,9);
  $("dagain").onclick=()=>dStop(()=>duelStart());$("dback").onclick=()=>dStop(()=>show("setup"));
  $("dcopy").onclick=()=>{const t="My #1 out of "+Object.keys(saved).length+" saved songs: "+o.t+" by "+o.a+" ("+o.y+") · ktens.me/games/save-one/";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("dcopy").lastElementChild.textContent="Copied"}).catch(()=>{$("dhint").textContent=t})};
- if(o.url)setTimeout(()=>{if(!$("duel").hidden&&br)dPlay(o,9)},400)}
+ setTimeout(()=>{if(!$("duel").hidden)confetti(c)},650);setTimeout(()=>{if(!$("duel").hidden)confetti(c)},1500);
+ if(o.url)setTimeout(()=>{if(!$("duel").hidden&&br)dPlay(o,9)},500)}
 $("duelbtn").onclick=duelStart;$("dleave").onclick=()=>{dSeq++;dStop(()=>show("setup"))};
 
 
@@ -365,5 +387,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AE";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AF";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
