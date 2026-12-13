@@ -274,9 +274,17 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
 .cdmute .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cdmute .x{display:none}.cdmute.off .w{display:none}.cdmute.off .x{display:block}.cdmute.off{color:#ff8a8a}
 .cdcap{justify-content:center;text-align:center;margin-top:10px;width:min(340px,100%)}.cdcap span{flex:1;text-align:center}
 .rs{margin-top:8px;text-align:center}.rs b{display:block;font-size:.9rem;color:var(--ac);font-weight:600}.rs span{display:block;font-size:.76rem;color:var(--mute);margin-top:2px}
+/* cover rain */
+.topr{display:flex;gap:8px;align-items:center}body:not([data-view=setup]) #rainbtn{display:none!important}#rainbtn[aria-pressed=true]{border-color:var(--t1);color:var(--t1)}
+.frame>header,.frame>main,.frame>footer{position:relative;z-index:1}
+#rain{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}body[data-view=setup] #rain.on{display:block}
+#rain::after{content:"";position:absolute;inset:0;background:radial-gradient(58% 60% at 50% 52%,#0a0807d9,#0a080755 70%,transparent)}
+.rc{position:absolute;top:0;will-change:transform;animation:rainfall linear infinite}.ri{display:block;border-radius:14px;overflow:hidden}.ri canvas{display:block;width:100%;height:100%}
+@keyframes rainfall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}#rain.pause .rc{animation-play-state:paused}
 </style></head><body data-view="setup">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.4-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="6" width="7" height="7" rx="1.5"/><rect x="6" y="14" width="7" height="7" rx="1.5"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -288,10 +296,11 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 8v4.5h-4.5"/><path d="M18.5 12.5a7 7 0 1 1-2.1-5"/></symbol>
 </defs></svg>
-<div class="frame">
+<div class="frame"><div id="rain" aria-hidden="true"></div>
 <header class="top">
  <a class="brand" href="/games/"><span class="mark"><svg class="ic"><use href="#i-phones"/></svg></span>Games<span class="crumb">/ Guess the Song</span></a>
- <button class="iconbtn only-m" id="openopts"><svg class="ic"><use href="#i-sliders"/></svg>Options</button>
+ <span class="topr"><button class="iconbtn" id="rainbtn" aria-pressed="false" title="Falling album covers from your pool"><svg class="ic"><use href="#i-rain"/></svg><span>Cover rain</span></button>
+ <button class="iconbtn only-m" id="openopts"><svg class="ic"><use href="#i-sliders"/></svg>Options</button></span>
 </header>
 
 <main>
@@ -390,7 +399,22 @@ const poolNow=()=>CAT.songs.filter(s=>baseOk(s)&&genreOk(s)&&artistOk(s));
 function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){ac[s.ai]=(ac[s.ai]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;if(s.an)gc.anime=(gc.anime||0)+1;all++}return{ac,gc,all}}
 
 /* ---------- setup UI ---------- */
-function refresh(){if(!CAT)return;const c=counts();chips(c);alist(c);
+
+/* ---------- cover rain: blurred covers of the current pool drift down the background ---------- */
+let rainOn=localStorage.getItem("gts.rain")=="1",rainSig="",rainT=0;const rainImg=new Map();
+function rainBuild(force){const el=$("rain");el.classList.toggle("on",rainOn);$("rainbtn").setAttribute("aria-pressed",rainOn);if(!rainOn||!CAT||cfg.src!="preset"){el.textContent="";rainSig="";return}
+ const P=poolNow().filter(s=>s.art),sig=P.length+"|"+(P[0]&&P[0].id)+"|"+innerWidth;if(!force&&sig==rainSig)return;rainSig=sig;el.textContent="";
+ const seen=new Set(),pk=[];for(const s of shuf(P)){if(seen.has(s.art))continue;seen.add(s.art);pk.push(s.art);if(pk.length>=72)break}if(pk.length<3)return;
+ const H=innerHeight,cols=Math.max(3,Math.min(9,Math.round(innerWidth/190)));
+ const draw=(cv,u)=>{let im=rainImg.get(u);if(!im){im=new Image();im.src=u;rainImg.set(u,im)}const go=()=>{try{cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height)}catch(e){}};im.complete&&im.naturalWidth?go():im.addEventListener("load",go,{once:true})};
+ for(let c=0;c<cols;c++){const col=document.createElement("div");col.className="rc";col.style.cssText="left:"+(c/cols*100-3+Math.random()*6)+"%;width:"+(100/cols+8)+"%;animation-duration:"+(90+Math.random()*90)+"s;animation-delay:-"+(Math.random()*90)+"s";
+  const specs=[];let tot=0,k=c*7;while(tot<H*1.25||specs.length<4){const size=70+Math.random()*190;specs.push({u:pk[k++%pk.length],size,x:Math.random()*(70),gap:10+Math.random()*130,r:(Math.random()-.5)*14,o:.3+size/260*.4});tot+=size+specs.at(-1).gap}
+  for(let h=0;h<2;h++)for(const p of specs){const d=document.createElement("div");d.className="ri";d.style.cssText="width:"+p.size+"px;height:"+p.size+"px;margin:"+p.gap+"px 0 0 "+p.x+"%;transform:rotate("+p.r+"deg);opacity:"+p.o;const cv=document.createElement("canvas");cv.width=cv.height=28;d.appendChild(cv);col.appendChild(d);draw(cv,p.u)}
+  el.appendChild(col)}}
+$("rainbtn").onclick=()=>{rainOn=!rainOn;localStorage.setItem("gts.rain",rainOn?"1":"0");rainBuild(true)};
+document.addEventListener("visibilitychange",()=>$("rain").classList.toggle("pause",document.hidden));
+let rainRz=0;addEventListener("resize",()=>{clearTimeout(rainRz);rainRz=setTimeout(()=>rainBuild(),400)});
+function refresh(){if(!CAT)return;clearTimeout(rainT);rainT=setTimeout(()=>rainBuild(),450);const c=counts();chips(c);alist(c);
  const n=cfg.src=="preset"?poolNow().length:0;
  $("pc").innerHTML=cfg.src=="preset"?`<b>${num(n)}</b> songs in the pool`:"Using your custom songs";
  $("start").disabled=cfg.src=="preset"&&n<2}
@@ -624,5 +648,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-V";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-W";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
