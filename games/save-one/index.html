@@ -135,6 +135,7 @@ h1 em,.py span{background:linear-gradient(100deg,#ffb454,#ff7a59 60%,#ffcf86);-w
 .badge{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07}.mark{background:linear-gradient(135deg,#ffb454,#ff7a59)}
 .big{background:linear-gradient(135deg,#ffb454,#ff7a59)}
 .cd .sh{color:var(--ac);opacity:1;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.2;margin-top:-2px}
+#nexty.auto{position:relative;overflow:hidden}#nexty.auto::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:left;animation:autonext 6s linear forwards}@keyframes autonext{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -296,8 +297,12 @@ async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=nu
 function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
 function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;gv(.7*eio(Math.min(ct/1.6,(d-ct)/2.2)));bgRaf=requestAnimationFrame(bgTick)}
 function bgStop(){bg=-1;rtok++;cancelAnimationFrame(bgRaf);aud.loop=false;aud.pause()}
-function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i)}
-$("nexty").onclick=()=>{bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
+function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i);autoStart()}
+let autoT=0,autoI=0;const nextLbl=()=>yi>=YEARS.length-1?"Finish":"Next year · "+YEARS[yi+1];
+function autoStop(){clearTimeout(autoT);clearInterval(autoI);autoT=autoI=0;$("nexty").classList.remove("auto");$("nexty").firstElementChild.textContent=nextLbl()}
+function autoStart(){autoStop();if(yi>=YEARS.length-1)return;let n=6;const b=$("nexty");b.classList.add("auto");b.firstElementChild.textContent=nextLbl()+" in "+n;autoI=setInterval(()=>{n--;if(n>0)b.firstElementChild.textContent=nextLbl()+" in "+n},1000);autoT=setTimeout(()=>{autoStop();b.click()},6000)}
+$("done").addEventListener("pointerdown",e=>{if(!e.target.closest("#nexty"))autoStop()},true);
+$("nexty").onclick=()=>{autoStop();bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
 $("undo").onclick=()=>{bgStop();sel=-1;phase="free";shown=tr.length;delete saved[year];store();drawSaved();show("play");paint()};
 $("leave").onclick=()=>{bgStop();aud.pause();cancelAnimationFrame(raf);$("tip").hidden=true;show("setup")};
 $("copy").onclick=()=>{const t=saved[year];if(!t)return;navigator.clipboard&&navigator.clipboard.writeText(`My song of ${year}: ${t.t} — ${t.a}\nktens.me/games/save-one`);const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1400)};
@@ -305,5 +310,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-Y";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-Z";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
