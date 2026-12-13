@@ -363,6 +363,7 @@ const fmt=t=>(t<1?t.toFixed(2):t.toFixed(1))+"s",num=n=>n.toLocaleString("en-US"
 const YMAX=new Date().getFullYear(),YMIN=1960,KEY="gts2";
 const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:5,diff:"easy",country:"ALL",src:"preset",genres:[],artists:[],lo:YMIN,hi:YMAX,hits:true,expl:true,hero:"wave"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nk=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim(); // search key keeps (feat. X) so collaborators are findable
 const norm=s=>s.toLowerCase().replace(/\(.*?\)|\[.*?\]|- .*(remaster|version|edit|mix).*/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
 let cfg={...D};try{cfg={...D,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
@@ -381,7 +382,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
 let CAT=null,GN={};
 async function loadCat(){const r=await fetch("songs.json");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
- CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,k:norm(a[1]+" "+ar.n)}})}}
+ CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||""))}})}}
 const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.rank<HITS);
 const genreOk=s=>!cfg.genres.length||CAT.artists[s.ai].g.some(g=>cfg.genres.includes(g));
 const artistOk=s=>!cfg.artists.length||cfg.artists.includes(s.artist);
@@ -423,8 +424,8 @@ let jid=0;const cache={};
 const jsonp=url=>cache[url]?Promise.resolve(cache[url]):new Promise((ok,no)=>{const n="_it"+jid++,s=document.createElement("script"),t=setTimeout(()=>{cl();no(Error("timeout"))},9000);
  const cl=()=>{clearTimeout(t);delete window[n];s.remove()};window[n]=d=>{cl();cache[url]=d;ok(d)};s.onerror=()=>{cl();no(Error("network"))};s.src=url+"&callback="+n;document.head.append(s)});
 const api=async url=>{try{return await jsonp(url)}catch(e){await wait(1200);return jsonp(url)}};
-const mapSong=r=>({id:r.trackId,title:r.trackName,artist:r.artistName,year:+(r.releaseDate||"0").slice(0,4),explicit:r.trackExplicitness=="explicit",art:safeUrl(r.artworkUrl100).replace("100x100","300x300"),url:safeUrl(r.previewUrl),k:norm(r.trackName+" "+r.artistName)});
-const mapDz=r=>({id:-r.id,title:r.title,artist:r.artist.name,year:+(r.release_date||"0").slice(0,4),explicit:!!r.explicit_lyrics,art:safeUrl(r.album&&r.album.cover_big),url:safeUrl(r.preview),k:norm(r.title+" "+r.artist.name)});
+const mapSong=r=>({id:r.trackId,title:r.trackName,artist:r.artistName,year:+(r.releaseDate||"0").slice(0,4),explicit:r.trackExplicitness=="explicit",art:safeUrl(r.artworkUrl100).replace("100x100","300x300"),url:safeUrl(r.previewUrl),k:nk(r.trackName+" "+r.artistName)});
+const mapDz=r=>({id:-r.id,title:r.title,artist:r.artist.name,year:+(r.release_date||"0").slice(0,4),explicit:!!r.explicit_lyrics,art:safeUrl(r.album&&r.album.cover_big),url:safeUrl(r.preview),k:nk(r.title+" "+r.artist.name)});
 // Apple ids are positive (batched lookup); Deezer ids are stored negative (one call each, fresh because their preview links expire in minutes)
 async function lookup(ids){const m={},ap=ids.filter(i=>i>0),dz=ids.filter(i=>i<0);
  const A=ap.length?api(`https://itunes.apple.com/lookup?id=${ap.join(",")}&country=US`).then(d=>{for(const r of d.results)if(r.previewUrl&&safeUrl(r.previewUrl))m[r.trackId]=mapSong(r)}):null;
@@ -440,13 +441,14 @@ async function customPool(){const cs=cfg.country=="ALL"?["US","GB"]:[cfg.country
 
 /* ---------- game ---------- */
 let wrong=0,pool,songs,round,score,res,cur,lim,lenSel,touched,bars,aud=new Audio(),raf,sel=0,matches=[];
-aud.preload="auto";aud.onplaying=()=>{$("play").classList.add("on");$("stopl").textContent="Stop"};aud.onpause=aud.onended=()=>{$("play").classList.remove("on");$("stopl").textContent="Play"};
+aud.preload="auto";let stopT=0,primeP=null;aud.onplaying=()=>{clearTimeout(stopT);if(aud.muted)return;$("play").classList.add("on");$("stopl").textContent="Stop";if(stopAt&&stopAt<30)stopT=setTimeout(()=>{if(!aud.paused&&aud.currentTime>=stopAt-.03)aud.pause()},Math.max(0,(stopAt-aud.currentTime)*1000-12))};aud.onpause=aud.onended=()=>{$("play").classList.remove("on");$("stopl").textContent="Play"};
 const DK=Object.keys(DIFF),didx=()=>Math.min(DK.length-1,Math.floor(round*DK.length/songs.length));
 $("start").onclick=async()=>{read();say("");
  $("start").disabled=true;$("start").lastElementChild.textContent="Loading…";document.body.classList.remove("sheet");$("hw").classList.add("fast");
  try{
   if(cfg.src=="preset"){pool=poolNow();if(pool.length<2)throw Error("few");
    const tr=tiers(pool,cfg.rounds),got=await lookup(tr.flat().map(s=>s.id));
+   tr.flat().forEach(s=>{const g=got[s.id];if(g&&norm(g.artist)!=norm(s.artist)&&!(s.credit&&norm(s.credit)==norm(g.artist))){s.credit=g.artist;s.k=nk(s.title+" "+s.artist+" "+g.artist)}}); // answers always searchable by their full credit
    songs=tr.map(c=>c.find(s=>got[s.id])).filter(Boolean).map(s=>({...got[s.id],id:s.id}));if(songs.length<2)throw Error("few");
    if(songs.length<Math.min(cfg.rounds,pool.length))throw Error("rate")}
   else{pool=await customPool();if(pool.length<2)throw Error("few");songs=pick(pool,cfg.rounds)}
@@ -455,7 +457,7 @@ $("start").onclick=async()=>{read();say("");
  $("start").disabled=false;$("start").lastElementChild.textContent="Play";$("hw").classList.remove("fast")};
 function seedBars(id){let s=(id>>>0)||1;const r=()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296);
  const ph=r()*6;return Array.from({length:200},(_,i)=>{const env=.55+.45*Math.sin(i/11+ph)*Math.sin(i/37+ph*2);return Math.max(.08,Math.min(1,env*(.35+.75*r())))})}
-function next(){if(round>=songs.length)return finish();cur=songs[round];wrong=0;bars=seedBars(cur.id);lim=.1;lenSel=.1;touched=false;aud.pause();aud.src=cur.url;
+function next(){if(round>=songs.length)return finish();cur=songs[round];wrong=0;bars=seedBars(cur.id);lim=.1;lenSel=.1;touched=false;aud.pause();aud.src=cur.url;aud.muted=true;primeP=aud.play().then(()=>{aud.pause();aud.currentTime=0}).catch(()=>{}).finally(()=>{aud.muted=false;primeP=null});
  stopAt=0;born=performance.now();show("game");resetReveal();$("play-ui").hidden=false;$("wr").textContent="";$("gi").value="";matches=[];sug();renderGame();loop(0);$("gi").focus()}
 function renderGame(){
  $("dtabs").innerHTML=DK.map((k,i)=>`<div class="${i<didx()?"past":""} ${i==didx()?"on":""}">${DIFF[k].n}</div>`).join("");
@@ -576,17 +578,17 @@ const heroStart=()=>{if(!hrf)hrf=requestAnimationFrame(heroLoop)};
 const tween=(el,to,f=num)=>{const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(RM||from==to){el.textContent=f(to);return}
  const t0=performance.now(),st=n=>{const p=Math.min(1,(n-t0)/380),e=1-Math.pow(1-p,3);el.textContent=f(Math.round(from+(to-from)*e));if(p<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)};
 const kick=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
-function play(len=lim){touched=true;aud.currentTime=0;aud.play().catch(()=>{});loop(len)}
+function play(len=lim){if(primeP){primeP.then(()=>play(len));return}touched=true;aud.currentTime=0;aud.play().catch(()=>{});loop(len)}
 $("play").onclick=()=>play();
 $("plus").onclick=()=>{if(lim>=CAP)return;lim=Math.min(CAP,+(lim+1).toFixed(2));lenSel=lim;renderGame();play()};
 $("giveup").onclick=()=>finishRound(false,"Gave up");
 const gi=$("gi");
-gi.oninput=()=>{const q=norm(gi.value);matches=[];if(q){const a=[],b=[],c=[];for(const s of pool){if(!s.k.includes(q))continue;const t=norm(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>400)break}matches=[...a,...b,...c].slice(0,30)}sel=0;sug()};
+gi.oninput=()=>{const q=nk(gi.value);matches=[];if(q){const a=[],b=[],c=[];for(const s of pool){if(!s.k.includes(q))continue;const t=norm(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>400)break}matches=[...a,...b,...c].slice(0,30)}sel=0;sug()};
 $("clr").onclick=()=>{gi.value="";matches=[];sug();gi.focus()};
 gi.onkeydown=e=>{if(e.key=="ArrowDown"){sel=Math.min(sel+1,matches.length-1);sug();e.preventDefault()}else if(e.key=="ArrowUp"){sel=Math.max(sel-1,0);sug();e.preventDefault()}else if(e.key=="Enter"&&matches[sel])guess(matches[sel])};
 const hl=(t,q)=>{const i=q?t.toLowerCase().indexOf(q.toLowerCase()):-1;return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))};
 function sug(){const s=$("sug"),q=gi.value.trim();$("clr").hidden=!gi.value;s.hidden=!matches.length;
- s.innerHTML=matches.map((m,k)=>`<div class="${k==sel?"on":""}" data-k="${k}">${m.art?`<img src="${esc(m.art)}" alt="" loading="lazy">`:`<i class="ph"></i>`}<em class="t"><b>${hl(m.title,q)}</b><span>${esc(m.artist)}${m.year?" · "+m.year:""}</span></em></div>`).join("");
+ s.innerHTML=matches.map((m,k)=>`<div class="${k==sel?"on":""}" data-k="${k}">${m.art?`<img src="${esc(m.art)}" alt="" loading="lazy">`:`<i class="ph"></i>`}<em class="t"><b>${hl(m.title,q)}</b><span>${esc(m.credit||m.artist)}${m.year?" · "+m.year:""}</span></em></div>`).join("");
  const cur=s.children[sel];if(cur)cur.scrollIntoView({block:"nearest"});
  s.querySelectorAll("div").forEach(d=>d.onmousedown=e=>{e.preventDefault();guess(matches[d.dataset.k])})}
 const same=(a,b)=>a.id==b.id||(norm(a.title)==norm(b.title)&&norm(a.artist)==norm(b.artist));
@@ -594,7 +596,7 @@ function guess(g){aud.pause();cancelAnimationFrame(raf);gi.value="";matches=[];s
  if(same(g,cur))return finishRound(true);
  touched=true;wrong++;
  if(raw$()<500){$("wr").textContent="✗ "+g.title;return finishRound(false,"Out of points")}
- renderGame();$("wr").textContent="✗ "+g.title+" — "+g.artist;kick(document.querySelector(".srch.lg"),"shake");$("gi").focus()}
+ renderGame();$("wr").textContent="✗ "+g.title+" — "+(g.credit||g.artist);kick(document.querySelector(".srch.lg"),"shake");$("gi").focus()}
 
 function resetReveal(){rstate=null;$("revtop").hidden=true;$("revact").hidden=true;$("ws").textContent="";$("wl").textContent="Worth now";$("game").classList.remove("won","lost")}
 function finishRound(ok,why){aud.pause();const pts=ok?now$():0;score+=pts;res.push({ok,pts,t:lim,song:cur});
