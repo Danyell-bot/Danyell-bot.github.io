@@ -49,8 +49,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .py span{font:600 .66rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mint)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:auto;min-height:0;align-content:start;padding:2px 0 8px;scroll-behavior:smooth}
 @media(min-width:700px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.cd{--tb:var(--mint);--tf:#000;display:flex;flex-direction:column;gap:8px;background:var(--tb);color:var(--tf);border-radius:20px;padding:8px;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .15s}
-.cd:nth-child(6n+2){--tb:var(--uv);--tf:#fff}.cd:nth-child(6n+3){--tb:#ffe500}.cd:nth-child(6n+4){--tb:#ff3eb5}.cd:nth-child(6n+5){--tb:#ff7a00}.cd:nth-child(6n+6){--tb:#2f6bff;--tf:#fff}
+.cd{--tb:#2d2d2d;--tf:#fff;display:flex;flex-direction:column;gap:8px;background:var(--tb);color:var(--tf);border-radius:20px;padding:8px;opacity:0;transform:translateY(14px);pointer-events:none;transition:background-color .5s,color .5s,opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .15s}
 .cd.in{opacity:1;transform:none;pointer-events:auto}.grid.fin .cd{cursor:pointer}
 .cd.on{box-shadow:0 0 0 3px #fff}
 .cv{position:relative;display:block;width:100%;aspect-ratio:1;border:1px solid #00000033;border-radius:13px;overflow:hidden;padding:0;background:#00000033}
@@ -191,6 +190,15 @@ function candidates(y){const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>
  if(out.length<16)for(const s of all){if(n[s.ai]>=MAXPER||out.includes(s))continue;n[s.ai]=(n[s.ai]||0)+1;out.push(s);if(out.length>=18)break}
  return shuf(out).slice(0,15)}
 
+/* ---- card colour taken from the cover art (Apple/Deezer image hosts allow CORS) ---- */
+function hsl2rgb(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)].map(v=>Math.round(v*255))}
+function coverColor(im){const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;
+ let W=0,R=0,G=0,B=0,V=0,n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,v=mx/255,w=sat*sat*(.3+v);V+=v;n++;W+=w;R+=r*w;G+=g*w;B+=b*w}
+ let rgb;if(W/n<.03){rgb=V/n>.5?[236,236,236]:[52,52,52]}else{const r=R/W/255,g=G/W/255,b=B/W/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0;const dl=mx-mn;if(dl){h=mx==r?((g-b)/dl)%6:mx==g?(b-r)/dl+2:(r-g)/dl+4;h*=60;if(h<0)h+=360}
+  rgb=hsl2rgb(h,.8,.55)}
+ const L=(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])/255;return{bg:"rgb("+rgb.join(",")+")",fg:L>.5?"#000":"#fff"}}
+function tint(i){const t=tr[i],card=$("grid").children[i];if(!t||!t.art||!card)return;const im=new Image();im.crossOrigin="anonymous";
+ im.onload=()=>{try{const c=coverColor(im);t.col=c;card.style.setProperty("--tb",c.bg);card.style.setProperty("--tf",c.fg)}catch(e){}};im.src=t.art}
 /* ---- setup ---- */
 function drawYear(){const n=YEARS.length;$("yv").textContent=n?YEARS[yi]:"—";$("go").disabled=!n;const sl=$("ys");sl.max=Math.max(0,n-1);sl.value=yi;sl.disabled=n<2;
  $("y0").textContent=n?YEARS[0]:"";$("y1").textContent=n?YEARS[n-1]:"";$("yto").textContent=n?"→ "+YEARS[n-1]:""}
@@ -214,7 +222,7 @@ $("tipok").onclick=()=>{ls("so1tip","1");$("tip").hidden=true;begin()};
 function buildGrid(){$("py").textContent=year;
  $("grid").innerHTML=tr.map((t,i)=>`<div class="cd" data-i="${i}"><button class="cv" aria-label="Play or skip ${esc(t.title)}"><img src="${esc(t.art)}" alt=""><span class="pp"><svg class="ic pl"><use href="#i-play"/></svg><svg class="ic pa"><use href="#i-pause"/></svg></span><span class="bar"><i></i></span></button><b>${esc(t.title)}</b><span class="ar">${esc(t.artist)}</span><button class="sv">Save</button></div>`).join("");
  $("grid").querySelectorAll(".cd").forEach(c=>{const i=+c.dataset.i;c.querySelector(".sv").onclick=e=>{e.stopPropagation();save(i)};c.onclick=()=>cover(i)});
- $("grid").scrollTop=0;paint()}
+ $("grid").scrollTop=0;paint();tr.forEach((_,i)=>tint(i))}
 function paint(){$("grid").classList.toggle("fin",phase!="listen");const cs=$("grid").children;for(let i=0;i<cs.length;i++){cs[i].classList.toggle("in",i<shown);cs[i].classList.toggle("on",i==idx&&!aud.paused)}
  $("pc").textContent=phase=="listen"?(idx>=0?`Preview ${idx+1} of ${tr.length}`:""):"Pick your one";
  $("hint").textContent=phase=="listen"?"Tap anywhere to skip":"Tap a cover to play / pause"}
@@ -234,7 +242,7 @@ function toggle(){if(idx<0)return;if(aud.paused){aud.play().then(()=>{paint();ra
 function cover(i){if(phase=="listen")return;if(i==idx)toggle();else playAt(i)}
 addEventListener("keydown",e=>{if(e.code=="Space"&&!$("play").hidden&&$("tip").hidden){e.preventDefault();toggle()}});
 function save(i){aud.pause();cancelAnimationFrame(raf);const t=tr[i];saved[year]={t:t.title,a:t.artist,art:t.art};store();drawSaved();idx=i;done(t)}
-function done(t){$("dby").textContent="Saved for "+year;$("di").src=t.art||"";$("dt").textContent=t.title;$("da").textContent=t.artist;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done")}
+function done(t){const big=document.querySelector(".big");big.style.background=t.col?t.col.bg:"";$("dby").textContent="Saved for "+year;$("di").src=t.art||"";$("dt").textContent=t.title;$("da").textContent=t.artist;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done")}
 $("nexty").onclick=()=>{if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
 $("undo").onclick=()=>{phase="free";shown=tr.length;delete saved[year];store();drawSaved();show("play");paint()};
 $("prevy").onclick=()=>{if(yi>0){aud.pause();cancelAnimationFrame(raf);yi--;drawYear();start()}else{say("");$("hint").textContent="That's the earliest year"}};
