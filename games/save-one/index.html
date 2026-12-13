@@ -134,6 +134,7 @@ h1 em,.py span{background:linear-gradient(100deg,#ffb454,#ff7a59 60%,#ffcf86);-w
 .tile{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07}.tile *{color:inherit}
 .badge{background:linear-gradient(135deg,#ffb454,#ff7a59);color:#1b0f07}.mark{background:linear-gradient(135deg,#ffb454,#ff7a59)}
 .big{background:linear-gradient(135deg,#ffb454,#ff7a59)}
+.cd .sh{color:var(--ac);opacity:1;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.2;margin-top:-2px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -178,7 +179,7 @@ h1 em,.py span{background:linear-gradient(100deg,#ffb454,#ff7a59 60%,#ffcf86);-w
 <div class="tip" id="tip" hidden><div><h3>Did you know?</h3><p>Tap a cover to <b>skip</b> a preview.</p><p>Once all ten cards appear, tap a cover to <b>play or pause</b>.</p><p>Press <b>Save</b> to keep that song. Space pauses.</p><button class="btn" id="tipok">Continue</button></div></div>
 </div>
 <script>
-const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261213i";
+const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261213j";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"",wait=ms=>new Promise(r=>setTimeout(r,ms));
 let CAT=null,GN={},ART=[],GEN=[],YEARS=[],yi=0,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -189,7 +190,7 @@ function show(id){["setup","play","done"].forEach(s=>$(s).hidden=s!==id);const e
 
 /* ---- catalogue (shared with Guess the Song) ---- */
 async function loadCat(){const r=await fetch("../guess-the-song/songs.json?v="+SV);if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;ART=j.artists;
- CAT=j.songs.filter(a=>a[3]>1950).map(a=>({id:a[0],title:a[1],artist:ART[a[2]].n,ai:a[2],year:a[3],diff:a[7]??a[5],rk:a[5],hot:a[9]||0,an:a[10]===1}));
+ CAT=j.songs.filter(a=>a[3]>1950).map(a=>({id:a[0],title:a[1],artist:ART[a[2]].n,ai:a[2],year:a[3],diff:a[7]??a[5],rk:a[5],hot:a[9]||0,an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:""}));
  const mn={};for(const s of CAT){s.key=s.ai+"|"+s.title.toLowerCase().replace(/\(.*?\)|\[.*?\]/g,"").replace(/[^a-z0-9]+/g,"");mn[s.key]=Math.min(mn[s.key]??9999,s.year)}for(const s of CAT)s.first=s.year==mn[s.key]}
 const inGen=s=>!GEN.length||(s.an&&GEN.includes("anime"))||ART[s.ai].g.some(g=>GEN.includes(g));
 let MODE=ls("so1m")=="bang"?"bang":"mix";
@@ -246,14 +247,14 @@ const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.c
 const eio=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 async function start(){if(busy)return;busy=true;bgStop();sel=-1;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
- try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id]}));if(MODE=="bang")tr=shuf(tr);
+ try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id],show:s.show}));if(MODE=="bang")tr=shuf(tr);
   if(tr.length<6)throw Error("few");year=y;phase="listen";idx=-1;shown=0;aud.pause();buildGrid();show("play");
   if(ls("so1tip")){begin()}else{$("tip").hidden=false}}
  catch(e){show("setup");say(e.message=="few"?"Couldn't load enough previews for that year. Try again or pick another.":"Couldn't reach the music service. Check your connection and try again.")}
  busy=false;drawYear();$("go").lastElementChild.textContent="Play"}
 $("tipok").onclick=()=>{ls("so1tip","1");$("tip").hidden=true;begin()};
 function buildGrid(){$("py").textContent=year;
- $("grid").innerHTML=tr.map((t,i)=>`<div class="cd" data-i="${i}"><button class="cv" aria-label="Play or skip ${esc(t.title)}"><img src="${esc(t.art)}" alt=""><span class="pp"><svg class="ic pl"><use href="#i-play"/></svg><svg class="ic pa"><use href="#i-pause"/></svg></span><span class="bar"><i></i></span></button><b>${esc(t.title)}</b><span class="ar">${esc(t.artist)}</span><button class="sv">Save</button></div>`).join("");
+ $("grid").innerHTML=tr.map((t,i)=>`<div class="cd" data-i="${i}"><button class="cv" aria-label="Play or skip ${esc(t.title)}"><img src="${esc(t.art)}" alt=""><span class="pp"><svg class="ic pl"><use href="#i-play"/></svg><svg class="ic pa"><use href="#i-pause"/></svg></span><span class="bar"><i></i></span></button><b>${esc(t.title)}</b><span class="ar">${esc(t.artist)}</span>${t.show?`<span class="ar sh">${esc(t.show.split("|")[0])} · ${esc((t.show.split("|")[1]||"").split(" · ")[0])}</span>`:""}<button class="sv">Save</button></div>`).join("");
  $("grid").querySelectorAll(".cd").forEach(c=>{const i=+c.dataset.i;c.querySelector(".sv").onclick=e=>{e.stopPropagation();save(i)};c.onclick=()=>cover(i)});
  $("grid").scrollTop=0;paint();tr.forEach((_,i)=>tint(i))}
 function paint(){$("grid").classList.toggle("fin",phase!="listen");const cs=$("grid").children;for(let i=0;i<cs.length;i++){cs[i].classList.toggle("in",i<shown);cs[i].classList.toggle("on",i==idx&&!aud.paused);cs[i].classList.toggle("sel",i==sel)}
@@ -282,7 +283,7 @@ const vget=async t=>{try{const r=await fetch(VB+"/get/"+VNS+"/"+vkey(t));if(!r.o
 function renderRes(pick,counts){const tot=counts?counts.reduce((x,y)=>x+y,0):0;let top=-1;if(counts&&tot){const m=Math.max(...counts);top=counts.indexOf(m)}
  $("rn").textContent=counts?(tot?tot+" vote"+(tot==1?"":"s"):"be the first"):"counting…";
  $("rl").innerHTML=tr.map((t,i)=>{const p=counts&&tot?Math.round(1000*counts[i]/tot)/10:0,col=t.col||{};
-  return `<div class="cd rc${i==pick?" me":""}${i==top?" top":""}" data-i="${i}" style="--tb:${esc(col.bg||"#2d2d2d")};--tf:${esc(col.fg||"#fff")}"><div class="cv"><img src="${esc(t.art)}" alt="">${i==pick?'<em class="yp">Your pick</em>':""}<span class="pc">${counts?(tot?p+"%":"–"):""}</span></div><b>${esc(t.title)}${i==top?'<span class="eqb"><i></i><i></i><i></i></span>':""}</b><span class="ar">${esc(t.artist)}</span></div>`}).join("");
+  return `<div class="cd rc${i==pick?" me":""}${i==top?" top":""}" data-i="${i}" style="--tb:${esc(col.bg||"#2d2d2d")};--tf:${esc(col.fg||"#fff")}"><div class="cv"><img src="${esc(t.art)}" alt="">${i==pick?'<em class="yp">Your pick</em>':""}<span class="pc">${counts?(tot?p+"%":"–"):""}</span></div><b>${esc(t.title)}${i==top?'<span class="eqb"><i></i><i></i><i></i></span>':""}</b><span class="ar">${esc(t.artist)}</span>${t.show?`<span class="ar sh">${esc(t.show.split("|")[0])} · ${esc((t.show.split("|")[1]||"").split(" · ")[0])}</span>`:""}</div>`}).join("");
  $("rl").querySelectorAll(".cd").forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(i==bg&&!aud.paused){aud.pause();cancelAnimationFrame(bgRaf)}else bgPlay(i)})}
 async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=null;
  try{const v=JSON.parse(ls("so1v")||"{}");if(!v[year]){v[year]=vkey(tr[pick]);ls("so1v",JSON.stringify(v));await fetch(VB+"/hit/"+VNS+"/"+vkey(tr[pick])).catch(()=>{})}
@@ -302,5 +303,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-O";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-P";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>

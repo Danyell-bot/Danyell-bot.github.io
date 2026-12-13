@@ -273,6 +273,7 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
 .cdmute{position:absolute;left:67%;top:25.5%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#0009;border:1px solid #ffffff2e;color:#fff;display:grid;place-items:center;padding:0;backdrop-filter:blur(4px);transition:background .15s,transform .15s}.cdmute:hover{background:#000c;transform:translate(-50%,-50%) scale(1.08)}
 .cdmute .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cdmute .x{display:none}.cdmute.off .w{display:none}.cdmute.off .x{display:block}.cdmute.off{color:#ff8a8a}
 .cdcap{justify-content:center;text-align:center;margin-top:10px;width:min(340px,100%)}.cdcap span{flex:1;text-align:center}
+.rs{margin-top:8px;text-align:center}.rs b{display:block;font-size:.9rem;color:var(--ac);font-weight:600}.rs span{display:block;font-size:.76rem;color:var(--mute);margin-top:2px}
 </style></head><body data-view="setup">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.4-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
@@ -379,8 +380,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
 let CAT=null,GN={};
-async function loadCat(){const r=await fetch("songs.json?v=20261213i");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
- CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],an:a[10]===1,art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||""))}})}}
+async function loadCat(){const r=await fetch("songs.json?v=20261213j");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
+ CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:"",art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||""))}})}}
 const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.rank<HITS);
 let _ana=null;const ANA=()=>_ana||(_ana=new Set(CAT.songs.filter(s=>s.an).map(s=>s.ai)));
 const genreOk=s=>!cfg.genres.length||(s.an&&cfg.genres.includes("anime"))||CAT.artists[s.ai].g.some(g=>g!="anime"&&cfg.genres.includes(g));
@@ -448,7 +449,7 @@ $("start").onclick=async()=>{read();say("");
   if(cfg.src=="preset"){pool=poolNow();if(pool.length<2)throw Error("few");
    const tr=tiers(pool,cfg.rounds),got=await lookup(tr.flat().map(s=>s.id));
    tr.flat().forEach(s=>{const g=got[s.id];if(g&&norm(g.artist)!=norm(s.artist)&&!(s.credit&&norm(s.credit)==norm(g.artist))){s.credit=g.artist;s.k=nk(s.title+" "+s.artist+" "+g.artist)}}); // answers always searchable by their full credit
-   songs=tr.map(c=>c.find(s=>got[s.id])).filter(Boolean).map(s=>({...got[s.id],id:s.id}));if(songs.length<2)throw Error("few");
+   songs=tr.map(c=>c.find(s=>got[s.id])).filter(Boolean).map(s=>({...got[s.id],id:s.id,show:s.show}));if(songs.length<2)throw Error("few");
    if(songs.length<Math.min(cfg.rounds,pool.length))throw Error("rate")}
   else{pool=await customPool();if(pool.length<2)throw Error("few");songs=pick(pool,cfg.rounds)}
   round=0;score=0;res=[];say("");next()}
@@ -527,7 +528,7 @@ function cdTheme(im){try{const c=document.createElement("canvas");c.width=c.heig
 cd.D.forEach(d=>d.a.onplay=cdThemeOn);
 
 $("cdp").onclick=()=>{cdGraph();cdNext(true)};
-function cdMute(on){cd.muted=on;if(cd.mg)cd.mg.gain.value=on?0:1;else cd.D.forEach(d=>{d.a.muted=on});const m=$("cdm");m.classList.toggle("off",on);m.setAttribute("aria-pressed",on);m.setAttribute("aria-label",on?"Unmute":"Mute")}
+function cdMute(on){cd.muted=on;if(cd.mg)cd.mg.gain.value=on?0:1;cd.D.forEach(d=>{d.a.muted=on});if(cd.ctx)(on?cd.ctx.suspend():cd.ctx.resume()).catch(()=>{});const m=$("cdm");m.classList.toggle("off",on);m.setAttribute("aria-pressed",on);m.setAttribute("aria-label",on?"Unmute":"Mute")}
 $("cdm").onclick=()=>cdMute(!cd.muted);
 function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(devicePixelRatio||1,1.5),S=r.width,W=Math.round(S*dpr);if(c.width!=W||c.height!=W){c.width=c.height=W}
  const x=c.getContext("2d"),dt=Math.min(.05,(now-(cd.last||now))/1000);cd.last=now;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);cdTick(dt);cd.fx=Math.min(1,cd.fx+dt/.9);
@@ -601,7 +602,7 @@ function guess(g){aud.pause();cancelAnimationFrame(raf);gi.value="";matches=[];s
 function resetReveal(){rstate=null;$("revtop").hidden=true;$("revact").hidden=true;$("ws").textContent="";$("wl").textContent="Worth now";$("game").classList.remove("won","lost")}
 function finishRound(ok,why){aud.pause();const pts=ok?now$():0;score+=pts;res.push({ok,pts,t:lim,song:cur});
  rstate=ok?"ok":"miss";$("play-ui").hidden=true;$("game").classList.toggle("won",ok);$("game").classList.toggle("lost",!ok);
- $("revtop").hidden=false;$("revtop").innerHTML=`<div class="cover">${cur.art?`<img src="${esc(cur.art)}" alt="">`:""}<span class="bdg ${ok?"":"bad"}">${ok?"Named":"Missed"}</span></div><div class="rt">${esc(cur.title)}</div><div class="rm">${esc(cur.artist)}${cur.year?" · "+cur.year:""}</div>`;
+ $("revtop").hidden=false;$("revtop").innerHTML=`<div class="cover">${cur.art?`<img src="${esc(cur.art)}" alt="">`:""}<span class="bdg ${ok?"":"bad"}">${ok?"Named":"Missed"}</span></div><div class="rt">${esc(cur.title)}</div><div class="rm">${esc(cur.artist)}${cur.year?" · "+cur.year:""}</div>${cur.show?(()=>{const p=cur.show.split("|");return `<div class="rs"><b>From ${esc(p[0])}</b><span>${esc(p[1]||"")}</span></div>`})():""}`;
  tween($("sc"),score);$("wl").textContent="";tween($("wn"),pts);ring(pts);$("ws").textContent=ok?"Named at "+fmt(lim):(why||"Out of attempts");kick($("wn"),ok?"pop":"dim");
  $("nxl").textContent=round+1>=songs.length?"See results":"Next";$("revact").hidden=false;$("stopl").textContent="Stop";
  lim=WAVE;aud.currentTime=0;aud.play().catch(()=>{});loop(WAVE)}
@@ -621,5 +622,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-O";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-P";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
