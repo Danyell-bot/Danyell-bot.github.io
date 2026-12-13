@@ -1,33 +1,27 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ktens.me</title>
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fa0ff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%230b0c14'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Cpath d='M11 7v18M22 7L12 16M15 14l7 11' fill='none' stroke='%23f2eee4' stroke-width='3'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#0a0807;--s1:#1a1411;--s2:#251c18;--line:#ffffff14;--fg:#f7eee5;--mute:#a59585;--ac:#ffb454}
+:root{--paper:#f2eee4;--ink:#111;--mute:#6f6a5e;--line:#11111a}
 *{box-sizing:border-box}html{height:100%}
-body{margin:0;background:radial-gradient(900px 500px at 75% -10%,#3a2012 0,transparent 60%),var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-a{color:inherit}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top{display:flex;align-items:center;padding:14px 24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
-.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07;display:grid;place-items:center}
-main{max-width:980px;width:100%;margin:0 auto;padding:0 24px;align-self:center}
-h1{text-transform:uppercase;font-weight:800;font-size:clamp(2rem,6vh + 1rem,3.4rem);letter-spacing:-.04em;line-height:1.05;margin:0 0 8px}h1 em{font-style:normal;color:var(--ac)}
-.sub{color:var(--mute);margin:0 0 clamp(18px,4vh,36px);font-size:1.05rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.card{display:flex;flex-direction:column;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
-a.card:hover{transform:translateY(-3px);border-color:#ffb45466;background:#1d1613}
-.thumb{height:clamp(90px,18vh,150px);border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07}.thumb .ic{width:44px;height:44px}
-.card h2{margin:0;font-size:1.1rem}.card p{margin:2px 0 0;color:var(--mute);font-size:.9rem}
-.soon{border-style:dashed;opacity:.55}.soon .thumb{background:var(--s2);color:var(--mute)}
-.foot{padding:8px 24px 14px;text-align:center;color:var(--mute);font-size:.78rem}.foot a{margin:0 8px;text-decoration:none}.foot a:hover{color:var(--fg)}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--paper);color:var(--ink);font:16px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #2a4bff;outline-offset:2px}
+.mono{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+header{display:flex;justify-content:space-between;color:var(--mute)}
+main{align-self:center;max-width:980px;width:100%;margin:0 auto;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:3.2rem 1fr auto;align-items:baseline;gap:8px;padding:clamp(18px,4.5vh,40px) 4px;border-bottom:2px solid var(--ink);transition:background .15s,color .15s,padding .2s}
+.row b{font-weight:400;font-size:clamp(2.4rem,9vw,5.6rem);line-height:1;letter-spacing:-.03em}
+.row .mono{color:var(--mute)}.row i{font-style:normal;font-size:clamp(1.6rem,4vw,2.6rem);transition:transform .2s}
+.row:hover,.row:focus-visible{background:var(--ink);color:var(--paper);padding-left:18px;padding-right:18px}
+.row:hover .mono{color:#b9b3a3}.row:hover i{transform:translateX(6px)}
+footer{display:flex;gap:18px;color:var(--mute)}footer a:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:520px){.row{grid-template-columns:2.2rem 1fr auto}}
 </style></head><body>
-<header class="top"><a class="brand" href="/"><span class="mark"><svg class="ic" viewBox="0 0 64 64" style="stroke-width:7"><path d="M22 15v34M43 15L24 32M29 28l14 21" stroke-linecap="square"/></svg></span>ktens.me</a></header>
+<header class="mono"><span>ktens.me</span></header>
 <main>
-<h1>Hi, this is<br><em>ktens.me</em></h1>
-<div class="grid">
-<a class="card" href="/games/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/><rect x="2" y="6" width="20" height="12" rx="5"/></svg></div><div><h2>Games</h2></div></a>
-<a class="card" href="/mc/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div><div><h2>Minecraft server</h2></div></a>
-</div>
+<a class="row" href="/games/"><span class="mono">01</span><b>Games</b><i aria-hidden="true">&rarr;</i></a>
+<a class="row" href="/mc/"><span class="mono">02</span><b>Minecraft server</b><i aria-hidden="true">&rarr;</i></a>
 </main>
-<footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a></footer>
+<footer class="mono"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a></footer>
 </body></html>
