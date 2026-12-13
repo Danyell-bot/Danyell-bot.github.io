@@ -137,7 +137,7 @@ h1 em,.py span{background:linear-gradient(100deg,var(--t1),var(--t2) 60%,#ffcf86
 .tile{background:linear-gradient(135deg,var(--t1),var(--t2));color:#1b0f07}.tile *{color:inherit}
 .badge{background:linear-gradient(135deg,var(--t1),var(--t2));color:#1b0f07}.mark{background:linear-gradient(135deg,var(--t1),var(--t2))}
 .big{background:linear-gradient(135deg,var(--t1),var(--t2))}
-.cd .sh{color:var(--ac);opacity:1;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.2;margin-top:-2px}
+.cd .sh{color:var(--tf);opacity:1;font-weight:700;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.2;margin-top:-2px}
 #nexty.auto{position:relative;overflow:hidden}#nexty.auto::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:left;animation:autonext 10s linear forwards}@keyframes autonext{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* 1v1 */
 #duel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:0;height:100%;width:100%;max-width:980px;margin:0 auto}#duel[hidden]{display:none}
@@ -270,10 +270,10 @@ async function lookup(ids){const m={},ap=ids.filter(i=>i>0),dz=ids.filter(i=>i<0
 
 /* ---- ten hits for a year: most popular per artist, shuffled so it isn't always the same ten ---- */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function bangers(y){const n={},out=[];
- for(const s of CAT.filter(s=>s.year==y&&inGen(s)&&bangerOK(s)).sort((a,b)=>bscore(a)-bscore(b))){if(out.some(o=>o.key==s.key)||(n[s.ai]||0)>=MAXPER)continue;n[s.ai]=(n[s.ai]||0)+1;out.push(s);if(out.length>=14)break}return out}
-function candidates(y){if(MODE=="bang")return bangers(y);const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>a.diff-b.diff),n={},out=[];
- for(const s of all){if(n[s.ai])continue;n[s.ai]=1;out.push(s);if(out.length>=32)break}
+function bangers(y){const n={},out=[],shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"";
+ for(const s of CAT.filter(s=>s.year==y&&inGen(s)&&bangerOK(s)).sort((a,b)=>bscore(a)-bscore(b))){if(out.some(o=>o.key==s.key)||(n[s.ai]||0)>=MAXPER||(sk(s)&&shw.has(sk(s))))continue;n[s.ai]=(n[s.ai]||0)+1;if(sk(s))shw.add(sk(s));out.push(s);if(out.length>=14)break}return out}
+function candidates(y){if(MODE=="bang")return bangers(y);const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>a.diff-b.diff),n={},out=[],shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"";
+ for(const s of all){if(n[s.ai]||(sk(s)&&shw.has(sk(s))))continue;n[s.ai]=1;if(sk(s))shw.add(sk(s));out.push(s);if(out.length>=32)break}
  if(out.length<16)for(const s of all){if(n[s.ai]>=MAXPER||out.includes(s))continue;n[s.ai]=(n[s.ai]||0)+1;out.push(s);if(out.length>=18)break}
  return shuf(out).slice(0,15)}
 
@@ -283,7 +283,7 @@ function coverColor(im){const c=document.createElement("canvas");c.width=c.heigh
  let W=0,R=0,G=0,B=0,V=0,n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,v=mx/255,w=sat*sat*(.3+v);V+=v;n++;W+=w;R+=r*w;G+=g*w;B+=b*w}
  let rgb;if(W/n<.03){rgb=V/n>.5?[236,236,236]:[52,52,52]}else{const r=R/W/255,g=G/W/255,b=B/W/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0;const dl=mx-mn;if(dl){h=mx==r?((g-b)/dl)%6:mx==g?(b-r)/dl+2:(r-g)/dl+4;h*=60;if(h<0)h+=360}
   rgb=hsl2rgb(h,.8,.55)}
- const L=(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])/255;return{bg:"rgb("+rgb.join(",")+")",fg:L>.5?"#000":"#fff"}}
+ const lin=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)},L=.2126*lin(rgb[0])+.7152*lin(rgb[1])+.0722*lin(rgb[2]);return{bg:"rgb("+rgb.join(",")+")",fg:L>.179?"#000":"#fff"}}
 function tint(i){const t=tr[i],card=$("grid").children[i];if(!t||!t.art||!card)return;const im=new Image();im.crossOrigin="anonymous";
  im.onload=()=>{try{const c=coverColor(im);t.col=c;card.style.setProperty("--tb",c.bg);card.style.setProperty("--tf",c.fg)}catch(e){}};im.src=t.art}
 /* ---- setup ---- */
@@ -405,15 +405,15 @@ async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=nu
  if(!counts)counts=tr.map(()=>0);if(tok!=rtok||$("done").hidden)return;renderRes(pick,counts);
  let top=pick;if(counts){const sh=shares(counts,pick),m=Math.max(...sh);top=sh.indexOf(m)}bgPlay(top)}
 /* music for the most-saved song: loops with long fades, stops when you leave the results */
-function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.blob||t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
+function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=false;aud.src=t.blob||t.url;aud.currentTime=0;gv(0);aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
 function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;gv(.7*eio(Math.min(ct/1.6,(d-ct)/2.2)));bgRaf=requestAnimationFrame(bgTick)}
 function bgStop(){bg=-1;rtok++;cancelAnimationFrame(bgRaf);aud.loop=false;aud.pause()}
-function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i);autoStart()}
+function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i)}
 let autoT=0,autoI=0;const nextLbl=()=>yi>=YEARS.length-1?"Finish":"Next year · "+YEARS[yi+1];
 function autoStop(){clearTimeout(autoT);clearInterval(autoI);autoT=autoI=0;$("nexty").classList.remove("auto");$("nexty").firstElementChild.textContent=nextLbl()}
 function autoStart(){autoStop();if(yi>=YEARS.length-1)return;let n=10;const b=$("nexty");b.classList.add("auto");b.firstElementChild.textContent=nextLbl()+" in "+n;autoI=setInterval(()=>{n--;if(n>0)b.firstElementChild.textContent=nextLbl()+" in "+n},1000);autoT=setTimeout(()=>{autoStop();b.click()},10000)}
 $("done").addEventListener("pointerdown",e=>{if(!e.target.closest("#nexty"))autoStop()},true);
-$("nexty").onclick=()=>{autoStop();const go=()=>{bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};if(bg>=0&&!aud.paused)fadeOut(500,go);else go()};
+let leaving=false;$("nexty").onclick=()=>{if(leaving)return;leaving=true;autoStop();const go=()=>{leaving=false;bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};if(bg>=0&&!aud.paused)fadeOut(500,go);else go()};
 $("undo").onclick=()=>{bgStop();sel=-1;phase="free";shown=tr.length;delete saved[year];store();drawSaved();show("play");paint()};
 $("leave").onclick=()=>{bgStop();aud.pause();cancelAnimationFrame(raf);$("tip").hidden=true;show("setup")};
 $("copy").onclick=()=>{const t=saved[year];if(!t)return;navigator.clipboard&&navigator.clipboard.writeText(`My song of ${year}: ${t.t} — ${t.a}\nktens.me/games/save-one`);const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1400)};
@@ -421,5 +421,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AL";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AM";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
