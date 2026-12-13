@@ -379,13 +379,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
 let CAT=null,GN={};
-async function loadCat(){const r=await fetch("songs.json?v=20261213h");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
+async function loadCat(){const r=await fetch("songs.json?v=20261213i");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
  CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],an:a[10]===1,art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||""))}})}}
 const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.rank<HITS);
-const genreOk=s=>!cfg.genres.length||(s.an&&cfg.genres.includes("anime"))||CAT.artists[s.ai].g.some(g=>cfg.genres.includes(g));
+let _ana=null;const ANA=()=>_ana||(_ana=new Set(CAT.songs.filter(s=>s.an).map(s=>s.ai)));
+const genreOk=s=>!cfg.genres.length||(s.an&&cfg.genres.includes("anime"))||CAT.artists[s.ai].g.some(g=>g!="anime"&&cfg.genres.includes(g));
 const artistOk=s=>!cfg.artists.length||cfg.artists.includes(s.artist);
 const poolNow=()=>CAT.songs.filter(s=>baseOk(s)&&genreOk(s)&&artistOk(s));
-function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){ac[s.ai]=(ac[s.ai]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;if(s.an&&!CAT.artists[s.ai].g.includes("anime"))gc.anime=(gc.anime||0)+1;all++}return{ac,gc,all}}
+function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){ac[s.ai]=(ac[s.ai]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;if(s.an)gc.anime=(gc.anime||0)+1;all++}return{ac,gc,all}}
 
 /* ---------- setup UI ---------- */
 function refresh(){if(!CAT)return;const c=counts();chips(c);alist(c);
@@ -397,7 +398,7 @@ function chips(c){$("chips").innerHTML=`<button class="chip ${cfg.genres.length?
 function alist(c){const q=norm($("asearch").value);
  $("achips").innerHTML=cfg.artists.map(a=>`<button class="chip on" data-a="${esc(a)}">${esc(a)} ✕</button>`).join("");
  $("achips").querySelectorAll("button").forEach(b=>b.onclick=()=>{cfg.artists=cfg.artists.filter(x=>x!=b.dataset.a);refresh()});
- const rows=CAT.artists.map((a,i)=>({...a,i,n2:c.ac[i]||0})).filter(a=>a.n2&&(!cfg.genres.length||a.g.some(g=>cfg.genres.includes(g)))&&(!q||norm(a.n).includes(q))).sort((a,b)=>a.n.localeCompare(b.n));
+ const rows=CAT.artists.map((a,i)=>({...a,i,n2:c.ac[i]||0})).filter(a=>a.n2&&(!cfg.genres.length||a.g.some(g=>cfg.genres.includes(g))||(cfg.genres.includes("anime")&&ANA().has(a.i)))&&(!q||norm(a.n).includes(q))).sort((a,b)=>a.n.localeCompare(b.n));
  $("alist").innerHTML=rows.map(a=>`<button data-a="${esc(a.n)}" class="${cfg.artists.includes(a.n)?"on":""}">${esc(a.n)}<span>${num(a.n2)}</span></button>`).join("")||`<button disabled>No artists found</button>`;
  $("alist").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;cfg.artists=cfg.artists.includes(a)?cfg.artists.filter(x=>x!=a):[...cfg.artists,a];refresh()})}
 function era(){let l=+$("lo").value,h=+$("hi").value;if(l>h)[l,h]=[h,l];cfg.lo=l;cfg.hi=h;
@@ -487,8 +488,8 @@ const mkDeck=()=>{const a=new Audio();a.crossOrigin="anonymous";a.preload="auto"
 const cd={D:[mkDeck(),mkDeck()],i:0,ctx:null,an:null,fq:null,img:null,song:null,nxt:null,loading:false,rot:0,spin:0,last:0,lvl:0,syn:false,busy:false,prev:null,fx:1,theme:null,ca:[255,180,84],cb:[255,107,87],ta:[255,180,84],tb:[255,107,87],v:new Float32Array(48),m:new Float32Array(48)};
 Object.defineProperty(cd,"a",{get(){return cd.D[cd.i].a}});
 const cdSay=t=>$("cdn").textContent=t;
-function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;cd.mg=cd.ctx.createGain();cd.mg.gain.value=cd.muted?0:1;cd.an.connect(cd.mg);cd.mg.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount);
- cd.D.forEach(d=>{const src=cd.ctx.createMediaElementSource(d.a);d.gn=cd.ctx.createGain();d.gn.gain.value=0;d.a.volume=1;src.connect(d.gn);d.gn.connect(cd.an)})}catch(e){cd.syn=true;cd.ctx=null}}
+function cdGraph(){if(cd.ctx||cd.syn)return;try{const C=window.AudioContext||window.webkitAudioContext;cd.ctx=new C();cd.an=cd.ctx.createAnalyser();cd.an.fftSize=512;cd.an.smoothingTimeConstant=.6;cd.mg=cd.ctx.createGain();cd.mg.gain.value=cd.muted?0:1;cd.mg.connect(cd.an);cd.an.connect(cd.ctx.destination);cd.fq=new Uint8Array(cd.an.frequencyBinCount);
+ cd.D.forEach(d=>{const src=cd.ctx.createMediaElementSource(d.a);d.gn=cd.ctx.createGain();d.gn.gain.value=0;d.a.volume=1;src.connect(d.gn);d.gn.connect(cd.mg)})}catch(e){cd.syn=true;cd.ctx=null}}
 // perceptual curve: loudness is roughly logarithmic, so a plain linear ramp sounds like "loud, loud, gone"
 function setG(d,v){d.g=v;const amp=v*v*v*.9;if(d.gn)d.gn.gain.value=amp;else d.a.volume=amp}
 async function cdFetch(){const P=poolNow();if(!P.length)return null;try{const p=P[Math.floor(Math.random()*P.length)];return(await lookup([p.id]))[p.id]||null}catch(e){return null}}
@@ -535,7 +536,7 @@ function drawCd(now){const c=$("cdc"),r=c.getBoundingClientRect();if(!r.width)re
  const N=48,t=cd.a.currentTime;let sum=0;
  if(pl&&cd.an&&!cd.syn){cd.an.getByteFrequencyData(cd.fq)}
  for(let m=0;m<N;m++){let v;
-  if(!pl)v=.04+.03*Math.sin(now/700+m*.5);
+  if(!pl||cd.muted)v=.04+.03*Math.sin(now/700+m*.5);
   else if(cd.an&&!cd.syn){const b=Math.round(2+Math.pow(m/N,1.55)*70),q=((cd.fq[b]||0)+(cd.fq[b+1]||0))/510;cd.m[m]+=(q-cd.m[m])*.015;v=.55*Math.pow(Math.max(0,(q-.3)/.7),1.6)+Math.max(0,(q-cd.m[m])*4.2)}
   else{const bt=Math.pow(Math.max(0,Math.cos(t*Math.PI*4)),6);v=(.2+.5*Math.abs(Math.sin(t*3+m*.7)*Math.sin(t*1.3+m*.21)))*(.55+.7*bt)}
   v=Math.min(1,v);cd.v[m]+=(v-cd.v[m])*(v>cd.v[m]?.55:.14);sum+=cd.v[m]}
@@ -620,5 +621,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-M";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-O";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>

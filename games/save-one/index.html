@@ -178,7 +178,7 @@ h1 em,.py span{background:linear-gradient(100deg,#ffb454,#ff7a59 60%,#ffcf86);-w
 <div class="tip" id="tip" hidden><div><h3>Did you know?</h3><p>Tap a cover to <b>skip</b> a preview.</p><p>Once all ten cards appear, tap a cover to <b>play or pause</b>.</p><p>Press <b>Save</b> to keep that song. Space pauses.</p><button class="btn" id="tipok">Continue</button></div></div>
 </div>
 <script>
-const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261213h";
+const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261213i";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"",wait=ms=>new Promise(r=>setTimeout(r,ms));
 let CAT=null,GN={},ART=[],GEN=[],YEARS=[],yi=0,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -302,5 +302,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-M";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-O";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
