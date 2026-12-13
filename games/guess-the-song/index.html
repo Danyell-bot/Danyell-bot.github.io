@@ -453,7 +453,7 @@ $("start").onclick=async()=>{read();say("");
 function seedBars(id){let s=(id>>>0)||1;const r=()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296);
  const ph=r()*6;return Array.from({length:200},(_,i)=>{const env=.55+.45*Math.sin(i/11+ph)*Math.sin(i/37+ph*2);return Math.max(.08,Math.min(1,env*(.35+.75*r())))})}
 function next(){if(round>=songs.length)return finish();cur=songs[round];wrong=0;bars=seedBars(cur.id);lim=.1;lenSel=.1;touched=false;aud.pause();aud.src=cur.url;aud.muted=true;primeP=aud.play().then(()=>{aud.pause();aud.currentTime=0}).catch(()=>{}).finally(()=>{aud.muted=false;primeP=null});
- stopAt=0;born=performance.now();show("game");resetReveal();$("play-ui").hidden=false;$("wr").textContent="";$("gi").value="";matches=[];sug();renderGame();loop(0);$("gi").focus()}
+ stopAt=0;born=performance.now();show("game");resetReveal();$("play-ui").hidden=false;$("wr").textContent="";$("gi").value="";matches=[];sug();renderGame();loop(0);matchMedia("(pointer:coarse)").matches||$("gi").focus()}
 function renderGame(){
  $("dtabs").innerHTML=DK.map((k,i)=>`<div class="${i<didx()?"past":""} ${i==didx()?"on":""}">${DIFF[k].n}</div>`).join("");
  tween($("sc"),score);$("smax").textContent="/ "+num(cfg.rounds*PER);$("rn").textContent=`${round+1} / ${songs.length}`;
@@ -616,5 +616,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-E";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-F";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
