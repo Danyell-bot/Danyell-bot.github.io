@@ -24,9 +24,13 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .tag{font:300 .82rem var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#e9e9e9;margin:0 0 18px}
 #setup{text-align:left}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 6px}.chip{background:none;border:1px solid #ffffff44;border-radius:40px;padding:5px 12px;font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#e9e9e9;transition:.15s}.chip:hover{border-color:var(--mint);color:var(--mint)}.chip.on{background:var(--mint);border-color:var(--mint);color:#000}
-.yr{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
-.yr b{font:900 clamp(3.6rem,13vh,6rem)/.9 var(--disp);letter-spacing:.02em;min-width:2.4em;text-align:center}
-.yr button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff55;background:none;display:grid;place-items:center}.yr button:hover:not(:disabled){background:var(--mint);color:#000;border-color:var(--mint)}.yr button:disabled{opacity:.25}
+.yr{display:flex;align-items:baseline;gap:12px;margin:4px 0 4px}#yto{font:600 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+#ys{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer;display:block}
+#ys::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#ffffff33}#ys::-moz-range-track{height:4px;border-radius:2px;background:#ffffff33}
+#ys::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--mint);border:0;margin-top:-11px;box-shadow:0 0 0 4px #3cffd033}#ys::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--mint);border:0;box-shadow:0 0 0 4px #3cffd033}
+.yl{display:flex;justify-content:space-between;font:600 .62rem var(--mono);letter-spacing:.14em;color:var(--mute);margin:0 0 14px}
+.yr b{font:900 clamp(3.6rem,13vh,6rem)/.9 var(--disp);letter-spacing:.02em}
+
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .msg{min-height:1.2em;color:#9a73ff;font:600 .78rem var(--mono);letter-spacing:.06em;margin:8px 0 0}
 .cap{margin:14px 0 0}.cap .lab{display:flex;justify-content:space-between}
@@ -88,10 +92,11 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 <main>
 <section id="setup" class="view">
  <h1>Save <em>One</em></h1>
- <p class="tag">One song per year. Ten hits, you keep one.</p>
+ <p class="tag">One song per year. Pick a start year and climb.</p>
  <p class="lab" style="margin-top:4px">Genre</p><div class="chips" id="chips"></div>
- <div class="yr"><button id="yp" aria-label="Previous year"><svg class="ic"><use href="#i-back"/></svg></button><b id="yv">----</b><button id="yn" aria-label="Next year"><svg class="ic"><use href="#i-next"/></svg></button></div>
- <div class="row"><button class="btn" id="go" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button><button class="btn ghost" id="rnd"><svg class="ic"><use href="#i-dice"/></svg>Random year</button></div>
+ <div class="yr"><b id="yv">----</b><span id="yto"></span></div>
+ <input type="range" id="ys" min="0" max="0" value="0" aria-label="Start year"><div class="yl"><span id="y0"></span><span id="y1"></span></div>
+ <div class="row"><button class="btn" id="go" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button></div>
  <p class="msg" id="msg" role="status" aria-live="polite"></p>
  <div class="cap"><p class="lab"><span>Your saved songs</span><span id="capn"></span></p><div class="capl" id="capl"></div></div>
 </section>
@@ -104,7 +109,7 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 <section id="done" hidden>
  <span class="badge" id="dby">Saved</span>
  <div class="big"><img id="di" alt=""></div><h2 id="dt"></h2><p id="da"></p>
- <div class="row" style="margin-top:18px"><button class="btn" id="nexty"><span>Next year</span><svg class="ic"><use href="#i-arrow"/></svg></button><button class="btn ghost" id="again"><svg class="ic"><use href="#i-dice"/></svg>Random</button><button class="btn ghost" id="copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="undo">Change pick</button></div>
+ <div class="row" style="margin-top:18px"><button class="btn" id="nexty"><span>Next year</span><svg class="ic"><use href="#i-arrow"/></svg></button><button class="btn ghost" id="copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="undo">Change pick</button></div>
 </section>
 </main>
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Song previews and info by Apple Music &amp; Deezer · not affiliated with Apple, Deezer or any artist</footer>
@@ -145,19 +150,19 @@ function candidates(y){const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>
  if(out.length<15)for(const s of all){if(!out.includes(s))out.push(s);if(out.length>=24)break}return shuf(out).slice(0,15)}
 
 /* ---- setup ---- */
-function drawYear(){$("yv").textContent=YEARS.length?YEARS[yi]:"—";$("go").disabled=!YEARS.length;$("rnd").disabled=!YEARS.length;$("yp").disabled=yi<=0;$("yn").disabled=yi>=YEARS.length-1}
+function drawYear(){const n=YEARS.length;$("yv").textContent=n?YEARS[yi]:"—";$("go").disabled=!n;const sl=$("ys");sl.max=Math.max(0,n-1);sl.value=yi;sl.disabled=n<2;
+ $("y0").textContent=n?YEARS[0]:"";$("y1").textContent=n?YEARS[n-1]:"";$("yto").textContent=n?"→ "+YEARS[n-1]:""}
+$("ys").oninput=e=>{yi=+e.target.value;drawYear()};
 function drawSaved(){const ys=Object.keys(saved).sort((a,b)=>b-a);$("capn").textContent=ys.length?ys.length+" saved":"";
  $("capl").innerHTML=ys.map(y=>{const s=saved[y];return `<div class="cr"><img src="${esc(s.art||"")}" alt=""><b>${esc(y)}</b><span>${esc(s.t)} <i>· ${esc(s.a)}</i></span><button data-y="${esc(y)}" aria-label="Remove ${esc(y)}"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg></button></div>`}).join("");
  $("capl").querySelectorAll("button").forEach(b=>b.onclick=()=>{delete saved[b.dataset.y];store();drawSaved()})}
-$("yp").onclick=()=>{if(yi>0){yi--;drawYear()}};$("yn").onclick=()=>{if(yi<YEARS.length-1){yi++;drawYear()}};
-const randomYear=()=>{if(!YEARS.length)return;const free=YEARS.filter(y=>!saved[y]),pool=free.length?free:YEARS;yi=YEARS.indexOf(pool[Math.floor(Math.random()*pool.length)]);drawYear();start()};
-$("rnd").onclick=randomYear;$("go").onclick=()=>start();
+$("go").onclick=()=>start();
 
 /* ---- game ---- */
 const aud=new Audio();aud.preload="auto";let tr=[],idx=-1,shown=0,phase="listen",year=0,raf=0,busy=false;
 const fast=$("fast");fast.checked=ls("so1f")=="1";const setClip=()=>{CLIP=fast.checked?6:15};setClip();fast.onchange=()=>{ls("so1f",fast.checked?"1":"0");setClip()};
 const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-async function start(){if(busy)return;busy=true;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("rnd").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
+async function start(){if(busy)return;busy=true;aud.src=SIL;aud.play().catch(()=>{});const y=YEARS[yi];say("");$("go").disabled=true;$("go").lastElementChild.textContent="Finding hits…";
  try{const cs=candidates(y),got=await lookup(cs.map(s=>s.id));tr=cs.filter(s=>got[s.id]).slice(0,N).map(s=>({...got[s.id]}));
   if(tr.length<6)throw Error("few");year=y;phase="listen";idx=-1;shown=0;aud.pause();buildGrid();show("play");
   if(ls("so1tip")){begin()}else{$("tip").hidden=false}}
@@ -187,9 +192,8 @@ function toggle(){if(idx<0)return;if(aud.paused){aud.play().then(()=>{paint();ra
 function cover(i){if(phase=="listen"){skipNow();return}if(i==idx)toggle();else playAt(i)}
 addEventListener("keydown",e=>{if(e.code=="Space"&&!$("play").hidden&&$("tip").hidden){e.preventDefault();toggle()}});
 function save(i){aud.pause();cancelAnimationFrame(raf);const t=tr[i];saved[year]={t:t.title,a:t.artist,art:t.art};store();drawSaved();idx=i;done(t)}
-function done(t){$("dby").textContent="Saved for "+year;$("di").src=t.art||"";$("dt").textContent=t.title;$("da").textContent=t.artist;$("nexty").hidden=yi>=YEARS.length-1;show("done")}
-$("nexty").onclick=()=>{if(yi<YEARS.length-1){yi++;drawYear();start()}};
-$("again").onclick=randomYear;
+function done(t){$("dby").textContent="Saved for "+year;$("di").src=t.art||"";$("dt").textContent=t.title;$("da").textContent=t.artist;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done")}
+$("nexty").onclick=()=>{if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
 $("undo").onclick=()=>{phase="free";shown=tr.length;delete saved[year];store();drawSaved();show("play");paint()};
 $("prevy").onclick=()=>{if(yi>0){aud.pause();cancelAnimationFrame(raf);yi--;drawYear();start()}else{say("");$("hint").textContent="That's the earliest year"}};
 $("leave").onclick=()=>{aud.pause();cancelAnimationFrame(raf);$("tip").hidden=true;show("setup")};
