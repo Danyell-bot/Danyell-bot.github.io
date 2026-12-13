@@ -1,4 +1,34 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ktens.me</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f101a;color:#b4b8cc;font:16px/1.6 system-ui,sans-serif}a{color:#98a4f7}</style></head>
-<body><p>Portfolio coming soon. &middot; <a href="/mc/">Minecraft server</a></p></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ktens.me</title>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fa0ff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%230b0c14'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0807;--s1:#1a1411;--s2:#251c18;--line:#ffffff14;--fg:#f7eee5;--mute:#a59585;--ac:#ffb454}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;background:radial-gradient(900px 500px at 75% -10%,#3a2012 0,transparent 60%),var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+a{color:inherit}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;padding:14px 24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07;display:grid;place-items:center}
+main{max-width:980px;width:100%;margin:0 auto;padding:0 24px;align-self:center}
+h1{text-transform:uppercase;font-weight:800;font-size:clamp(2rem,6vh + 1rem,3.4rem);letter-spacing:-.04em;line-height:1.05;margin:0 0 8px}h1 em{font-style:normal;color:var(--ac)}
+.sub{color:var(--mute);margin:0 0 clamp(18px,4vh,36px);font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+a.card:hover{transform:translateY(-3px);border-color:#ffb45466;background:#1d1613}
+.thumb{height:clamp(90px,18vh,150px);border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07}.thumb .ic{width:44px;height:44px}
+.card h2{margin:0;font-size:1.1rem}.card p{margin:2px 0 0;color:var(--mute);font-size:.9rem}
+.soon{border-style:dashed;opacity:.55}.soon .thumb{background:var(--s2);color:var(--mute)}
+.foot{padding:8px 24px 14px;text-align:center;color:var(--mute);font-size:.78rem}.foot a{margin:0 8px;text-decoration:none}.foot a:hover{color:var(--fg)}
+</style></head><body>
+<header class="top"><a class="brand" href="/"><span class="mark"><svg class="ic" viewBox="0 0 64 64" style="stroke-width:7"><path d="M22 15v34M43 15L24 32M29 28l14 21" stroke-linecap="square"/></svg></span>ktens.me</a></header>
+<main>
+<h1>Hi, this is<br><em>ktens.me</em></h1><p class="sub">Games, a Minecraft server and its wiki, all in one place.</p>
+<div class="grid">
+<a class="card" href="/games/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/><rect x="2" y="6" width="20" height="12" rx="5"/></svg></div><div><h2>Games</h2><p>Quick browser games. Start with Guess the Song.</p></div></a>
+<a class="card" href="/mc/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div><div><h2>Minecraft server</h2><p>KTENS, a semi-anarchy server. Join info and updates.</p></div></a>
+<a class="card" href="/mc/wiki/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg></div><div><h2>Server wiki</h2><p>Kits, items, enchants, bosses and more.</p></div></a>
+</div>
+</main>
+<footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a></footer>
+</body></html>
