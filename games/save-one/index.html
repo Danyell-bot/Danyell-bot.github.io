@@ -68,17 +68,15 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
 .tip h3{margin:0 0 14px;font:900 2.6rem/.9 var(--disp);letter-spacing:.03em;text-transform:uppercase}
 .tip p{margin:0 0 10px;font-size:.95rem}.tip p b{color:var(--mint)}.tip .btn{margin-top:8px}
 #done{text-align:center}
-.rh{margin:14px 0 8px;display:flex;justify-content:space-between}
-.rl{display:flex;flex-direction:column;gap:8px;max-height:min(44dvh,440px);overflow:auto;text-align:left}
-.rr{--c:#3cffd0;display:flex;align-items:center;gap:12px;background:#1c1c1c;border-radius:16px;padding:8px 14px 8px 8px}
-.rr img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#2d2d2d}
-.rt{flex:1;min-width:0}.rt b{display:block;font:700 .88rem/1.15 "Helvetica Neue","Segoe UI",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt span{display:block;font:600 .58rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rb{height:6px;border-radius:3px;background:#ffffff1f;margin-top:6px;overflow:hidden}.rb i{display:block;height:100%;width:0;background:var(--c);transition:width .9s cubic-bezier(.2,.9,.3,1)}
-.rr strong{font:900 1.6rem/1 var(--disp);letter-spacing:.02em;min-width:2.8ch;text-align:right}
-.rr.me{box-shadow:inset 0 0 0 2px var(--c)}
-.lb{display:inline-block;font:700 .5rem var(--mono);letter-spacing:.14em;background:#fff;color:#000;border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}
-.eqb{display:inline-flex;gap:2px;align-items:flex-end;height:9px;margin-left:6px;vertical-align:middle}.eqb i{width:3px;background:var(--c);border-radius:1px;animation:eqb .8s ease-in-out infinite}.eqb i:nth-child(2){animation-delay:.2s}.eqb i:nth-child(3){animation-delay:.4s}
+#done:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%;width:min(1040px,100% - 24px);padding:10px 0}
+.dh{display:flex;align-items:center;justify-content:center;gap:12px}.dh .badge{margin:0}.dh .lab{margin:0}
+.rl .cd{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.rl .cv::after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#000a,#0003 75%,transparent)}
+.pc{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:900 clamp(2rem,9vw,3.4rem)/1 var(--disp);letter-spacing:.02em;color:#ffc21a;text-shadow:0 2px 0 #000,0 0 14px #000a;animation:pcin .6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes pcin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.yp{position:absolute;z-index:2;top:8px;left:50%;transform:translateX(-50%);font:700 .56rem var(--mono);letter-spacing:.14em;text-transform:uppercase;font-style:normal;background:#000c;color:#fff;border:1px solid #fff;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.rl .cd.me{box-shadow:0 0 0 3px #fff}.rl .cd.top{box-shadow:0 0 0 3px #ffc21a,0 0 22px #ffc21a66}.rl .cd.top.me{box-shadow:0 0 0 3px #ffc21a,0 0 0 6px #fff}
+.eqb{display:inline-flex;gap:2px;align-items:flex-end;height:9px;margin-left:6px;vertical-align:middle}.eqb i{width:3px;background:#ffc21a;border-radius:1px;animation:eqb .8s ease-in-out infinite}.eqb i:nth-child(2){animation-delay:.2s}.eqb i:nth-child(3){animation-delay:.4s}
 @keyframes eqb{0%,100%{height:3px}50%{height:9px}}
 .big{width:clamp(150px,30vh,240px);aspect-ratio:1;margin:0 auto 16px;border-radius:24px;overflow:hidden;background:var(--mint);padding:8px;animation:pop .5s cubic-bezier(.2,1.3,.4,1)}.big img{width:100%;height:100%;object-fit:cover;display:block;border-radius:17px}
 @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
@@ -157,11 +155,9 @@ h1{font:900 clamp(4rem,16vh,7.2rem)/.9 var(--disp);letter-spacing:.02em;text-tra
  <div class="pb"><button class="btn ghost" id="prevy"><svg class="ic"><use href="#i-back"/></svg>Prev year</button><span class="hint" id="hint"></span></div>
 </section>
 <section id="done" hidden>
- <span class="badge" id="dby">Saved</span>
- <h2 id="dt"></h2><p id="da"></p>
- <p class="lab rh">What everyone saved <span id="rn"></span></p>
- <div class="rl" id="rl"></div>
- <div class="row" style="margin-top:14px"><button class="btn" id="nexty"><span>Next year</span><svg class="ic"><use href="#i-arrow"/></svg></button><button class="btn ghost" id="copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="undo">Change pick</button></div>
+ <div class="dh"><span class="badge" id="dby">Saved</span><span class="lab" id="rn"></span></div>
+ <div class="grid rl" id="rl"></div>
+ <div class="row"><button class="btn" id="nexty"><span>Next year</span><svg class="ic"><use href="#i-arrow"/></svg></button><button class="btn ghost" id="copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="undo">Change pick</button></div>
 </section>
 </main>
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Song previews and info by Apple Music &amp; Deezer · not affiliated with Apple, Deezer or any artist</footer>
@@ -269,21 +265,21 @@ function save(i){aud.pause();cancelAnimationFrame(raf);const t=tr[i];saved[year]
 const VB="https://abacus.jasoncameron.dev",VNS=location.hostname=="ktens.me"?"ktens-saveone":"ktens-saveone-dev";
 const vkey=t=>"y"+year+"-"+(t.id>0?"a"+t.id:"d"+-t.id);
 const vget=async t=>{try{const r=await fetch(VB+"/get/"+VNS+"/"+vkey(t));if(!r.ok)return 0;return+(await r.json()).value||0}catch(e){return 0}};
-function renderRes(pick,counts){const tot=counts?counts.reduce((x,y)=>x+y,0):0,order=tr.map((_,i)=>i);if(counts)order.sort((x,y)=>counts[y]-counts[x]||x-y);
- const top=counts&&tot?order[0]:-1;$("rn").textContent=counts?(tot?tot+" vote"+(tot==1?"":"s"):"be the first"):"counting…";
- $("rl").innerHTML=order.map(i=>{const t=tr[i],p=counts&&tot?Math.round(100*counts[i]/tot):0,c=t.col?t.col.bg:"#3cffd0";
-  return `<div class="rr${i==pick?" me":""}" style="--c:${esc(c)}"><img src="${esc(t.art)}" alt=""><div class="rt"><b>${esc(t.title)}${i==pick?'<em class="lb">You</em>':""}${i==top?'<em class="lb">Most saved</em><span class="eqb"><i></i><i></i><i></i></span>':""}</b><span>${esc(t.artist)}</span><div class="rb"><i data-w="${p}"></i></div></div><strong>${counts?p+"%":"–"}</strong></div>`}).join("");
- requestAnimationFrame(()=>requestAnimationFrame(()=>$("rl").querySelectorAll(".rb i").forEach(e=>e.style.width=e.dataset.w+"%")))}
+function renderRes(pick,counts){const tot=counts?counts.reduce((x,y)=>x+y,0):0;let top=-1;if(counts&&tot){const m=Math.max(...counts);top=counts.indexOf(m)}
+ $("rn").textContent=counts?(tot?tot+" vote"+(tot==1?"":"s"):"be the first"):"counting…";
+ $("rl").innerHTML=tr.map((t,i)=>{const p=counts&&tot?Math.round(1000*counts[i]/tot)/10:0,col=t.col||{};
+  return `<div class="cd rc${i==pick?" me":""}${i==top?" top":""}" data-i="${i}" style="--tb:${esc(col.bg||"#2d2d2d")};--tf:${esc(col.fg||"#fff")}"><div class="cv"><img src="${esc(t.art)}" alt="">${i==pick?'<em class="yp">Your pick</em>':""}<span class="pc">${counts?(tot?p+"%":"–"):""}</span></div><b>${esc(t.title)}${i==top?'<span class="eqb"><i></i><i></i><i></i></span>':""}</b><span class="ar">${esc(t.artist)}</span></div>`}).join("");
+ $("rl").querySelectorAll(".cd").forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(i==bg&&!aud.paused){aud.pause();cancelAnimationFrame(bgRaf)}else bgPlay(i)})}
 async function results(pick){const tok=++rtok;renderRes(pick,null);let counts=null;
  try{const v=JSON.parse(ls("so1v")||"{}");if(!v[year]){v[year]=vkey(tr[pick]);ls("so1v",JSON.stringify(v));await fetch(VB+"/hit/"+VNS+"/"+vkey(tr[pick])).catch(()=>{})}
   counts=await Promise.all(tr.map(vget))}catch(e){}
  if(tok!=rtok||$("done").hidden)return;renderRes(pick,counts);
  let top=pick;if(counts){const m=Math.max(...counts);if(m>0)top=counts.indexOf(m)}bgPlay(top)}
 /* music for the most-saved song: loops with long fades, stops when you leave the results */
-function bgPlay(i){const t=tr[i];if(!t)return;bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;aud.volume=0;aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
+function bgPlay(i){const t=tr[i];if(!t)return;cancelAnimationFrame(bgRaf);bg=i;aud.loop=true;aud.src=t.url;aud.currentTime=0;aud.volume=0;aud.play().then(()=>{cancelAnimationFrame(bgRaf);bgRaf=requestAnimationFrame(bgTick)}).catch(()=>{})}
 function bgTick(){if(bg<0||aud.paused)return;const ct=aud.currentTime,d=aud.duration||30;aud.volume=.7*eio(Math.min(ct/1.6,(d-ct)/2.2));bgRaf=requestAnimationFrame(bgTick)}
 function bgStop(){bg=-1;rtok++;cancelAnimationFrame(bgRaf);aud.loop=false;aud.pause()}
-function done(t,i){$("dby").textContent="Saved for "+year;$("dt").textContent=t.title;$("da").textContent=t.artist;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i)}
+function done(t,i){$("dby").textContent="Saved for "+year;const last=yi>=YEARS.length-1;$("nexty").firstElementChild.textContent=last?"Finish":"Next year · "+YEARS[yi+1];show("done");results(i)}
 $("nexty").onclick=()=>{bgStop();if(yi<YEARS.length-1){yi++;drawYear();start()}else{drawYear();show("setup")}};
 $("undo").onclick=()=>{bgStop();sel=-1;phase="free";shown=tr.length;delete saved[year];store();drawSaved();show("play");paint()};
 $("prevy").onclick=()=>{if(yi>0){bgStop();aud.pause();cancelAnimationFrame(raf);yi--;drawYear();start()}else{say("");$("hint").textContent="That's the earliest year"}};
@@ -293,5 +289,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-C";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-D";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
