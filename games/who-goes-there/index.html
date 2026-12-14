@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0a0807">
+<title>Who Goes There? · ktens.me</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb454'/%3E%3Ccircle cx='16' cy='12' r='5' fill='%230a0807'/%3E%3Cpath d='M7 26c0-6 4-9 9-9s9 3 9 9z' fill='%230a0807'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0807;--frame:#120e0c;--s1:#1a1411;--s2:#251c18;--s3:#362b25;--line:#ffffff14;--fg:#f7eee5;--mute:#a59585;--ac:#ffb454;--ac2:#ff7a59;--ok:#5fe0a8;--bad:#ff5d6c}
+*{box-sizing:border-box}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(900px 600px at 50% -10%,#ff8a3d26,transparent 70%),var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:8px;padding:2px 2px 10px;flex:none}.brand{display:flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:700}.crumb{color:var(--mute);font-weight:500}
+.mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a0d06;display:grid;place-items:center}.mark svg{width:17px;height:17px;fill:currentColor}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;max-width:640px;margin:0 auto}
+h1{margin:0;font-size:clamp(2.1rem,6vh + 1rem,3.6rem);line-height:1;letter-spacing:-.03em;text-align:center}h1 em{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0;color:var(--mute);text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chip{border:1px solid var(--line);background:var(--s1);color:var(--fg);padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}.chip.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a0d06;border-color:transparent}
+.btn{height:50px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a0d06;font:inherit;font-weight:800;cursor:pointer}.btn.sec{background:var(--s2);color:var(--fg);border:1px solid var(--line);font-weight:600}.btn:disabled{opacity:.45;cursor:default}
+.pool{color:var(--mute);font-size:.9rem}
+.pills{display:flex;gap:6px;justify-content:center}.pills i{width:28px;height:6px;border-radius:9px;background:var(--s3)}.pills i.on{background:var(--ac)}.pills i.ok{background:var(--ok)}.pills i.no{background:var(--bad)}
+.stage{position:relative;width:min(100%,clamp(170px,40dvh,380px));aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:var(--s1);border:1px solid var(--line);box-shadow:0 18px 50px #0007}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .9s ease,opacity .4s;will-change:filter}.stage.sil img{object-fit:contain;padding:8%}
+.stage .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}.worth{font-weight:800;font-size:1.25rem}.worth small{display:block;color:var(--mute);font-weight:500;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--s3)}.dots i.on{background:var(--ac)}
+.sw{position:relative;width:100%}.sw input{width:100%;height:50px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--fg);font:inherit;padding:0 18px;outline:none}.sw input:focus{border-color:var(--ac)}
+.sug{position:absolute;left:0;right:0;bottom:56px;background:var(--s1);border:1px solid var(--line);border-radius:16px;max-height:min(40dvh,320px);overflow:auto;box-shadow:0 14px 40px #000a;z-index:5}.sug div{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer}.sug div.on,.sug div:hover{background:var(--s2)}.sug img{width:38px;height:38px;border-radius:9px;object-fit:cover;object-position:top;background:var(--s3);flex:none}.sug b{display:block;font-weight:600}.sug span{color:var(--mute);font-size:.82rem}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.msg{min-height:1.3em;color:var(--bad);text-align:center;font-size:.9rem}
+.res{width:100%;display:grid;gap:6px;max-height:34dvh;overflow:auto}.res div{display:flex;justify-content:space-between;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.res small{color:var(--mute)}
+.big{font-size:clamp(2.4rem,9vh,4rem);font-weight:900;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:.74rem;padding-top:6px;flex:none;text-align:center}.foot a{color:var(--fg);text-decoration:none;font-weight:600}
+@media (max-height:640px){.sub{display:none}main{gap:8px}}
+@media (prefers-reduced-motion:reduce){.stage img{transition:none}}
+</style></head><body>
+<header class="top"><a class="brand" href="/games/"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></span>Games<span class="crumb">/ Who Goes There?</span></a></header>
+<main id="home">
+ <h1>Who goes <em>there?</em></h1><p class="sub">A shadow steps out. Name the character before it comes into focus.</p>
+ <div class="chips" id="chips"></div><div class="pool" id="pool">Loading characters…</div>
+ <button class="btn" id="start" disabled>Start · 5 rounds</button>
+</main>
+<main id="game" hidden>
+ <div class="pills" id="pills"></div>
+ <div class="stage" id="stage"><img id="img" alt="" decoding="async"><div class="ld" id="ld">Loading…</div></div>
+ <div class="meta"><div class="worth"><small>Worth now</small><span id="worth">10,000</span></div><div class="dots" id="dots"></div><button class="btn sec" id="more" style="height:42px;padding:0 16px">Show more</button></div>
+ <div class="sw"><div class="sug" id="sug" hidden></div><input id="gi" placeholder="Type a name…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+ <div class="msg" id="msg"></div>
+ <div class="row"><button class="btn sec" id="skip" style="height:40px">Give up</button></div>
+</main>
+<main id="reveal" hidden>
+ <div class="pills" id="pills2"></div>
+ <div class="stage" id="stage2"><img id="img2" alt=""></div>
+ <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800" id="rn"></div><div class="pool" id="rs"></div><div id="rp" style="font-weight:800;margin-top:4px"></div></div>
+ <button class="btn" id="next">Next</button>
+</main>
+<main id="end" hidden>
+ <div class="pool">Final score</div><div class="big" id="total">0</div><div class="res" id="res"></div>
+ <div class="row"><button class="btn" id="again">Play again</button><button class="btn sec" id="copy">Copy score</button></div>
+</main>
+<footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a><span>Character data &amp; images via AniList and PokéAPI. All characters belong to their owners; not affiliated with any of them.</span></footer>
+<script>
+const $=id=>document.getElementById(id),N=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"");
+const AN="https://s4.anilist.co/file/anilistcdn/character/large/",PK="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
+let ALL=[],KINDS={},kind="all",pool=[],round=0,rounds=[],stage=0,wrong=0,total=0,log=[],cur=null,sel=-1,matches=[],busy=false;
+const BLUR=[20,12,6,2,0],MULT=.725,FLOOR=500;
+const imgOf=(c,big)=>c.k=="m"?(big?PK+"other/official-artwork/"+c.src+".png":PK+c.src+".png"):AN+c.src;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const worth=()=>Math.max(FLOOR,Math.round(10000*Math.pow(MULT,stage+wrong)));
+fetch("characters.json?v=1").then(r=>r.json()).then(j=>{KINDS=j.kinds;const mx={};j.chars.forEach(a=>mx[a[6]]=Math.max(mx[a[6]]||0,a[3]));
+ ALL=j.chars.map(a=>({id:a[0],name:a[1],alts:a[2],d:a[3]/mx[a[6]],src:a[4],series:a[5],k:a[6],n:N(a[1]),na:a[2].map(N)}));
+ const c=$("chips");[["all","All"],...Object.entries(KINDS)].forEach(([k,l])=>{const b=document.createElement("button");b.className="chip"+(k==kind?" on":"");b.textContent=l;b.onclick=()=>{kind=k;[...c.children].forEach(x=>x.classList.toggle("on",x==b));setPool()};c.appendChild(b)});setPool()}).catch(()=>$("pool").textContent="Couldn't load characters. Reload to retry.");
+function setPool(){pool=kind=="all"?ALL:ALL.filter(c=>c.k==kind);$("pool").textContent=pool.length.toLocaleString()+" characters in the pool";$("start").disabled=pool.length<10}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){["home","game","reveal","end"].forEach(x=>$(x).hidden=x!=id)}
+function pills(el){el.innerHTML=rounds.map((_,i)=>`<i class="${i<log.length?(log[i].ok?"ok":"no"):i==round?"on":""}"></i>`).join("")}
+$("start").onclick=()=>{const by=pool.slice().sort((a,b)=>a.d-b.d),used=new Set();rounds=[];
+ for(let i=0;i<5;i++){const band=shuf(by.slice(Math.floor(i*by.length/5),Math.floor((i+1)*by.length/5)));rounds.push(band.find(c=>!used.has(c.series)&&(used.add(c.series),1))||band[0])}
+ round=0;total=0;log=[];play()};
+function play(){cur=rounds[round];stage=0;wrong=0;busy=false;show("game");pills($("pills"));$("msg").textContent="";$("gi").value="";$("sug").hidden=true;
+ const im=$("img");$("ld").hidden=false;im.style.opacity=0;const src=imgOf(cur,true),t=new Image();let done=false;
+ const ok=()=>{if(done)return;done=true;im.src=src;draw();im.style.opacity=1;$("ld").hidden=true},bad=()=>{if(done)return;done=true;rounds[round]=pool.find(c=>!rounds.includes(c)&&Math.abs(c.d-cur.d)<.1)||pool[0];play()};
+ t.onload=ok;t.onerror=bad;t.src=src;setTimeout(bad,9000);if(!matchMedia("(pointer:coarse)").matches)$("gi").focus()}
+function draw(){const sil=cur.k=="m",im=$("img");$("stage").classList.toggle("sil",sil);
+ const b=BLUR[stage];im.style.filter=sil?(stage==0?"brightness(0)":b?`brightness(${Math.min(1,.15+stage*.3)}) blur(${Math.round(b/3)}px)`:"none"):(b?`blur(${b}px)${stage==0?" grayscale(1) contrast(1.4)":""}`:"none");
+ $("worth").textContent=worth().toLocaleString();$("dots").innerHTML=BLUR.map((_,i)=>`<i class="${i<=stage?"on":""}"></i>`).join("");$("more").disabled=stage>=BLUR.length-1}
+$("more").onclick=()=>{if(stage<BLUR.length-1){stage++;draw()}};
+function finish(ok){if(busy)return;busy=true;const pts=ok?worth():0;total+=pts;log.push({c:cur,ok,pts});show("reveal");pills($("pills2"));
+ const im=$("img2");im.src=imgOf(cur,true);$("stage2").classList.toggle("sil",cur.k=="m");$("rn").textContent=cur.name;$("rs").textContent=cur.series;
+ $("rp").style.color=ok?"var(--ok)":"var(--bad)";$("rp").textContent=ok?"+"+pts.toLocaleString():"Missed";$("next").textContent=round>=rounds.length-1?"See results":"Next"}
+$("skip").onclick=()=>finish(false);
+$("next").onclick=()=>{round++;if(round>=rounds.length){show("end");$("total").textContent=total.toLocaleString();$("res").innerHTML=log.map(l=>`<div><span>${l.ok?"✓":"✗"} ${esc(l.c.name)}<br><small>${esc(l.c.series)}</small></span><b style="color:${l.ok?"var(--ok)":"var(--mute)"}">${l.pts.toLocaleString()}</b></div>`).join("")}else play()};
+$("again").onclick=()=>show("home");
+$("copy").onclick=()=>{const t="Who Goes There? "+total.toLocaleString()+" pts · "+log.map(l=>l.ok?"🟩":"🟥").join("")+" ktens.me/games/who-goes-there/";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("copy").textContent="Copied").catch(()=>prompt("Copy:",t))};
+function find(q){q=N(q);if(!q)return[];const hit=[];for(const c of pool){const s=c.n.startsWith(q)?0:c.n.includes(q)?1:c.na.some(a=>a.includes(q))?2:-1;if(s<0)continue;hit.push([s*10+c.d*9,c])}return hit.sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1])}
+function sug(){const el=$("sug");matches=find($("gi").value);el.hidden=!matches.length;sel=matches.length?0:-1;
+ el.innerHTML=matches.map((c,k)=>`<div class="${k==sel?"on":""}" data-k="${k}"><img src="${imgOf(c)}" alt="" loading="lazy"><em style="font-style:normal"><b>${esc(c.name)}</b><span>${esc(c.series)}</span></em></div>`).join("");
+ el.querySelectorAll("div").forEach(d=>d.onmousedown=e=>{e.preventDefault();guess(matches[d.dataset.k])})}
+$("gi").oninput=sug;$("gi").onfocus=sug;$("gi").onblur=()=>$("sug").hidden=true;
+$("gi").onkeydown=e=>{if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(matches.length){sel=(sel+(e.key=="ArrowDown"?1:-1)+matches.length)%matches.length;[...$("sug").children].forEach((d,i)=>d.classList.toggle("on",i==sel))}}else if(e.key=="Enter"&&matches[sel])guess(matches[sel])};
+function guess(g){if(busy)return;$("gi").value="";$("sug").hidden=true;matches=[];
+ if(g.id==cur.id||g.n==cur.n)finish(true);else{wrong++;$("msg").textContent="Not "+g.name+" · worth "+worth().toLocaleString()+" now";draw()}}
+(()=>{const BUILD="BUILD-AP";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+</script></body></html>
