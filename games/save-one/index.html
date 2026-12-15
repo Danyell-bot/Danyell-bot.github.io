@@ -233,7 +233,7 @@ h1 em,.py span{background:linear-gradient(100deg,var(--t1),var(--t2) 60%,#ffcf86
 <div class="tip" id="tip" hidden><div><h3>Did you know?</h3><p>Tap a cover to <b>skip</b> a preview.</p><p>Once all ten cards appear, tap a cover to <b>play or pause</b>.</p><p>Press <b>Save</b> to keep that song. Space pauses.</p><button class="btn" id="tipok">Continue</button></div></div>
 </div>
 <script>
-const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261214c";
+const $=id=>document.getElementById(id),KEY="so1",MIN_HITS=10,N=10;let CLIP=8;const SV="20261215b";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"",wait=ms=>new Promise(r=>setTimeout(r,ms));
 let CAT=null,GN={},ART=[],GEN=[],YEARS=[],yi=0,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -244,14 +244,16 @@ function show(id){if(id=="setup")setTheme(null);["setup","play","done","duel"].f
 
 /* ---- catalogue (shared with Guess the Song) ---- */
 async function loadCat(){const r=await fetch("../guess-the-song/songs.json?v="+SV);if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;ART=j.artists;
- CAT=j.songs.filter(a=>a[3]>1950).map(a=>({id:a[0],title:a[1],artist:ART[a[2]].n,ai:a[2],year:a[3],diff:a[7]??a[5],rk:a[5],hot:a[9]||0,bb:a[12]||0,an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:""}));
+ CAT=j.songs.filter(a=>a[3]>1950).map(a=>({id:a[0],title:a[1],artist:ART[a[2]].n,ai:a[2],year:a[3],diff:a[7]??a[5],rk:a[5],hot:a[9]||0,bb:a[12]||0,lv:a[13]||0,an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:""}));
  const mn={};for(const s of CAT){s.key=s.ai+"|"+s.title.toLowerCase().replace(/\(.*?\)|\[.*?\]/g,"").replace(/[^a-z0-9]+/g,"");mn[s.key]=Math.min(mn[s.key]??9999,s.year)}for(const s of CAT)s.first=s.year==mn[s.key]}
 const inGen=s=>!GEN.length||(s.an&&GEN.includes("anime"))||ART[s.ai].g.some(g=>GEN.includes(g));
 let MODE=ls("so1m")=="bang"?"bang":"mix";
-const bangerOK=s=>s.first&&(s.hot>0||s.bb>0),bscore=s=>s.bb>0?s.bb:150+Math.max(0,1-s.hot/1e6)*300;
+let BT=3;const bangerOK=s=>s.first&&s.lv>=BT,bscore=s=>s.bb>0?s.bb:150+Math.max(0,1-s.hot/1e6)*300;
+const SEEN=(()=>{const CAP=1500;let a=[];try{a=JSON.parse(localStorage.so_seen||"[]")}catch(e){}const s=new Set(a);return{has:id=>s.has(id),add(ids){for(const i of ids)if(!s.has(i)){s.add(i);a.push(i)}while(a.length>CAP)s.delete(a.shift());try{localStorage.so_seen=JSON.stringify(a)}catch(e){}}}})();
 const MAXPER=2,MINART=7;
+const fresh=(a,n)=>{const r=shuf(a).sort((x,y)=>SEEN.has(x.id)-SEEN.has(y.id)).slice(0,n);SEEN.add(r.slice(0,10).map(x=>x.id));return r};
 function playable(list){if(MODE=="bang"){const c={};for(const s of list)c[s.ai]=(c[s.ai]||0)+1;return Object.values(c).reduce((t,v)=>t+Math.min(v,MAXPER),0)>=N}const c={};for(const s of list)c[s.ai]=(c[s.ai]||0)+1;const ks=Object.values(c);return ks.length>=MINART&&ks.reduce((t,n)=>t+Math.min(n,MAXPER),0)>=MIN_HITS+2}
-function setYears(keep){const by={};for(const s of CAT)if(inGen(s)&&(MODE!="bang"||bangerOK(s)))(by[s.year]??=[]).push(s);YEARS=Object.keys(by).map(Number).filter(y=>playable(by[y])).sort((a,b)=>a-b);
+function setYears(keep){if(MODE=="bang")for(BT=3;BT>0;BT--){const b={};for(const s of CAT)if(inGen(s)&&s.first&&s.lv>=BT)(b[s.year]??=[]).push(s);if(Object.values(b).filter(l=>playable(l)).length>=6)break}const by={};for(const s of CAT)if(inGen(s)&&(MODE!="bang"||bangerOK(s)))(by[s.year]??=[]).push(s);YEARS=Object.keys(by).map(Number).filter(y=>playable(by[y])).sort((a,b)=>a-b);
  if(!YEARS.length){yi=0;return}const near=keep?YEARS.reduce((p,y)=>Math.abs(y-keep)<Math.abs(p-keep)?y:p,YEARS[0]):null;
  if(near)yi=YEARS.indexOf(near);else{const free=YEARS.filter(y=>!saved[y]),pool=free.length?free:YEARS;yi=YEARS.indexOf(pool[Math.floor(Math.random()*pool.length)])}}
 function drawModes(){$("modes").querySelectorAll(".chip").forEach(b=>{b.classList.toggle("on",b.dataset.m==MODE);b.onclick=()=>{if(b.dataset.m==MODE)return;say("");MODE=b.dataset.m;ls("so1m",MODE);const y=YEARS[yi];setYears(y);drawModes();drawYear()}});
@@ -271,11 +273,11 @@ async function lookup(ids){const m={},ap=ids.filter(i=>i>0),dz=ids.filter(i=>i<0
 /* ---- ten hits for a year: most popular per artist, shuffled so it isn't always the same ten ---- */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function bangers(y){const n={},out=[],shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"";
- for(const s of CAT.filter(s=>s.year==y&&inGen(s)&&bangerOK(s)).sort((a,b)=>bscore(a)-bscore(b))){if(out.some(o=>o.key==s.key)||(n[s.ai]||0)>=MAXPER||(sk(s)&&shw.has(sk(s))))continue;n[s.ai]=(n[s.ai]||0)+1;if(sk(s))shw.add(sk(s));out.push(s);if(out.length>=14)break}return out}
+ for(const s of CAT.filter(s=>s.year==y&&inGen(s)&&bangerOK(s)).sort((a,b)=>bscore(a)-bscore(b))){if(out.some(o=>o.key==s.key)||(n[s.ai]||0)>=MAXPER||(sk(s)&&shw.has(sk(s))))continue;n[s.ai]=(n[s.ai]||0)+1;if(sk(s))shw.add(sk(s));out.push(s);if(out.length>=28)break}return fresh(out,15)}
 function candidates(y){if(MODE=="bang")return bangers(y);const all=CAT.filter(s=>s.year==y&&inGen(s)).sort((a,b)=>a.diff-b.diff),n={},out=[],shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"";
- for(const s of all){if(n[s.ai]||(sk(s)&&shw.has(sk(s))))continue;n[s.ai]=1;if(sk(s))shw.add(sk(s));out.push(s);if(out.length>=32)break}
+ for(const s of all){if(n[s.ai]||(sk(s)&&shw.has(sk(s))))continue;n[s.ai]=1;if(sk(s))shw.add(sk(s));out.push(s);if(out.length>=90)break}
  if(out.length<16)for(const s of all){if(n[s.ai]>=MAXPER||out.includes(s))continue;n[s.ai]=(n[s.ai]||0)+1;out.push(s);if(out.length>=18)break}
- return shuf(out).slice(0,15)}
+ return fresh(out,15)}
 
 /* ---- card colour taken from the cover art (Apple/Deezer image hosts allow CORS) ---- */
 function hsl2rgb(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)].map(v=>Math.round(v*255))}
@@ -421,5 +423,5 @@ addEventListener("pagehide",()=>aud.pause());
 loadCat().then(()=>{setYears();drawModes();drawChips();drawYear();drawSaved();$("go").lastElementChild.textContent="Play"}).catch(()=>say("Couldn't load the song list. Refresh to retry."));
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AS";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AT";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>

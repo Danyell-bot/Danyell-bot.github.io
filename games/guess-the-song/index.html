@@ -372,17 +372,18 @@ const show=id=>{document.body.dataset.view=id;["setup","game","end"].forEach(s=>
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
 // round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
+const SEEN=(()=>{const CAP=1500;let a=[];try{a=JSON.parse(localStorage.gts_seen||"[]")}catch(e){}const s=new Set(a);return{has:id=>s.has(id),add(ids){for(const i of ids)if(!s.has(i)){s.add(i);a.push(i)}while(a.length>CAP)s.delete(a.shift());try{localStorage.gts_seen=JSON.stringify(a)}catch(e){}}}})();
 function tiers(pool,n){const by=shuf(pool).sort((a,b)=>a.diff-b.diff),used=new Set(),shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"",out=[];
- for(let i=0;i<n;i++){const band=shuf(by.slice(Math.floor(i*by.length/n),Math.floor((i+1)*by.length/n))),c=[];
+ for(let i=0;i<n;i++){const band=shuf(by.slice(Math.floor(i*by.length/n),Math.floor((i+1)*by.length/n))).sort((x,y)=>SEEN.has(x.id)-SEEN.has(y.id)),c=[];
   for(const x of band){if(c.length==2)break;if(!used.has(x.ai)&&!(sk(x)&&shw.has(sk(x)))){used.add(x.ai);if(sk(x))shw.add(sk(x));c.push(x)}}
   for(const x of band){if(c.length==2)break;if(!c.includes(x))c.push(x)}out.push(c)}return out}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
 let CAT=null,GN={};
-async function loadCat(){const r=await fetch("songs.json?v=20261214c");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
- CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],diff:a[7]??a[5],an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:"",art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||"")+" "+(a[11]!=null&&j.shows&&j.shows[a[11]]?j.shows[a[11]].split("|")[0]:""))}})}}
-const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.rank<HITS);
+async function loadCat(){const r=await fetch("songs.json?v=20261215b");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
+ CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],hit:(a[13]||0)>=2,diff:a[7]??a[5],an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:"",art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||"")+" "+(a[11]!=null&&j.shows&&j.shows[a[11]]?j.shows[a[11]].split("|")[0]:""))}})}}
+const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.hit);
 let _ana=null;const ANA=()=>_ana||(_ana=new Set(CAT.songs.filter(s=>s.an).map(s=>s.ai)));
 const genreOk=s=>!cfg.genres.length||(s.an&&cfg.genres.includes("anime"))||CAT.artists[s.ai].g.some(g=>g!="anime"&&cfg.genres.includes(g));
 const artistOk=s=>!cfg.artists.length||cfg.artists.includes(s.artist);
@@ -456,7 +457,7 @@ $("start").onclick=async()=>{snCtx();read();say("");
  $("start").disabled=true;$("start").lastElementChild.textContent="Loading…";document.body.classList.remove("sheet");
  try{
   if(cfg.src=="preset"){pool=poolNow();if(pool.length<2)throw Error("few");
-   const tr=tiers(pool,cfg.rounds),got=await lookup(tr.flat().map(s=>s.id));
+   const tr=tiers(pool,cfg.rounds),got=await lookup(tr.flat().map(s=>s.id));SEEN.add(tr.map(c=>c[0].id));
    tr.flat().forEach(s=>{const g=got[s.id];if(g&&norm(g.artist)!=norm(s.artist)&&!(s.credit&&norm(s.credit)==norm(g.artist))){s.credit=g.artist;s.k=nk(s.title+" "+s.artist+" "+g.artist)}}); // answers always searchable by their full credit
    songs=tr.map(c=>c.find(s=>got[s.id])).filter(Boolean).map(s=>({...got[s.id],id:s.id,show:s.show}));if(songs.length<2)throw Error("few");
    if(songs.length<Math.min(cfg.rounds,pool.length))throw Error("rate")}
@@ -633,5 +634,5 @@ if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&
 heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AS";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AT";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
