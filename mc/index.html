@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KTENS — Semi-Anarchy Minecraft Server</title>
-<meta name="description" content="KTENS: a semi-anarchy Minecraft server with 204 custom enchants and a souls economy. Join at mc.ktens.me.">
+<title>KTENS — Dragons Minecraft Server</title>
+<meta name="description" content="KTENS: a modded Minecraft 1.21.1 NeoForge server with dragons, critters and wingsuits. Join at mc.ktens.me.">
 <meta name="theme-color" content="#0f101a">
-<meta property="og:title" content="KTENS — Semi-Anarchy">
-<meta property="og:description" content="204 custom enchantments. No mods needed. mc.ktens.me">
+<meta property="og:title" content="KTENS — Dragons">
+<meta property="og:description" content="Modded 1.21.1. Tame a dragon. mc.ktens.me">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt="">KTENS</a>
   <div class="links" id="links">
-    <a href="wiki/">Wiki</a><a href="#join">Join</a>
+    <a href="#features">Features</a><a href="#join">Join</a>
   </div>
   <a class="btn btn-primary" href="#join">Join server</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -26,10 +26,10 @@
 
 <header class="hero" id="top"><div class="wrap">
   <div>
-    <span class="tag">Semi-anarchy &middot; Custom enchants &middot; Economy</span>
-    <h1>Fight. Earn souls.<br>Get stronger.</h1>
-    <p class="lead">A semi-anarchy server with 204 custom enchants and a souls economy. Play on any vanilla client.</p>
-    <div class="row"><a class="btn btn-primary" href="#join">Join server</a><a class="btn btn-ghost" href="wiki/">Browse wiki</a></div>
+    <span class="tag">NeoForge 1.21.1 &middot; Dragons &middot; Survival</span>
+    <h1>Raise dragons.<br>Rule the sky.</h1>
+    <p class="lead">A modded survival server built around dragons. Install the mods, then fly.</p>
+    <div class="row"><a class="btn btn-primary" href="#join">Join server</a><a class="btn btn-ghost" href="#features">See features</a></div>
   </div>
   <div class="panel">
     <div class="bar"><span class="dot" id="dot"></span><span id="stText">checking&hellip;</span></div>
@@ -37,7 +37,7 @@
       <dt>address</dt><dd>mc.ktens.me</dd>
       <dt>players</dt><dd id="pl">&mdash;</dd>
       <dt>version</dt><dd id="ver">&mdash;</dd>
-      <dt>custom enchants</dt><dd>204</dd>
+      <dt>loader</dt><dd>NeoForge</dd>
     </dl>
     <div class="ipbox"><span>mc.ktens.me</span><button id="copy" type="button">copy</button></div>
   </div>
@@ -45,24 +45,24 @@
 
 <section id="features"><div class="wrap">
   <div class="g g6">
-    <div class="card"><h3>204 enchants</h3><p>Books for every gear piece.</p></div>
-    <div class="card"><h3>Souls</h3><p>Earn from kills, spend anywhere.</p></div>
-    <div class="card"><h3>Armor sets</h3><p>Seven sets with bonuses.</p></div>
-    <div class="card"><h3>Bosses</h3><p>Towers and dungeons.</p></div>
-    <div class="card"><h3>Auction house</h3><p>Trade for souls.</p></div>
-    <div class="card"><h3>PvP</h3><p>Raiding is fair game.</p></div>
+    <div class="card"><h3>Dragons</h3><p>Hatch, tame and ride.</p></div>
+    <div class="card"><h3>Wingsuits</h3><p>Glide off any cliff.</p></div>
+    <div class="card"><h3>Critters</h3><p>New friends to find.</p></div>
+    <div class="card"><h3>Dark loot</h3><p>Dangerous places, better drops.</p></div>
+    <div class="card"><h3>Maps</h3><p>Minimap and world map.</p></div>
+    <div class="card"><h3>Smooth</h3><p>Sodium and Iris built in.</p></div>
   </div>
 </div></section>
 
 <section id="join"><div class="wrap">
   <div class="joinbar">
     <div><span class="tag">Join</span><h2>Three steps.</h2></div>
-    <ol class="js"><li>Add <code>mc.ktens.me</code></li><li>Accept the pack</li><li><code>/register &lt;password&gt;</code></li></ol>
+    <ol class="js"><li>Install <code>NeoForge 1.21.1</code></li><li>Add the server mods</li><li>Join <code>mc.ktens.me</code></li></ol>
   </div>
 </div></section>
 
-<footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="wiki/">Wiki</a><a href="wiki/credits/">Credits</a><a href="#join">Join</a></span></div></footer>
+<footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="#features">Features</a><a href="#join">Join</a></span></div></footer>
 <canvas id="net" aria-hidden="true"></canvas>
-<script src="script.js?v=13"></script>
+<script src="script.js?v=14"></script>
 </body>
 </html>
