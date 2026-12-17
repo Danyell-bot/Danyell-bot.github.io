@@ -72,3 +72,9 @@ $('links').onclick = () => { $('links').classList.remove('open'); $('burger').se
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else run(); });
   size(); run();
 })();
+
+// after-download tips
+document.addEventListener('click', e => {
+  if (e.target.closest('a[href*="releases/latest/download"]')) $('dl').hidden = false;
+});
+$('dlx').onclick = () => ($('dl').hidden = true);
