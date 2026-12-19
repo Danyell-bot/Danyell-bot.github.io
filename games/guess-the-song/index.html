@@ -274,6 +274,11 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
 .cdmute .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cdmute .x{display:none}.cdmute.off .w{display:none}.cdmute.off .x{display:block}.cdmute.off{color:#ff8a8a}
 .cdcap{justify-content:center;text-align:center;margin-top:10px;width:min(340px,100%)}.cdcap span{flex:1;text-align:center}
 .rs{margin-top:8px;text-align:center}.rs b{display:block;font-size:.9rem;color:var(--ac);font-weight:600}.rs span{display:block;font-size:.76rem;color:var(--mute);margin-top:2px}
+.ssb{display:flex;align-items:center;gap:7px;margin:8px auto 0;padding:6px 12px;border-radius:999px;text-decoration:none}.ssb .ic{width:15px;height:15px}
+#sdlg{width:min(520px,94vw)}.slist{margin-top:10px;max-height:min(46vh,360px);overflow:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg)}.slist:empty{display:none}
+.sr{display:flex;gap:10px;align-items:center;padding:8px 10px}.sr+.sr{border-top:1px solid var(--line)}.sr img,.sr .ph{width:38px;height:38px;border-radius:7px;object-fit:cover;flex:none;background:var(--s2)}.sr div{min-width:0;flex:1}
+.sr b{display:block;font-weight:600;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sr span{display:block;color:var(--mute);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgst{margin-top:12px;display:grid;gap:8px}.sgst p{margin:0;color:var(--mute);font-size:.9rem}.sgst .tabs{margin:0}.sgst .btn:disabled{opacity:.6}
 </style></head><body data-view="setup">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.4-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
@@ -303,6 +308,7 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
   <p class="tag">Hear as little as you dare, then name the track.</p>
   <button class="btn go" id="start" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button>
   <p class="pc" id="pc"></p>
+  <button class="link ssb" id="ssb"><svg class="ic"><use href="#i-search"/></svg>Search all songs</button>
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
  </div>
  <div class="opts">
@@ -345,6 +351,11 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Song previews and info by Apple Music &amp; Deezer · not affiliated with Apple or any artist</footer>
 </div>
 
+<dialog id="sdlg"><div class="oh"><b>Search songs</b><button class="iconbtn" id="sx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+ <label class="srch" style="margin-top:12px"><svg class="ic"><use href="#i-search"/></svg><input id="sq" placeholder="Song, artist or anime" autocomplete="off"></label>
+ <div class="slist" id="slist"></div>
+ <div class="sgst" id="sgst" hidden><p id="sgm"></p><div class="tabs"><button class="chip on" id="sg-song">Song</button><button class="chip" id="sg-anime">Anime</button></div><button class="btn go" id="sgsend" style="height:42px;font-size:.92rem"><span>Suggest</span></button></div>
+</dialog>
 <dialog id="dlg"><div class="oh"><b>Advanced</b><button class="iconbtn" id="dx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
  <div class="tabs"><button class="chip on" id="t-preset">Built-in songs</button><button class="chip" id="t-search">Custom search</button><button class="chip" id="t-list">My song list</button></div>
  <div id="p-search" hidden><p class="lab">Artists, genres or keywords (comma-separated)</p><input id="queries" placeholder="Daft Punk, 90s hip hop"></div>
@@ -641,6 +652,24 @@ addEventListener("resize",()=>{if(!$("game").hidden)drawWave(0)});
 if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&&vv.height<innerHeight*.75;document.body.classList.toggle("kb",kb);document.documentElement.style.setProperty("--vh",vv.height+"px");document.body.style.height=kb?vv.height+"px":"";if(kb)scrollTo(0,0)};vv.addEventListener("resize",f);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb"))scrollTo(0,0)})}
 heroStart();loadCat().then(()=>{splitCredits();fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
+/* ---------- search the whole catalogue; suggest a missing song or anime (opens a prefilled GitHub issue; the Issues tab is the list) ---------- */
+const SUG_URL="https://github.com/Danyell-bot/Danyell-bot.github.io/issues/new",SUGK="gts_sug";let sgType="Song";
+const sgLoad=()=>{try{return JSON.parse(localStorage.getItem(SUGK)||"[]")}catch{return[]}},sgKey=()=>sgType+"|"+nk($("sq").value);
+function ssearch(){const box=$("slist"),q=nk($("sq").value),g=$("sgst");box.innerHTML="";
+ if(!CAT||q.length<2){g.hidden=true;return}
+ const a=[],b=[],c=[];for(const s of CAT.songs){if(!s.k.includes(q))continue;const t=nk(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>3000)break}
+ const pop=(x,y)=>(y.streams||0)-(x.streams||0),m=[...a.sort(pop),...b.sort(pop),...c.sort(pop)].slice(0,25);
+ box.innerHTML=m.map(s=>`<div class="sr">${s.art?`<img src="${esc(s.art)}" alt="" loading="lazy">`:'<i class="ph"></i>'}<div><b>${esc(s.title)}</b><span>${esc(s.credit||s.artist)}${s.year?" · "+s.year:""}${s.show?" · "+esc(s.show.split("|")[0]):""}</span></div></div>`).join("");
+ g.hidden=false;const done=sgLoad().some(x=>x.k==sgKey());$("sgm").textContent=m.length?"Not the one you're after?":"Not in the song list yet.";
+ $("sgsend").disabled=done;$("sgsend").querySelector("span").textContent=done?"Already suggested":"Suggest \u201c"+$("sq").value.trim().slice(0,40)+"\u201d"}
+function sgSend(){const raw=$("sq").value.trim().slice(0,120),k=sgKey(),list=sgLoad(),btn=$("sgsend");
+ if(raw.length<2||list.some(x=>x.k==k))return;
+ const l=document.createElement("a");l.href=SUG_URL+"?title="+encodeURIComponent("["+sgType+"] "+raw)+"&body="+encodeURIComponent("Suggested from the Guess the Song search.\n\nType: "+sgType+"\nName: "+raw)+"&labels=song-suggestion";l.target="_blank";l.rel="noopener";l.click();
+ list.push({k});try{localStorage.setItem(SUGK,JSON.stringify(list.slice(-200)))}catch{}
+ $("sgm").textContent="GitHub opened in a new tab. Press \u201cSubmit new issue\u201d there to add it to the list.";btn.disabled=true;btn.querySelector("span").textContent="Suggested"}
+$("ssb").onclick=()=>{$("sdlg").showModal();ssearch();if(matchMedia("(pointer:fine)").matches)$("sq").focus()};$("sx").onclick=()=>$("sdlg").close();
+$("sq").oninput=ssearch;$("sgsend").onclick=sgSend;
+for(const [id,t] of [["sg-song","Song"],["sg-anime","Anime"]])$(id).onclick=()=>{sgType=t;$("sg-song").classList.toggle("on",t=="Song");$("sg-anime").classList.toggle("on",t=="Anime");ssearch()};
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AY";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AZ";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
