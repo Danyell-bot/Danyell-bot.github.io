@@ -357,7 +357,9 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
 /* difficulty: cap = longest snippet you can unlock; pills = quick-pick lengths */
 const DIFF={easy:{n:"Easy"},medium:{n:"Medium"},hard:{n:"Hard"},expert:{n:"Expert"},brutal:{n:"Brutal"}},PILLS=[.1,.5,1,3],CAP=30;
 const PER=10000,WAVE=30,HITS=20;
-const ring=v=>{const e=$("rf");if(e)e.style.strokeDashoffset=326.7*(1-Math.min(1,Math.max(0,v/PER)))},worth=t=>Math.max(500,Math.round(PER*Math.pow(.1/t,.2)/10)*10),raw$=()=>Math.round(worth(lim)*Math.pow(.725,wrong)/10)*10,now$=()=>Math.max(500,raw$()); // each wrong guess costs one score step (x0.725), not extra audio
+const ring=v=>{const e=$("rf");if(e)e.style.strokeDashoffset=326.7*(1-Math.min(1,Math.max(0,v/PER)))},worth=t=>Math.max(3500,Math.round(3500+6500*Math.pow(1-Math.log(Math.min(30,Math.max(.1,t))/.1)/Math.log(300),1.55))),raw$=()=>worth(lim)-500*wrong,now$=()=>Math.max(0,raw$()); // 10,000 at 0.1s down to 3,500 at 30s on a log scale, -500 per wrong guess
+const BANDS=[1e9,7e8,5e8,3.5e8,2.5e8],HITS_MIN=7e8,RANKS=[[.9,"Music Genius"],[.7,"Music Expert"],[.5,"Music Buff"],[.3,"Radio Regular"]],rankFor=(sc,max)=>sc<=0?"Silence Enjoyer":(RANKS.find(r=>sc/max>=r[0])||[0,"Shower Singer"])[1];
+const SPLIT=/\s*(?:,|&|\band\b|\bfeat\.?|\bft\.?|\bwith\b|\bvs\.?|\bx\b)\s+/i;
 const fmt=t=>(t<1?t.toFixed(2):t.toFixed(1))+"s",num=n=>n.toLocaleString("en-US");
 const YMAX=new Date().getFullYear(),YMIN=1960,KEY="gts2";
 const $=id=>document.getElementById(id),D={queries:"",list:"",rounds:5,diff:"easy",country:"ALL",src:"preset",genres:[],artists:[],lo:YMIN,hi:YMAX,hits:true,expl:true,hero:"cd"};
@@ -371,24 +373,30 @@ if(!location.hash.startsWith("#c="))cfg.src="preset";if(!Array.isArray(cfg.genre
 const show=id=>{document.body.dataset.view=id;["setup","game","end"].forEach(s=>$(s).hidden=s!==id);const el=$(id);el.classList.remove("view");void el.offsetWidth;el.classList.add("view");if(id=="setup"){cdThemeOff();heroStart()}else{cdHalt();cdThemeOff()}};
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
-// round i draws from the i-th slice of the pool ordered by popularity rank (Easy = biggest hits, Brutal = deepest cuts); 2 candidates each, different artists first
+// each stage draws from its stream band (Easy 1B+, Medium 700M+, Hard 500M+, Expert 350M+, Brutal 250M+); if a stage's band is too small for its rounds, the pool ranked by streams is cut into equal slices instead. 2 candidates each, different artists first
 const SEEN=(()=>{const CAP=1500;let a=[];try{a=JSON.parse(localStorage.gts_seen||"[]")}catch(e){}const s=new Set(a);return{has:id=>s.has(id),add(ids){for(const i of ids)if(!s.has(i)){s.add(i);a.push(i)}while(a.length>CAP)s.delete(a.shift());try{localStorage.gts_seen=JSON.stringify(a)}catch(e){}}}})();
-function tiers(pool,n){const by=shuf(pool).sort((a,b)=>a.diff-b.diff),used=new Set(),shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"",out=[];
- for(let i=0;i<n;i++){const band=shuf(by.slice(Math.floor(i*by.length/n),Math.floor((i+1)*by.length/n))).sort((x,y)=>SEEN.has(x.id)-SEEN.has(y.id)),c=[];
+function slicesFor(pool,n){const by=shuf(pool).sort((a,b)=>b.streams-a.streams),cut=(a,k,m)=>a.slice(Math.floor(k*a.length/m),Math.floor((k+1)*a.length/m)),cnt=[0,0,0,0,0];
+ for(let i=0;i<n;i++)cnt[Math.min(4,Math.floor(i*5/n))]++;
+ const B=BANDS.map((f,k)=>by.filter(s=>s.streams>=f&&(k==0||s.streams<BANDS[k-1])));
+ if(!cnt.every((c,k)=>B[k].length>=c))return Array.from({length:n},(_,i)=>cut(by,i,n));
+ return cnt.flatMap((c,k)=>Array.from({length:c},(_,j)=>cut(B[k],j,c)))} // several rounds in one stage still get harder within its band
+function tiers(pool,n){const used=new Set(),shw=new Set(),sk=x=>x.show?x.show.split("|")[0]:"",out=[];
+ for(const sl of slicesFor(pool,n)){const band=shuf(sl).sort((x,y)=>SEEN.has(x.id)-SEEN.has(y.id)),c=[];
   for(const x of band){if(c.length==2)break;if(!used.has(x.ai)&&!(sk(x)&&shw.has(sk(x)))){used.add(x.ai);if(sk(x))shw.add(sk(x));c.push(x)}}
   for(const x of band){if(c.length==2)break;if(!c.includes(x))c.push(x)}out.push(c)}return out}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- built-in song catalogue (static metadata; audio comes from Apple at play time) ---------- */
 let CAT=null,GN={};
-async function loadCat(){const r=await fetch("songs.json?v=20261216c");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
- CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],hit:(a[13]||0)>=2,diff:a[7]??a[5],an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:"",art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",k:nk(a[1]+" "+ar.n+" "+(a[8]||"")+" "+(a[11]!=null&&j.shows&&j.shows[a[11]]?j.shows[a[11]].split("|")[0]:""))}})}}
+async function loadCat(){const r=await fetch("songs.json?v=20261219a");if(!r.ok)throw Error("cat");const j=await r.json();GN=j.genres;
+ CAT={artists:j.artists,songs:j.songs.map(a=>{const ar=j.artists[a[2]];return{id:a[0],title:a[1],ai:a[2],artist:ar.n,year:a[3],explicit:!!a[4],rank:a[5],hit:(a[17]||0)>=HITS_MIN,diff:a[7]??a[5],an:a[10]===1,show:a[11]!=null&&j.shows?j.shows[a[11]]:"",art:!a[6]?"":a[6][0]=="d"?`https://cdn-images.dzcdn.net/images/cover/${a[6].slice(2)}/96x96-000000-80-0-0.jpg`:`https://is${a[6][0]}-ssl.mzstatic.com/image/thumb/${a[6].slice(2)}/96x96bb.jpg`,credit:a[8]||"",streams:a[17]||0,k:nk(a[1]+" "+ar.n+" "+(a[8]||"")+" "+(a[11]!=null&&j.shows&&j.shows[a[11]]?j.shows[a[11]].split("|")[0]:""))}})}}
+function splitCredits(){const AI=new Map(CAT.artists.map((a,i)=>[nk(a.n),i]));for(const s of CAT.songs){s.ais=[s.ai];for(const p of(s.credit||"").split(SPLIT)){const i=AI.get(nk(p));if(i!=null&&!s.ais.includes(i))s.ais.push(i)}}}
 const baseOk=s=>(s.year>=cfg.lo&&s.year<=cfg.hi||!s.year)&&(cfg.expl||!s.explicit)&&(!cfg.hits||s.hit);
 let _ana=null;const ANA=()=>_ana||(_ana=new Set(CAT.songs.filter(s=>s.an).map(s=>s.ai)));
 const genreOk=s=>!cfg.genres.length||(s.an&&cfg.genres.includes("anime"))||CAT.artists[s.ai].g.some(g=>g!="anime"&&cfg.genres.includes(g));
-const artistOk=s=>!cfg.artists.length||cfg.artists.includes(s.artist);
+const artistOk=s=>!cfg.artists.length||s.ais.some(i=>cfg.artists.includes(CAT.artists[i].n));
 const poolNow=()=>CAT.songs.filter(s=>baseOk(s)&&genreOk(s)&&artistOk(s));
-function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){ac[s.ai]=(ac[s.ai]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;if(s.an)gc.anime=(gc.anime||0)+1;all++}return{ac,gc,all}}
+function counts(){const ac={},gc={};let all=0;for(const s of CAT.songs)if(baseOk(s)){for(const i of s.ais)ac[i]=(ac[i]||0)+1;for(const g of CAT.artists[s.ai].g)gc[g]=(gc[g]||0)+1;if(s.an)gc.anime=(gc.anime||0)+1;all++}return{ac,gc,all}}
 
 /* ---------- setup UI ---------- */
 function refresh(){if(!CAT)return;const c=counts();chips(c);alist(c);
@@ -594,7 +602,7 @@ const endDrag=()=>{if(!dragging)return;dragging=false;play()};wv.addEventListene
 $("plus").onclick=()=>{if(lim>=CAP)return;lim=Math.min(CAP,+(lim+1).toFixed(2));lenSel=lim;renderGame();play()};
 $("giveup").onclick=()=>finishRound(false,"Gave up");
 const gi=$("gi");
-gi.oninput=()=>{const q=nk(gi.value);matches=[];if(q){const a=[],b=[],c=[];for(const s of pool){if(!s.k.includes(q))continue;const t=norm(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>4000)break}const pop=(x,y)=>(x.diff==null?999:x.diff)-(y.diff==null?999:y.diff);matches=[...a.sort(pop),...b.sort(pop),...c.sort(pop)].slice(0,30)}sel=0;sug()};
+gi.oninput=()=>{const q=nk(gi.value);matches=[];if(q){const a=[],b=[],c=[];for(const s of pool){if(!s.k.includes(q))continue;const t=norm(s.title);(t.startsWith(q)?a:t.includes(q)?b:c).push(s);if(a.length+b.length+c.length>4000)break}const pop=(x,y)=>(y.streams||0)-(x.streams||0);matches=[...a.sort(pop),...b.sort(pop),...c.sort(pop)].slice(0,30)}sel=0;sug()};
 /* clicking anywhere outside the search box closes the suggestions; focusing it brings them back */
 addEventListener("pointerdown",e=>{if(!e.target.closest(".find"))$("sug").hidden=true});gi.onfocus=()=>{if(matches.length)sug()};
 $("clr").onclick=()=>{gi.value="";matches=[];sug();gi.focus()};
@@ -608,7 +616,7 @@ const same=(a,b)=>a.id==b.id||(norm(a.title)==norm(b.title)&&norm(a.artist)==nor
 function guess(g){aud.pause();cancelAnimationFrame(raf);gi.value="";matches=[];sug();
  if(same(g,cur))return finishRound(true);
  touched=true;wrong++;
- if(raw$()<500){$("wr").textContent="✗ "+g.title;return finishRound(false,"Out of points")}
+ if(raw$()<=0){$("wr").textContent="✗ "+g.title;return finishRound(false,"Out of points")}
  renderGame();$("wr").textContent="✗ "+g.title+" — "+(g.credit||g.artist);kick(document.querySelector(".srch.lg"),"shake");$("gi").focus()}
 
 function resetReveal(){rstate=null;$("revtop").hidden=true;$("revact").hidden=true;$("ws").textContent="";$("wl").textContent="Worth now";$("game").classList.remove("won","lost")}
@@ -625,14 +633,14 @@ const HK="gts-hist",BK=[[.1,"0.1s"],[.5,"0.5s"],[1,"1s"],[3,"3s"],[1e9,"4s+"]];
 function finish(){const h=JSON.parse(localStorage.getItem(HK)||"null")||{n:[0,0,0,0,0,0]};if(!Array.isArray(h.n)||h.n.length!=6)h.n=[0,0,0,0,0,0];res.forEach(r=>{h.n[r.ok?BK.findIndex(b=>r.t<=b[0]):5]++});try{localStorage.setItem(HK,JSON.stringify(h))}catch{}
  const tot=h.n.reduce((a,b)=>a+b,0)||1,mx=Math.max(...h.n,1);
  $("hist").innerHTML=h.n.map((v,i)=>`<div><i style="height:${Math.max(3,v/mx*100)}%" class="${i==5?"m":""}"></i><b>${Math.round(v/tot*100)}%</b><span>${i==5?"Missed":BK[i][1]}</span></div>`).join("");$("histn").textContent=`Your last ${tot} songs · named by…`;
- show("end");$("final").textContent=num(score);$("fsub").textContent=`out of ${num(songs.length*PER)}`;
+ show("end");$("final").textContent=num(score);$("fsub").textContent=`out of ${num(songs.length*PER)} · ${rankFor(score,songs.length*PER)}`;
  $("rl").innerHTML=res.map((r,k)=>`<li><div>${k+1}. ${esc(r.song.title)}<br><span>${esc(r.song.artist)}</span></div><div style="text-align:right" class="${r.ok?"good":"bad"}">${r.ok?"+"+num(r.pts):"0"}<br><span>${r.ok?fmt(r.t):"missed"}</span></div></li>`).join("")}
-$("copy").onclick=()=>{navigator.clipboard.writeText(`Guess the Song · ${num(score)}/${num(songs.length*PER)}\n`+res.map((r,k)=>`${k+1}. ${r.ok?"✓ "+fmt(r.t):"✗"}`).join("\n")+"\nktens.me/games/guess-the-song");const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1500)};
+$("copy").onclick=()=>{navigator.clipboard.writeText(`Guess the Song · ${num(score)}/${num(songs.length*PER)} · ${rankFor(score,songs.length*PER)}\n`+res.map((r,k)=>`${k+1}. ${r.ok?"✓ "+fmt(r.t):"✗"}`).join("\n")+"\nktens.me/games/guess-the-song");const s=$("copy").lastChild;s.textContent="Copied!";setTimeout(()=>s.textContent="Copy",1500)};
 $("again").onclick=()=>$("start").click();$("back").onclick=()=>show("setup");$("leave").onclick=()=>{aud.pause();cancelAnimationFrame(raf);$("wl").textContent="Worth now";show("setup")};
 addEventListener("resize",()=>{if(!$("game").hidden)drawWave(0)});
 if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&&vv.height<innerHeight*.75;document.body.classList.toggle("kb",kb);document.documentElement.style.setProperty("--vh",vv.height+"px");document.body.style.height=kb?vv.height+"px":"";if(kb)scrollTo(0,0)};vv.addEventListener("resize",f);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb"))scrollTo(0,0)})}
-heroStart();loadCat().then(()=>{fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
+heroStart();loadCat().then(()=>{splitCredits();fill();$("start").lastElementChild.textContent="Play";refresh()}).catch(()=>{say("Couldn't load the song catalogue. Refresh to retry.",1)});
 
 /* self-update: a newer build id in ../ver.txt makes a stale cached page reload once with a fresh URL */
-(()=>{const BUILD="BUILD-AW";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
+(()=>{const BUILD="BUILD-AX";fetch("../ver.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!=BUILD&&location.search.indexOf("b="+v)<0)location.replace(location.pathname+"?b="+v+location.hash)}).catch(()=>{})})();
 </script></body></html>
