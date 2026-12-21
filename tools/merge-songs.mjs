@@ -2,7 +2,8 @@
 // Songs that also appear in the original's list keep its real count; the rest get an estimate from the catalogue's own fields.
 // Usage: node tools/merge-songs.mjs <original songs.json> [catalogue = games/guess-the-song/songs.json] [out = same file]
 //   original songs.json: { songs: [[id, title, artist, year, streams, ...]] }  (kept outside this repo)
-//   adds a[17] = streams, a[18] = 1 when the count is real, 0 when estimated. Safe to re-run: old a[17]/a[18] are dropped first.
+//   adds a[17] = streams, a[18] = 1 when the count is real, 0 when estimated, 2 when a Philippines-chart rank lifted it. Safe to re-run: old a[17]/a[18] are dropped first.
+//   a[19] = rank on the Philippines Spotify chart (optional). Such a song is ranked as if it sat at index 3 x rank of the original list, so locally familiar songs deal early and count as hits.
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
@@ -21,7 +22,7 @@ const key = (title, artist) => norm(title) + "|" + primary(artist);
 const real = new Map();
 for (const s of orig) { const k = key(s[1], s[2]); real.set(k, Math.max(real.get(k) ?? 0, s[4])); }
 
-const songs = cat.songs.map((a) => a.slice(0, 17));
+const songs = cat.songs.map((a) => a.slice(0, 17)); // a[19] (Philippines chart rank, optional) is re-attached at the end
 const streamsOf = songs.map((a) => real.get(key(a[1], cat.artists[a[2]].n)) ?? null);
 
 // Popularity score from the catalogue's own fields, fitted to log10(real streams) on the matched songs (least squares).
@@ -49,10 +50,13 @@ const mx = tail.reduce((s, p) => s + p[0], 0) / tail.length, my = tail.reduce((s
 const slope = tail.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / tail.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
 const at = (r) => (r <= curve.length ? curve[r - 1] : Math.exp(my + slope * (Math.log(r) - mx)));
 const order = songs.map((_, i) => i).sort((p, q) => score[q] - score[p]);
+const sig = (v) => Number(v.toPrecision(3));
+const phFloor = (rank) => (rank ? sig(at(3 * rank)) : 0);
 order.forEach((i, r) => {
-  const sig = (v) => Number(v.toPrecision(3));
-  songs[i][17] = streamsOf[i] ?? sig(at(r + 1));
-  songs[i][18] = streamsOf[i] ? 1 : 0;
+  const base = streamsOf[i] ?? sig(at(r + 1)), lift = phFloor(cat.songs[i][19]);
+  songs[i][17] = Math.max(base, lift);
+  songs[i][18] = lift > base ? 2 : streamsOf[i] ? 1 : 0;
+  if (cat.songs[i][19]) { while (songs[i].length < 19) songs[i].push(null); songs[i][19] = cat.songs[i][19]; }
 });
 
 const matched = streamsOf.filter(Boolean).length, hits = songs.filter((a) => a[17] >= 7e8).length;
