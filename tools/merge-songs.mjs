@@ -3,6 +3,7 @@
 // Usage: node tools/merge-songs.mjs <original songs.json> [catalogue = games/guess-the-song/songs.json] [out = same file]
 //   original songs.json: { songs: [[id, title, artist, year, streams, ...]] }  (kept outside this repo)
 //   adds a[17] = streams, a[18] = 1 when the count is real, 0 when estimated, 2 when a Philippines-chart rank lifted it. Safe to re-run: old a[17]/a[18] are dropped first.
+//   Songs from 2023 on count for more than their raw streams (AGE table), since they have had less time to build them (a[18] stays 1 for real counts; 2 means the Philippines chart lifted it).
 //   a[19] = rank on the Philippines Spotify chart (optional). Such a song is ranked as if it sat at index 3 x rank of the original list, so locally familiar songs deal early and count as hits.
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -52,8 +53,11 @@ const at = (r) => (r <= curve.length ? curve[r - 1] : Math.exp(my + slope * (Mat
 const order = songs.map((_, i) => i).sort((p, q) => score[q] - score[p]);
 const sig = (v) => Number(v.toPrecision(3));
 const phFloor = (rank) => (rank ? sig(at(3 * rank)) : 0);
+// Recent songs have had less time to pile up streams, so a 2025 song with 350M is as big as an older one with 700M.
+const AGE = { 2023: 1.05, 2024: 1.15, 2025: 1.25, 2026: 1.4 }; // tuned so hits per year stays roughly flat (about 130) instead of falling off for recent years
+const ageBoost = (year) => AGE[year] ?? 1;
 order.forEach((i, r) => {
-  const base = streamsOf[i] ?? sig(at(r + 1)), lift = phFloor(cat.songs[i][19]);
+  const raw = streamsOf[i] ?? sig(at(r + 1)), base = sig(raw * ageBoost(songs[i][3])), lift = phFloor(cat.songs[i][19]);
   songs[i][17] = Math.max(base, lift);
   songs[i][18] = lift > base ? 2 : streamsOf[i] ? 1 : 0;
   if (cat.songs[i][19]) { while (songs[i].length < 19) songs[i].push(null); songs[i][19] = cat.songs[i][19]; }
