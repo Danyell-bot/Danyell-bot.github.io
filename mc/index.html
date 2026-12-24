@@ -10,19 +10,82 @@
 <meta property="og:url" content="https://ktens.me/mc/">
 <meta property="og:title" content="Raise dragons. Rule the sky.">
 <meta property="og:description" content="Modded Minecraft survival. mc.ktens.me">
-<meta property="og:image" content="https://ktens.me/mc/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="logo.svg?v=17" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@450;650&family=Jacquard+24&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<style>
+/* The page digs down: sky, grass, dirt, stone. */
+:root { --sky:#82aeff; --navy:#0e1c3d; --grass:#3d5426; --dirt:#4b3323; --stone:#29292e; --pale:#edf3ff; --pink:#f3b9d2; --px:clamp(8px,1vw,14px) }
+* { box-sizing:border-box; margin:0 }
+html { scroll-behavior:smooth }
+body { font:450 18px/1.55 "Hanken Grotesk",system-ui,sans-serif; color:var(--pale); background:var(--stone); overflow-x:clip; -webkit-font-smoothing:antialiased }
+h1,h2,.dragons { font-family:"Jacquard 24","Hanken Grotesk",serif; font-weight:400 }
+h1 { font-size:clamp(3.3rem,11vw,10.5rem); line-height:.86; margin-left:-.03em }
+h2 { font-size:clamp(2.8rem,5vw,4.75rem); line-height:.95; text-wrap:balance }
+h3 { font-size:1.35rem; font-weight:650; line-height:1.3 }
+a { color:inherit; text-underline-offset:.2em }
+code { font:inherit; font-weight:650 }
+.wrap { width:min(1180px,100% - 2 * clamp(20px,5vw,64px)); margin-inline:auto }
+
+.btn { display:inline-block; padding:.8em 1.25em; border:0; font:650 1.0625rem/1.2 "Hanken Grotesk",system-ui,sans-serif; text-decoration:none; white-space:nowrap; cursor:pointer; transition:transform .12s ease-out }
+.btn:active { transform:translateY(2px) }
+.navy { background:var(--navy); color:#fff; min-width:12.5em }
+.clear { color:var(--navy); box-shadow:inset 0 0 0 2px var(--navy) }
+.pink { background:var(--pink); color:#2b1420 }
+@media (hover:hover) { .navy:hover { background:#1c3166 } .clear:hover { background:var(--navy); color:#fff } .pink:hover { background:#ffd3e5 } }
+:focus-visible { outline:3px solid currentColor; outline-offset:3px }
+
+.sky { background:var(--sky); color:var(--navy) }
+.top { display:flex; justify-content:space-between; align-items:center; padding-top:20px }
+.top b { font-size:1.25rem; font-weight:650; line-height:1.3 }
+.top b, #status { background:var(--navy); color:#fff; padding:.3em .6em }
+#status { font-weight:650; font-size:1rem; font-variant-numeric:tabular-nums }
+#status:empty { display:none }
+.pitch { padding:clamp(56px,13svh,150px) 0 clamp(96px,20svh,220px) }
+.pitch p { font-size:1.3rem; font-weight:650; margin:.9em 0 1.1em }
+.acts { display:flex; flex-wrap:wrap; gap:12px }
+
+section { position:relative; padding:clamp(72px,10vw,136px) 0 }
+.grass { background:var(--grass) } .dirt { background:var(--dirt) } .stone { background:var(--stone) }
+/* blocky edge where one layer hangs over the next */
+.grass::before, .dirt::before, .stone[id]::before { content:""; position:absolute; inset:-1px 0 auto; height:calc(var(--px) * 4); background:var(--edge);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h32v2h-2v1h-3v-1h-2v2h-2v-1h-3v-1h-3v1h-1v1h-2v-2h-3v1h-3v-1h-2v2h-2v-1h-2v-1h-2z'/%3E%3C/svg%3E") 0 0/calc(var(--px) * 32) 100% repeat-x }
+.grass { --edge:var(--grass) } .grass::before { inset:auto 0 calc(100% - 1px); transform:scaleY(-1) }
+.dirt { --edge:var(--grass) } .stone { --edge:var(--dirt) }
+
+.dragons { list-style:none; padding:0; margin-top:clamp(28px,4vw,56px); columns:2; column-gap:48px; font-size:clamp(1.9rem,3.6vw,3.3rem); line-height:1.25; color:#cfe3a4 }
+.dragons li { break-inside:avoid }
+
+.split { display:grid; grid-template-columns:5fr 7fr; gap:40px 64px }
+dl { display:grid; grid-template-columns:1fr 1fr; gap:36px 48px }
+dt { font-size:1.35rem; font-weight:650; line-height:1.3 }
+dd { margin:.15em 0 0; color:#e6d5c6 }
+
+.ways { display:grid; grid-template-columns:1fr 1fr; gap:48px 64px; margin-top:clamp(28px,4vw,52px) }
+.ways p { margin:.5em 0 1.4em; max-width:34ch }
+.note { margin-top:56px; color:#c9c9d2 }
+footer { padding:0 0 40px; font-size:.95rem; color:#b3b3bd }
+
+.next { position:fixed; right:20px; bottom:20px; z-index:5; display:flex; gap:12px; align-items:start; max-width:380px; padding:18px 12px 18px 20px; background:var(--pale); color:var(--navy); box-shadow:0 12px 40px #0009 }
+.next[hidden] { display:none }
+.next button { flex:none; width:44px; height:44px; margin:-10px 0; border:0; background:none; color:inherit; font-size:1.6rem; line-height:1; cursor:pointer }
+
+@media (max-width:760px) {
+  .split, .ways { grid-template-columns:1fr }
+  .dragons { columns:1 }
+  dl { gap:28px 24px }
+  .next { left:16px; right:16px; bottom:16px; max-width:none; justify-content:space-between }
+}
+@media (max-width:400px) { dl { grid-template-columns:1fr } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } .btn { transition:none } }
+</style>
 </head>
 <body>
 <header class="sky">
-  <img class="world" src="world.webp" width="1635" height="935" alt="Cherry trees on a steep hill above a grassy plain, in the server's own world">
-  <div class="top"><b>KTENS</b><span id="status" role="status"></span></div>
-  <div class="pitch">
+  <div class="wrap top"><b>KTENS</b><span id="status" role="status"></span></div>
+  <div class="wrap pitch">
     <h1>Raise dragons.<br>Rule the sky.</h1>
     <p>A modded Minecraft survival server.</p>
     <div class="acts"><button class="btn navy" id="copy" type="button">Copy mc.ktens.me</button><a class="btn clear" href="#join">Get the mods</a></div>
@@ -67,6 +130,27 @@
 
 <footer class="stone"><div class="wrap">&copy; 2026 KTENS. Not affiliated with Mojang or Microsoft.</div></footer>
 <div class="next" id="next" role="status" hidden><p><b>Downloading.</b> <span id="nextText"></span></p><button id="nextX" type="button" aria-label="Close">&times;</button></div>
-<script src="script.js?v=17"></script>
+<script>
+const SERVER = 'mc.ktens.me';
+const $ = id => document.getElementById(id);
+
+$('copy').onclick = async () => {
+  let said = 'Copied. See you in there.';
+  try { await navigator.clipboard.writeText(SERVER); } catch { said = SERVER; }
+  $('copy').textContent = said;
+  setTimeout(() => ($('copy').textContent = 'Copy ' + SERVER), 1800);
+};
+
+// live player count (mcstatus.io); says nothing if the lookup itself fails
+fetch(`https://api.mcstatus.io/v2/status/java/${SERVER}`).then(r => r.json()).then(d => {
+  $('status').textContent = d.online ? `${d.players.online} of ${d.players.max} online` : 'Offline right now';
+}).catch(() => {});
+
+document.querySelectorAll('[data-next]').forEach(a => a.addEventListener('click', () => {
+  $('nextText').textContent = a.dataset.next;
+  $('next').hidden = false;
+}));
+$('nextX').onclick = () => ($('next').hidden = true);
+</script>
 </body>
 </html>
