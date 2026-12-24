@@ -3,71 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KTENS — Dragons Minecraft Server</title>
-<meta name="description" content="KTENS: a modded Minecraft 1.21.1 NeoForge server with dragons, critters and wingsuits. Join at mc.ktens.me.">
-<meta name="theme-color" content="#0f101a">
+<title>KTENS: a dragon server for Minecraft</title>
+<meta name="description" content="A modded Minecraft 1.21.1 survival server with nine kinds of dragon. Join at mc.ktens.me.">
+<meta name="theme-color" content="#82aeff">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ktens.me/mc/">
-<meta property="og:site_name" content="KTENS">
-<meta property="og:title" content="KTENS — Dragons">
-<meta property="og:description" content="Modded 1.21.1. Tame a dragon. mc.ktens.me">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Raise dragons. Rule the sky.">
+<meta property="og:description" content="Modded Minecraft survival. mc.ktens.me">
+<meta property="og:image" content="https://ktens.me/mc/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg?v=17" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@450;650&family=Jacquard+24&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="brand" href="#top"><img src="logo.svg" alt="">KTENS</a>
-  <div class="links" id="links">
-    <a href="#features">Features</a><a href="#join">Join</a>
-  </div>
-  <a class="btn btn-primary" href="#join">Join server</a>
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
-</div></nav>
-
-<header class="hero" id="top"><div class="wrap">
-  <div>
-    <span class="tag">NeoForge 1.21.1 &middot; Dragons &middot; Survival</span>
+<header class="sky">
+  <img class="world" src="world.webp" width="1635" height="935" alt="Cherry trees on a steep hill above a grassy plain, in the server's own world">
+  <div class="top"><b>KTENS</b><span id="status" role="status"></span></div>
+  <div class="pitch">
     <h1>Raise dragons.<br>Rule the sky.</h1>
-    <p class="lead">A modded survival server built around dragons. Install the mods, then fly.</p>
-    <div class="row"><a class="btn btn-primary" href="#join">Join server</a><a class="btn btn-ghost" href="https://github.com/Danyell-bot/Danyell-bot.github.io/releases/latest/download/ktens-client-mods.zip">Download mods</a></div>
+    <p>A modded Minecraft survival server.</p>
+    <div class="acts"><button class="btn navy" id="copy" type="button">Copy mc.ktens.me</button><a class="btn clear" href="#join">Get the mods</a></div>
   </div>
-  <div class="panel">
-    <div class="bar"><span class="dot" id="dot"></span><span id="stText">checking&hellip;</span></div>
-    <dl class="kv">
-      <dt>address</dt><dd>mc.ktens.me</dd>
-      <dt>players</dt><dd id="pl">&mdash;</dd>
-      <dt>version</dt><dd id="ver">&mdash;</dd>
-      <dt>loader</dt><dd>NeoForge</dd>
-    </dl>
-    <div class="ipbox"><span>mc.ktens.me</span><button id="copy" type="button">copy</button></div>
-  </div>
-</div></header>
+</header>
 
-<section id="features"><div class="wrap">
-  <div class="g g6">
-    <div class="card"><h3>Dragons</h3><p>Hatch, tame and ride.</p></div>
-    <div class="card"><h3>Wingsuits</h3><p>Glide off any cliff.</p></div>
-    <div class="card"><h3>Critters</h3><p>New friends to find.</p></div>
-    <div class="card"><h3>Dark loot</h3><p>Dangerous places, better drops.</p></div>
-    <div class="card"><h3>Maps</h3><p>Minimap and world map.</p></div>
-    <div class="card"><h3>Smooth</h3><p>Sodium and Iris built in.</p></div>
-  </div>
+<main>
+<section class="grass"><div class="wrap">
+  <h2>Nine dragons</h2>
+  <ul class="dragons"><li>Night Fury</li><li>Deadly Nadder</li><li>Gronckle</li><li>Hideous Zippleback</li><li>Monstrous Nightmare</li><li>Skrill</li><li>Terrible Terror</li><li>Speed Stinger</li><li>Whispering Death</li></ul>
 </div></section>
 
-<section id="join"><div class="wrap">
-  <div class="joinbar">
-    <div><span class="tag">Join</span><h2>Three steps.</h2></div>
-    <ol class="js"><li>Install <a href="https://neoforged.net/"><code>NeoForge 1.21.1</code></a></li><li><a href="https://github.com/Danyell-bot/Danyell-bot.github.io/releases/latest/download/ktens-client-mods.zip">Download the mods</a> and unzip into <code>mods</code>, or import the <a href="https://github.com/Danyell-bot/Danyell-bot.github.io/releases/latest/download/KTENS-Dragons.mrpack">modpack</a> into your launcher</li><li>Join <code>mc.ktens.me</code></li></ol>
-  </div>
+<section class="dirt"><div class="wrap split">
+  <h2>And when you land</h2>
+  <dl>
+    <div><dt>Wingsuits</dt><dd>No dragon yet? Jump anyway.</dd></div>
+    <div><dt>Backpacks</dt><dd>Carry more. Drop less.</dd></div>
+    <div><dt>Cooking</dt><dd>Grow it, chop it, eat it.</dd></div>
+    <div><dt>Critters</dt><dd>Otters, dodos, capybaras.</dd></div>
+    <div><dt>Voice chat</dt><dd>Get close and talk.</dd></div>
+    <div><dt>Maps</dt><dd>Find your way back home.</dd></div>
+  </dl>
 </div></section>
 
-<footer><div class="wrap"><span>&copy; 2026 KTENS &middot; Not affiliated with Mojang or Microsoft</span><span><a href="#features">Features</a><a href="#join">Join</a></span></div></footer>
-<canvas id="net" aria-hidden="true"></canvas>
-<div id="dl" class="dl" role="status" hidden><button id="dlx" aria-label="Close">&times;</button><b>Downloading. Next:</b><ol><li>Install <a href="https://neoforged.net/">NeoForge 1.21.1</a></li><li>Zip: unzip into your <code>mods</code> folder<br>Modpack: import it in your launcher</li><li>Join <code>mc.ktens.me</code></li></ol></div>
-<script src="script.js?v=16"></script>
+<section class="stone" id="join"><div class="wrap">
+  <h2>Get in</h2>
+  <div class="ways">
+    <div>
+      <h3>With a launcher</h3>
+      <p>Import the modpack in Prism or the Modrinth App. It sets up the rest.</p>
+      <a class="btn pink" data-next="Import it in your launcher, then join mc.ktens.me." href="https://github.com/Danyell-bot/Danyell-bot.github.io/releases/latest/download/KTENS-Dragons.mrpack">Download modpack</a>
+    </div>
+    <div>
+      <h3>By hand</h3>
+      <p>Install <a href="https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar">NeoForge 21.1.268</a>, then unzip the mods into your <code>mods</code> folder.</p>
+      <a class="btn pink" data-next="Unzip it into your mods folder, then join mc.ktens.me." href="https://github.com/Danyell-bot/Danyell-bot.github.io/releases/latest/download/ktens-client-mods.zip">Download mods</a>
+    </div>
+  </div>
+  <p class="note">Updating? Empty your <code>mods</code> folder first. Old and new mods don&rsquo;t mix.</p>
+</div></section>
+</main>
+
+<footer class="stone"><div class="wrap">&copy; 2026 KTENS. Not affiliated with Mojang or Microsoft.</div></footer>
+<div class="next" id="next" role="status" hidden><p><b>Downloading.</b> <span id="nextText"></span></p><button id="nextX" type="button" aria-label="Close">&times;</button></div>
+<script src="script.js?v=17"></script>
 </body>
 </html>
