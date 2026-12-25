@@ -1,6 +1,6 @@
 /* Shared by the games: song catalogue, who-knows-it ranking per country, pools, previews, colours. */
 "use strict";
-const DATA_V = "20261225q", BUILD = "BUILD-CQ";
+const DATA_V = "20261226a", BUILD = "BUILD-CR";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => n.toLocaleString("en-US"), wait = ms => new Promise(r => setTimeout(r, ms));
