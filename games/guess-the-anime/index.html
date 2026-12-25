@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://s4.anilist.co"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src 'self' https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9a59'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231b0f07'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../shared/ui.css?v=CO"><link rel="stylesheet" href="../shared/round.css?v=CO">
+<link rel="stylesheet" href="../shared/ui.css?v=CP"><link rel="stylesheet" href="../shared/round.css?v=CP">
 <style>
 /* start screen */
 #setup{grid-template-columns:minmax(0,1fr)!important}
@@ -30,7 +30,7 @@
 .clue{position:relative;height:clamp(188px,30vh,270px);margin-top:8px;border-radius:18px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#201815,#15100d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 22px;text-align:center;overflow:hidden}
 .clue.deal{animation:deal .46s cubic-bezier(.2,.9,.25,1.1) both}@keyframes deal{0%{transform:perspective(900px) translateY(90px) rotateY(100deg) scale(.6);opacity:.3}100%{transform:perspective(900px)}}
 .clue .rate{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--mute)}.clue .rate b{display:flex;align-items:center;gap:5px;font:700 1.12rem/1 var(--code);color:var(--t1)}.clue .rate .ic{width:18px;height:18px}
-.clue .q{font-size:clamp(1.05rem,2.5vh,1.4rem);font-weight:600;line-height:1.36;text-wrap:balance}.clue .q.long{font-size:clamp(.98rem,2.1vh,1.15rem)}
+.clue .q{font-size:clamp(1.05rem,2.5vh,1.4rem);font-weight:600;line-height:1.36;text-wrap:balance}.clue:has(.lab+.long){padding-top:30px;padding-bottom:8px}.clue .q.long{font-size:clamp(.98rem,2.1vh,1.15rem)}
 .clue .huge{font-size:clamp(1.5rem,4.4vh,2.3rem);font-weight:800;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .clue .by{color:var(--mute);font-size:.84rem}.clue .lab{position:absolute;top:14px;left:0;right:0}
 .clue .chips{justify-content:center;gap:8px}.clue .chip{font-size:.98rem;padding:7px 13px;cursor:default;pointer-events:none}
@@ -39,11 +39,18 @@
 .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px);transform:scale(1.2);animation:none!important}
 .acts .find{flex:1;margin:0}
 /* things that are not helping */
-.top,main,.foot{position:relative;z-index:1}.worth{background:#110d0a;border-radius:50%}.srch.lg,#giveup,#leave,#stop{background-color:#1a1310!important}.load{animation:load .7s ease-in-out infinite alternate}@keyframes load{to{transform:scale(.86);opacity:.55}}#bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none}#bg>*{position:absolute;white-space:nowrap}
+.top,main,.foot{position:relative;z-index:1}.worth{background:#110d0a;border-radius:50%}.srch.lg,#giveup,#leave,#stop{background-color:#1a1310!important}.load{animation:load .7s ease-in-out infinite alternate}@keyframes load{to{transform:scale(.86);opacity:.55}}#bg,#fg{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none}#fg{z-index:3}#bg>*,#fg>*{position:absolute;white-space:nowrap}.dtabs,.gscore,.foot{text-shadow:0 0 5px #0b0807,0 0 5px #0b0807,0 0 8px #0b0807}
 .dm{left:100%;font-weight:700;color:var(--fg)}.sfx{font:900 clamp(3.4rem,11vmax,10rem)/.95 var(--sans);color:var(--t1);writing-mode:vertical-rl;letter-spacing:-.08em}
-.truck{right:100%;bottom:5%;width:clamp(150px,19vmax,300px);color:var(--t1)}.truck text{font:700 15px var(--sans);fill:#120c08}.petal{top:-20px;width:14px;height:14px;border-radius:100% 0 100% 0;background:#ffb7cd}
+.truck{right:100%;bottom:5%;width:clamp(150px,19vmax,300px);color:var(--t1)}.truck text{font:700 15px var(--sans);fill:#120c08}.jeep{width:clamp(180px,23vmax,360px)}.runner{right:100%;bottom:6%;width:clamp(76px,9vmax,140px);color:var(--fg)}.cat{top:100%;width:clamp(92px,11vmax,170px);color:var(--t1)}
+.tbc{right:100%;bottom:9%;padding:12px 26px 12px 54px;background:#f4e9d8;color:#1a120c;font:italic 800 clamp(1.1rem,2.2vmax,1.900rem)/1 Georgia,serif;clip-path:polygon(0 50%,38px 0,38px 18%,100% 18%,100% 82%,38px 82%,38px 100%)}
+.subt{left:0;right:0;bottom:4%;text-align:center;font:italic 700 clamp(1.1rem,2vmax,1.700rem)/1.2 var(--sans);color:#ffe75c;text-shadow:0 2px 0 #000,0 0 6px #000}
+.scout{border:2px solid var(--t1);border-radius:10px;padding:12px 18px;background:color-mix(in srgb,var(--t1) 14%,#0b0807);font:700 .8rem/1.2 var(--code);color:var(--t1)}.scout b{display:block;font-size:2.300rem;line-height:1}
+.pop{width:270px;border:1px solid #ffffff30;border-radius:10px;background:#211915;white-space:normal!important;font-size:.88rem;box-shadow:0 18px 50px #000b;overflow:hidden}.pop b{display:block;padding:8px 14px;background:#ffffff12;font-size:.8rem}.pop p{margin:0;padding:14px 14px 6px}.pop i{display:block;margin:8px 14px 14px auto;width:max-content;padding:4px 18px;border:1px solid #ffffff30;border-radius:6px;font-style:normal;font-size:.8rem}
+.toast{top:12px;right:12px;width:min(320px,100vw - 24px);display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:14px;border:1px solid #ffffff2b;background:#231a16;box-shadow:0 14px 40px #000a;font-size:.88rem;line-height:1.3;white-space:normal!important}.toast b{display:block}.toast span{color:var(--mute)}.toast>i{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--grad);color:#120c08;font:800 1rem var(--sans)}
+.dark{inset:0;background:#000;display:grid;place-items:center;font:700 1.100rem var(--code);color:#8a7c70}.petal{top:-20px;width:14px;height:14px;border-radius:100% 0 100% 0;background:#ffb7cd}
 #revtop .cover{aspect-ratio:.7;width:clamp(96px,17vh,170px)}.rs a{color:var(--mute);font-size:.8rem;text-underline-offset:3px}.rl img{height:52px;width:37px}
 body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:calc(var(--vh,100dvh) - 200px);min-height:90px;max-height:230px;margin-top:0}
+@media(max-width:700px) and (min-height:521px){.hand{grid-auto-flow:row;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}.hand button{height:clamp(52px,8vh,76px);gap:3px}.hand .ic{width:17px;height:17px}.clue{height:clamp(168px,27vh,270px);padding:14px 16px}.subt{bottom:9%}}
 @media(min-width:900px) and (min-height:521px){.won .cover,.lost .cover{width:clamp(130px,27vh,230px)!important}.hand button{font-size:.82rem}}
 @media(max-height:800px) and (min-height:521px){.worth{--d:88px;margin:0 auto 6px}.clue{height:clamp(150px,26vh,200px)}.wrong{margin-top:4px}}@media(max-height:800px){#wl{display:none}.clue{gap:8px;padding:12px 14px}.clue .chips{gap:6px}.clue .chip{font-size:.88rem;padding:5px 10px}}@media(max-height:720px) and (min-height:521px){.worth{--d:80px}.fan{height:22vh}#revtop .cover{width:84px}}
 @media(min-width:900px){#end .row{margin-top:18px}}
@@ -62,6 +69,7 @@ body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:c
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="i-roast" viewBox="0 0 24 24"><path d="M12 3c.6 3.6 5.5 5.6 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2 1-3.4 2-4.3.3 1.500 1 2.200 1.800 2.500C10 9 10.500 5.600 12 3z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.800 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z" fill="currentColor"/></symbol>
+<symbol id="i-plot" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></symbol>
 <symbol id="i-tags" viewBox="0 0 24 24"><path d="M4 11.500V5a1 1 0 0 1 1-1h6.500l8.500 8.500-7.500 7.500z"/><circle cx="8.500" cy="8.500" r="1.200"/></symbol>
 <symbol id="i-title" viewBox="0 0 24 24"><path d="M3.500 6.500h10M8.500 4v2.500M11.500 6.500c-1 4-4 7-8 8.500M5.500 9.500c1.200 2.500 3.300 4.300 6 5.300M12.500 20l4-9.500 4 9.500M13.800 17h5.400"/></symbol>
 <symbol id="i-niche" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></symbol>
@@ -70,7 +78,7 @@ body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:c
 <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 8v4.5h-4.5"/><path d="M18.5 12.5a7 7 0 1 1-2.1-5"/></symbol>
 </defs></svg>
 <div class="frame">
-<div id="bg" aria-hidden="true"></div>
+<div id="bg" aria-hidden="true"></div><div id="fg" aria-hidden="true"></div>
 <header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/></svg></span>Games<span class="crumb">/ Guess the Anime</span></a></header>
 <main>
 <section id="setup"><div class="hero">
@@ -102,14 +110,14 @@ body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:c
 </main>
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Anime info, posters and reviews from AniList · previews by Apple Music &amp; Deezer</footer>
 </div>
-<script src="../shared/core.js?v=CO"></script>
+<script src="../shared/core.js?v=CP"></script>
 <script>
 const PER = 10000, WRONG = 500, STAGES = ["Easy", "Medium", "Hard", "Expert", "Brutal"], SNIP = 8;
 const SLICE = [0, .1, .25, .45, .7, 1]; // share of the pool, best known first, that each stage draws from
 const RANKS = [[.9, "Final boss weeb"], [.7, "Certified otaku"], [.5, "Seasonal watcher"], [.3, "Shounen only"]], rankFor = (sc, max) => sc <= 0 ? "Touches grass" : (RANKS.find(r => sc / max >= r[0]) || [0, "Watched the clips"])[1];
 const stageOf = (r, n) => Math.min(4, Math.floor(r * 5 / n));
 /* a round starts at 10,000. Every clue has its own price, the more it gives away the more it costs; 500 off per wrong guess */
-const COST = { Roast: 500, Review: 750, Title: 1000, Niche: 1250, Tags: 1500, Song: 2000, Poster: 2500 };
+const COST = { Roast: 500, Review: 750, Plot: 1000, Niche: 1250, Tags: 1500, Title: 1750, Song: 2000, Poster: 2500 };
 const worth = (open, wrong) => Math.max(0, PER - open.reduce((n, k) => n + COST[k], 0) - WRONG * wrong);
 /* L is sorted best known first. Each stage takes its own slice; shows not played lately come first */
 function buildRun(L, n, old = () => 0) {
@@ -163,11 +171,12 @@ const loadOp = s => s._b ||= (async () => { if (!s.url) return null; try { retur
 
 /* ---------- clues, cheapest first. A show without one of them simply has fewer cards ---------- */
 const CLUES = [
-  { k: "Roast", has: s => s.t, html: s => `<p class="q">${esc(s.t)}</p>` },
+  { k: "Roast", has: s => s.t, html: s => `<p class="q">${esc(s.t[s._t])}</p>` },
   { k: "Review", has: s => s.r, html: s => `<p class="q${s.r[0].length > 110 ? " long" : ""}">“${esc(s.r[0].replace(/^["“”]+|["“”]+$/g, ""))}”</p><p class="rate"><b>${icon("star")}${s.r[3] / 10}/10</b>${esc(s.r[1])}, AniList</p>` },
-  { k: "Title", has: s => s.x, html: s => `<p class="lab">${s.p ? "Plot" : "Title"} · translated 10 times</p><p class="${s.p ? "q long" : "huge"}">${esc(s.x)}</p>` },
+  { k: "Plot", has: s => s.d, html: s => `<p class="lab">Plot · translated 10 times</p><p class="q long">${esc(s.d)}</p>` },
   { k: "Niche", has: s => s.c || s.q.length, html: s => (s.c ? `<p class="lab">Side character</p><p class="huge">${esc(s.c)}</p>` : "") + `<p class="by">${s.q.map(esc).join(" · ")}</p>` },
   { k: "Tags", has: s => s.g.length > 2, html: s => `<div class="chips">${s.g.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` },
+  { k: "Title", has: s => s.x, html: s => `<p class="lab">Title · translated 10 times</p><p class="huge">${esc(s.x)}</p>` },
   { k: "Song", has: s => s.url, html: s => `<div class="opb"><button class="btn go" id="opb" aria-label="Play the opening">${icon("play")}</button><div class="bars" aria-hidden="true">${"<i></i>".repeat(28)}</div></div>`, open: s => playOp(s) },
   { k: "Poster", has: s => s.a, html: s => `<img class="blur" src="${esc(cover(s))}" alt="Blurred poster">` }];
 async function playOp(s) { if (node) return hush(); actx(); $("opb")?.classList.add("load"); const was = at, b = await loadOp(s); $("opb")?.classList.remove("load"); if (cur != s || $("game").hidden || !over && at != was) return; if (b) sound(b, over ? 30 : SNIP); else if (!over) $("wr").textContent = "The song didn't load." }
@@ -177,7 +186,7 @@ let pool = [], run = [], round = 0, score = 0, res = [], cur = null, clues = [],
 const now$ = () => worth(open, wrong), ring = v => $("rf").style.strokeDashoffset = 326.7 * (1 - Math.min(1, Math.max(0, v / PER)));
 $("start").onclick = async () => {
   actx(); const l = $("start").lastElementChild; $("start").disabled = true; l.textContent = "Loading…"; pool = poolNow(); run = buildRun(pool, cfg.rounds, s => seen.has(s) ? 1 : 0);
-  await Promise.race([Promise.all(run.map(async s => { s._b = null; s.url = ""; s.url = await findOp(s).catch(() => "") })), wait(6000)]); // no preview in time: that round goes without the song
+  await Promise.race([Promise.all(run.map(async s => { s._b = null; s._t = Math.floor(Math.random() * s.t.length); s.url = ""; s.url = await findOp(s).catch(() => "") })), wait(6000)]); // no preview in time: that round goes without the song
   l.textContent = "Play"; $("start").disabled = false; seen.add(run); round = 0; score = 0; res = []; $("sc")._v = 0; next();
 };
 function next() {
@@ -188,6 +197,7 @@ function next() {
 function render() {
   const k = stageOf(round, run.length); theme(k); $("dtabs").innerHTML = STAGES.map((n, i) => `<div class="${i < k ? "past" : ""} ${i == k ? "on" : ""}">${n}</div>`).join("");
   tween($("sc"), score); $("smax").textContent = "/ " + num(run.length * PER); $("rn").textContent = `${round + 1} / ${run.length}`; tween($("wn"), now$()); ring(now$());
+  $("hand").style.setProperty("--n", clues.length > 5 ? Math.ceil(clues.length / 2) : clues.length); // phones: two rows
   $("hand").innerHTML = clues.map(({ k }) => { const un = open.includes(k), c = num(COST[k]); return `<button class="${un ? "un" : ""} ${k == at ? "sel" : ""}" data-k="${k}" aria-label="${k}${un ? "" : `, costs ${c} points`}" ${un || COST[k] < now$() ? "" : "disabled"}>${icon(k.toLowerCase().replace("review", "star"))}<span>${k}</span>${un ? "" : `<i>−${c}</i>`}</button>` }).join("");
 }
 function clue() { const c = clues.find(c => c.k == at); $("clue").innerHTML = c ? c.html(cur) : `<p class="huge">?</p><p class="by">Pick a card</p>`; if (c) kick($("clue"), "deal"); drawOp() }
@@ -210,10 +220,10 @@ gi.oninput = () => { matches = find(gi.value); sel = 0; sug() }; gi.onfocus = ()
 addEventListener("pointerdown", e => { if (!e.target.closest(".find")) $("sug").hidden = true });
 gi.onkeydown = e => { if (e.key == "ArrowDown" || e.key == "ArrowUp") { sel = Math.max(0, Math.min(matches.length - 1, sel + (e.key == "ArrowDown" ? 1 : -1))); sug(); e.preventDefault() } else if (e.key == "Enter" && matches[sel]) { e.preventDefault(); e.stopPropagation(); guess(matches[sel]) } };
 function guess(g) {
-  gi.value = ""; matches = []; sug(); if (g === cur) return end(true); wrong++; $("wr").textContent = "✗ " + (g.e || g.n); if (now$() <= 0) return end(false, "Out of points"); render(); kick(document.querySelector(".srch.lg"), "shake");
+  gi.value = ""; matches = []; sug(); if (g === cur) return end(true); wrong++; crowd(BOO); $("wr").textContent = "✗ " + (g.e || g.n); if (now$() <= 0) return end(false, "Out of points"); render(); kick(document.querySelector(".srch.lg"), "shake");
 }
 function end(ok, why) {
-  if (over) return; hush(); gi.blur(); over = true; const pts = ok ? now$() : 0, s = cur; score += pts; res.push({ ok, pts, n: open.length, s }); $("play-ui").hidden = true; $("game").classList.add(ok ? "won" : "lost");
+  if (over) return; hush(); gi.blur(); over = true; const pts = ok ? now$() : 0, s = cur; score += pts; res.push({ ok, pts, n: open.length, s }); $("play-ui").hidden = true; $("game").classList.add(ok ? "won" : "lost"); crowd(ok ? YAY : BOO);
   $("revtop").hidden = false; $("revtop").innerHTML = `<div class="cover"><img src="${esc(cover(s, true))}" alt=""><span class="bdg ${ok ? "" : "bad"}">${ok ? "Named" : "Missed"}</span></div><div class="rtx"><div class="rt">${esc(s.e || s.n)}</div><div class="rm">${s.e ? esc(s.n) + " · " : ""}${s.y}</div>${s.url ? `<div class="rs"><b>${esc(s.o[2])}</b><span>${esc(s.o[3])} · ${esc(s.o[4].split(" · ")[0].replace(/^IN\b/, "Insert song"))}</span></div>` : ""}${s.r ? `<div class="rs"><a href="https://anilist.co/review/${+s.r[2]}" target="_blank" rel="noopener">Review by ${esc(s.r[1])}</a></div>` : ""}</div>`;
   tween($("sc"), score); $("wl").textContent = ""; tween($("wn"), pts); ring(pts); $("ws").textContent = ok ? open.length + (open.length == 1 ? " clue" : " clues") : why; kick($("wn"), ok ? "pop" : "dim");
   $("nxl").textContent = round + 1 >= run.length ? "See results" : "Next"; $("stop").hidden = !s.url; $("revact").hidden = false; if (s.url) playOp(s);
@@ -228,19 +238,43 @@ $("copy").onclick = () => copyText($("copy"), `Guess the Anime · ${num(score)}/
 $("again").onclick = () => { show("setup"); $("start").click() }; $("back").onclick = () => show("setup"); $("leave").onclick = () => { hush(); show("setup") };
 
 /* ---------- distractions: comments that name the wrong show, sound effects, petals and a truck ---------- */
-const SAY = ["草", "wwwwwww", "88888888", "skill issue", "my little brother got this", "so easy lol", "peak", "mid", "read the manga", "the dub is better", "source: trust me", "I know this one", "tip of my tongue", "episode 3 broke me", "who's cutting onions", "you're overthinking it", "just buy the poster", "nani", "filler arc", "skip the intro", "he's right behind you", "my waifu could solve this", "wrong again?", "it gets good after ep 40", "なにこれ", "ワロタ"];
-const LIE = ["it's ${x}", "${x}???", "100% ${x}", "${x} for sure", "obviously ${x}"], SFX = ["ゴゴゴゴ", "ドドドド", "ドキドキ", "バーン", "ざわざわ", "シーン"], any = a => a[Math.floor(Math.random() * a.length)];
-const fly = (html, cls, css, frames, ms, ease = "linear") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; d.style.cssText = css; $("bg").append(d); d.animate(frames, { duration: ms, easing: ease }).onfinish = () => d.remove(); return d };
-let lane = 0; function chat() {
-  let t = any(SAY); if (Math.random() < .5) { const w = any(pool.slice(0, 120)); if (w && w != cur) t = any(LIE).replace("${x}", () => w.e || w.n) } // never the real answer
-  lane = (lane + 3 + Math.floor(Math.random() * 3)) % 11; fly(esc(t), "dm", `top:${3 + lane * 8.6}%;font-size:${1 + Math.random() * .9}rem;opacity:${.4 + Math.random() * .35}`, [{ transform: "none" }, { transform: "translateX(calc(-100vw - 100% - 40px))" }], 7000 + Math.random() * 6000);
+const SAY = `草|wwwwwww|88888888|なにこれ|ワロタ|skill issue|my little brother got this|so easy lol|peak|mid|read the manga|the dub is better|sub > dub|source: trust me|I know this one|tip of my tongue|episode 3 broke me|who's cutting onions|you're overthinking it|just buy the poster|filler arc|skip the intro|NEVER skip the intro|he's right behind you|it gets good after ep 40|is this a pigeon?|NANI?!|omae wa mou shindeiru|just according to keikaku|keikaku means plan|people die when they are killed|this isn't even my final form|yare yare daze|za warudo|tuturu~|notice me senpai|the power of friendship|plot armor|we need a training arc|beach episode when|window seat, back row|protagonist hair detected|bangs over his eyes = villain|mom with a side ponytail = already dead|5 minutes left on Namek|talk no jutsu|flashback no jutsu|he explained his whole power and lost|tournament arc cancelled|season 2 when|10/10 would cry again|it's not a phase mom|my power level is dropping|touch grass|trust the process|I paused at the right frame|two shows, same studio|you had 12 episodes to learn this|sana all|awit|omsim|edi wow|charot|luh|lodi|petmalu|beke nemen|kain na raw|nasusunog yung sinaing|napanood ko 'to sa Hero TV|Tagalog dub pa rin|5pm, after school, alam na|absent bukas, may finale|pa-share ng wifi|si Kuya alam niya 'yan|isang tanong, isang sagot|hala sya`.split("|");
+const BOO = ["HAHAHAHA", "luh mali", "wrong", "confidently wrong", "skill issue", "bruh", "-500 lol", "awit sayo", "草草草", "emotional damage", "he said that out loud", "try again bestie", "my grandma knows this"], YAY = ["LETS GOOO", "SHEEESH", "gg ez", "lodi!!", "he actually knew", "certified weeb", "88888888", "PLUS ULTRA", "petmalu", "sana all", "touch grass though"];
+const LIE = ["it's ${x}", "${x}???", "100% ${x}", "${x} for sure", "obviously ${x}", "${x} talaga 'yan", "if this isn't ${x} I quit", "bet my kidney it's ${x}"], SFX = ["ゴゴゴゴ", "ドドドド", "ドキドキ", "バーン", "シーン", "ズキュウウン", "オラオラ", "無駄無駄", "ドン!!", "逃げろ"];
+const POP = [["anime.exe", "anime.exe has stopped responding because of a skill issue."], ["Still there?", "You've been staring at this for 6 episodes. Still watching?"], ["Warning", "Your power level is too low to open this file."], ["System32", "Delete System32 to see the answer?"], ["Isekai Installer", "Truck.dll loaded. Please stand in the road."], ["Homework.pdf", "Due tomorrow. 0 of 12 pages done."], ["Free RAM", "Download more RAM to think faster."]];
+const TOAST = [["Mama", "Nagsaing ka na ba?"], ["Mama", "Kain na! Kanina pa ako tumatawag"], ["Mama", "Sinong gumamit ng tabo?"], ["Truck-kun", "omw"], ["Crush", "Seen 3 years ago"], ["Group chat", "guys sino may sagot, 10k daw"], ["Battery", "1%. Same as your chances."], ["Class rep", "There's a transfer student today. Weird hair."], ["Weather", "Sudden petals. 100% chance of a flashback."], ["Your waifu", "is not real. Take care."], ["Achievement", "900 episodes watched, 0 grass touched"], ["Kapitbahay", "Videoke until 2 AM. My Way is next."], ["Prof", "Quiz bukas. Hindi ito kasama."], ["Demon King", "u free on thursday?"]];
+const SUBS = ["(You are already wrong.)", "[ominous Latin chanting]", "[TL note: keikaku means plan]", "[sad violin intensifies]", "He's using 100% of his guess!", "[explains the plan for 4 episodes]", "Nobody has ever survived this question..."];
+const any = a => a[Math.floor(Math.random() * a.length)], bag = a => { let q = []; return () => (q.length || (q = shuf(a)), q.pop()) }; // bag: everything once before anything repeats
+const [say1, pop1, toast1, sub1, sfx1] = [SAY, POP, TOAST, SUBS, SFX].map(bag);
+const fly = (html, cls, css, frames, ms, ease = "linear", box = "bg") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; d.style.cssText = css; $(box).append(d); d.animate(frames, { duration: ms, easing: ease, fill: "both" }).onfinish = () => d.remove(); return d };
+let lane = 0; function chat(line) {
+  let t = line || say1(); if (!line && Math.random() < .42) { const w = any(pool.slice(0, 120)); if (w && w != cur) t = any(LIE).replace("${x}", () => w.e || w.n) } // never the real answer
+  lane = (lane + 3 + Math.floor(Math.random() * 3)) % 11; fly(esc(t), "dm", `top:${3 + lane * 8.6}%;font-size:${1 + Math.random() * .9}rem;opacity:${.4 + Math.random() * .35}`, [{ transform: "none" }, { transform: "translateX(calc(-100vw - 100% - 40px))" }], (line ? 4500 : 7000) + Math.random() * (line ? 3000 : 6000));
 }
-const TRUCK = '<svg viewBox="0 0 240 110" width="100%"><rect x="4" y="8" width="150" height="76" rx="6" fill="currentColor"/><path d="M160 30h36q6 0 9 5l19 25q4 5 4 11v13h-68z" fill="currentColor"/><path d="M172 40h21q3 0 5 3l12 17h-38z" fill="#120c08"/><g fill="#120c08" stroke="currentColor" stroke-width="6"><circle cx="46" cy="88" r="15"/><circle cx="192" cy="88" r="15"/></g><text x="79" y="52" text-anchor="middle">NEXT STOP: ISEKAI</text></svg>';
-let act = 0; const ACTS = [
-  () => { const side = Math.random() < .5 ? "left" : "right", z = Math.random() * 16 - 8; fly(any(SFX), "sfx", `${side}:${1 + Math.random() * 9}%;top:${8 + Math.random() * 30}%`, [{ opacity: 0, transform: `scale(2.4) rotate(${z}deg)` }, { opacity: .55, transform: `scale(1) rotate(${z}deg)`, offset: .12 }, ...[.2, .3, .4, .5, .6].map((o, i) => ({ opacity: .5, offset: o, transform: `translate(${i % 2 ? 6 : -6}px,${i % 2 ? -4 : 4}px) rotate(${z}deg)` })), { opacity: 0, transform: `scale(1.1) rotate(${z}deg)` }], 2200) },
-  () => { for (let i = 0; i < 12; i++) setTimeout(() => fly("", "petal", `left:${Math.random() * 100}%;opacity:.7`, [{ transform: "none" }, { transform: `translate(${-60 - Math.random() * 160}px,110vh) rotate(${400 + Math.random() * 400}deg)` }], 5000 + Math.random() * 3500), i * 220) },
-  () => fly(TRUCK, "truck", "opacity:.8", [{ transform: "none" }, { transform: "translateX(calc(100vw + 110%))" }], 3400, "cubic-bezier(.4,.1,.7,.6)")];
-setInterval(() => { if (!$("game").hidden && !document.hidden && $("bg").childElementCount < 24) chat() }, 800); setInterval(() => { if (!$("game").hidden && !document.hidden) ACTS[act++ % ACTS.length]() }, 5200);
+const crowd = list => shuf(list).slice(0, 7).forEach((t, i) => setTimeout(() => { if (!$("game").hidden) chat(t) }, i * 130));
+const drive = (svg, cls, ms) => fly(svg, cls, "opacity:.85", [{ transform: "none" }, { transform: "translateX(calc(100vw + 110%))" }], ms, "cubic-bezier(.4,.1,.7,.6)"), hold = (off, n = .1) => [{ transform: off, opacity: 0 }, { transform: "none", opacity: 1, offset: n }, { transform: "none", opacity: 1, offset: 1 - n }, { transform: off, opacity: 0 }];
+const wheels = (a, b, y = 88) => `<g fill="#120c08" stroke="currentColor" stroke-width="6"><circle cx="${a}" cy="${y}" r="15"/><circle cx="${b}" cy="${y}" r="15"/></g>`;
+const TRUCK = `<svg viewBox="0 0 240 110" width="100%"><rect x="4" y="8" width="150" height="76" rx="6" fill="currentColor"/><path d="M160 30h36q6 0 9 5l19 25q4 5 4 11v13h-68z" fill="currentColor"/><path d="M172 40h21q3 0 5 3l12 17h-38z" fill="#120c08"/>${wheels(46, 192)}<text x="79" y="52" text-anchor="middle">NEXT STOP: ISEKAI</text></svg>`;
+const JEEP = `<svg viewBox="0 0 300 110" width="100%"><path d="M6 20q0-8 8-8h196q8 0 11 7l13 27h38q14 0 16 14l3 24H6z" fill="#d8dde2"/><path d="M6 62h283l3 22H6z" fill="#e5484d"/><path d="M6 62h283v5H6z" fill="#ffd23f"/><path d="M6 74h285v4H6z" fill="#3e8bff"/><g fill="#120c08"><rect x="18" y="32" width="36" height="24" rx="3"/><rect x="60" y="32" width="36" height="24" rx="3"/><rect x="102" y="32" width="36" height="24" rx="3"/><rect x="144" y="32" width="36" height="24" rx="3"/><path d="M188 32h20l12 24h-32z"/></g><circle cx="284" cy="64" r="6" fill="#ffe75c"/><rect x="50" y="1" width="122" height="22" rx="4" fill="#ffd23f"/><g color="#8f979e">${wheels(58, 238)}</g><text x="111" y="17" text-anchor="middle">ISEKAI - CUBAO</text></svg>`;
+const RUNNER = '<svg viewBox="0 0 130 100" width="100%" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M92 34 58 56M84 38 36 26M80 42 34 40M58 56l24 14-6 22M58 56 36 74 12 72"/><circle cx="104" cy="24" r="13" fill="currentColor" stroke="none"/><path d="M92 20h24" stroke="var(--t1)"/><path d="M92 20 72 12M92 20 74 20" stroke="var(--t1)" stroke-width="4"/></svg>';
+const CAT = '<svg viewBox="0 0 120 100" width="100%"><path d="M18 100V38L14 8l26 18q20-6 40 0L106 8l-4 30v62z" fill="currentColor"/><g fill="#120c08"><ellipse cx="42" cy="50" rx="7" ry="10"/><ellipse cx="78" cy="50" rx="7" ry="10"/><path d="M55 62h10l-5 6z"/></g><path d="M60 68q-6 9-13 4M60 68q6 9 13 4M22 60H2M22 68 4 74M98 60h20M98 68l18 6" fill="none" stroke="#120c08" stroke-width="3"/><g fill="#fff"><circle cx="45" cy="46" r="2.500"/><circle cx="81" cy="46" r="2.500"/></g></svg>';
+const side = (n = 9) => `${Math.random() < .5 ? "left" : "right"}:${2 + Math.random() * n}%`, wide = () => innerWidth >= 1000;
+const slam = (t = sfx1(), css = `${side()};top:${8 + Math.random() * 30}%`, ms = 2200) => { const z = Math.random() * 16 - 8; fly(t, "sfx", css, [{ opacity: 0, transform: `scale(2.4) rotate(${z}deg)` }, { opacity: .55, transform: `scale(1) rotate(${z}deg)`, offset: .12 }, ...[.2, .3, .4, .5, .6].map((o, i) => ({ opacity: .5, offset: o, transform: `translate(${i % 2 ? 6 : -6}px,${i % 2 ? -4 : 4}px) rotate(${z}deg)` })), { opacity: 0, transform: `scale(1.1) rotate(${z}deg)` }], ms) };
+const ACTS = {
+  slam: () => slam(),
+  petals: () => { for (let i = 0; i < 12; i++) setTimeout(() => fly("", "petal", `left:${Math.random() * 100}%;opacity:.7`, [{ transform: "none" }, { transform: `translate(${-60 - Math.random() * 160}px,110vh) rotate(${400 + Math.random() * 400}deg)` }], 5000 + Math.random() * 3500), i * 220) },
+  truck: () => drive(TRUCK, "truck", 3400), jeep: () => { drive(JEEP, "truck jeep", 4600); setTimeout(() => chat("para po!"), 1500) },
+  runner: () => { drive(RUNNER, "runner", 1700); setTimeout(() => drive(RUNNER, "runner", 1700), 260) },
+  cat: () => fly(CAT, "cat", side(20), [{ transform: "none" }, { transform: "translateY(-92%)", offset: .18 }, { transform: "translateY(-92%) rotate(4deg)", offset: .5 }, { transform: "translateY(-92%) rotate(-4deg)", offset: .8 }, { transform: "none" }], 3800, "ease-in-out"),
+  ora: () => { const t = any(["ORA", "MUDA"]); for (let i = 0; i < 16; i++) setTimeout(() => fly(t, "dm", `left:${Math.random() < .5 ? Math.random() * 20 : 72 + Math.random() * 20}%;top:${8 + Math.random() * 78}%;font-size:${1.6 + Math.random() * 2.2}rem;color:var(--t1);opacity:.7`, [{ transform: "scale(2.2)" }, { transform: "scale(1)", offset: .3 }, { transform: "scale(.9)" }], 520), i * 105) },
+  tbc: () => fly("To Be Continued", "tbc", "", [{ transform: "none" }, { transform: "translateX(calc(100% + 14px))", offset: .12 }, { transform: "translateX(calc(100% + 14px))", offset: .85 }, { transform: "none" }], 3600, "ease-out"),
+  subs: () => fly(sub1(), "subt", "", [{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .92 }, { opacity: 0 }], 3200),
+  scout: () => { const d = fly('POWER LEVEL<b>0</b><span>&nbsp;</span>', "scout", `${side(6)};top:${30 + Math.random() * 30}%`, hold("scale(.7)"), 3800), n = d.querySelector("b"), t = setInterval(() => { const v = Math.min(9001, +n.textContent + 230); n.textContent = v; if (v == 9001 || !d.isConnected) { clearInterval(t); d.lastChild.textContent = "IT'S OVER 9000!" } }, 45) },
+  pop: () => { if (!wide()) return ACTS.toast(); const p = pop1(); fly(`<b>${p[0]}</b><p>${p[1]}</p><i>OK</i>`, "pop", `${side(8)};top:${15 + Math.random() * 45}%`, hold("scale(.85)", .05), 5200) },
+  toast: () => { const p = toast1(); fly(`<i>${p[0][0]}</i><div><b>${p[0]}</b><span>${esc(p[1])}</span></div>`, "toast", "", hold("translateY(-120%)", .07), 4200, "ease-out", "fg") },
+  brownout: () => fly("brownout. sorry.", "dark", "", [{ opacity: 0 }, { opacity: .9, offset: .12 }, { opacity: .9, offset: .75 }, { opacity: 0 }], 1700, "linear", "fg") }; // one slow fade, never a strobe
+const act1 = bag(Object.keys(ACTS)), live = () => !$("game").hidden && !document.hidden;
+setInterval(() => { if (live() && $("bg").childElementCount < 28) chat() }, 750); setInterval(() => { if (live()) ACTS[act1()]() }, 3300);
 
 getJson("anime-quiz.json").then(j => { ALL = j.shows; for (const s of ALL) { s.id = s.i; s.names = [s.n, s.e, ...s.k].filter(Boolean).map(nk); s.key = s.names.join(" ") } $("start").lastElementChild.textContent = "Play"; era(); fan(); fan(); fan() }).catch(() => say("Couldn't load the anime. Refresh to try again.", 1));
 </script></body></html>
