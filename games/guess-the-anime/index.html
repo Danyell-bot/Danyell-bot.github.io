@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://s4.anilist.co"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src 'self' https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9a59'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231b0f07'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../shared/ui.css?v=CN"><link rel="stylesheet" href="../shared/round.css?v=CN">
+<link rel="stylesheet" href="../shared/ui.css?v=CO"><link rel="stylesheet" href="../shared/round.css?v=CO">
 <style>
 /* start screen */
 #setup{grid-template-columns:minmax(0,1fr)!important}
@@ -24,11 +24,12 @@
 .pc{margin-top:14px;color:var(--mute);font:.84rem var(--code)}.pc b{font-size:1.1rem;color:var(--t1)}
 /* clues */
 .worth{--d:clamp(92px,15vh,136px)}.worth strong{font-size:calc(var(--d)*.19)}.row{display:flex;gap:10px}.row>*{flex:1}
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
-.strip button{position:relative;background:none;border:0;padding:9px 0 6px;font:600 .74rem/1.2 var(--sans);color:var(--mute);border-radius:8px;white-space:nowrap;transition:color .15s}.strip button::before{content:"";position:absolute;left:2px;right:2px;top:0;height:4px;border-radius:2px;background:var(--s3);transition:background .4s}
-.strip .un{color:var(--fg)}.strip .un::before{background:color-mix(in srgb,var(--t1) 50%,transparent)}.strip .sel{color:var(--t1)}.strip .sel::before{background:var(--grad)}.strip button:disabled{cursor:default;color:#8d7d6f}
-.clue{position:relative;height:clamp(188px,30vh,270px);margin-top:8px;border-radius:18px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#201815f0,#15100df5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 22px;text-align:center;overflow:hidden}
-.clue>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.hand{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,88px);justify-content:center;gap:6px;margin-top:10px}
+.hand button{position:relative;height:clamp(78px,12.5vh,112px);padding:0;border-radius:11px;border:1px solid #ffffff2b;background:repeating-linear-gradient(45deg,#ffffff0b 0 5px,transparent 5px 10px),linear-gradient(180deg,color-mix(in srgb,var(--t1) 26%,#1d1512),#17110e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--fg);font:600 .74rem/1.1 var(--sans);transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .2s,opacity .2s}.hand .ic{width:20px;height:20px;color:var(--t1)}.hand i{font:600 .72rem/1 var(--code);letter-spacing:-.04em;color:var(--mute)}
+.hand button:hover:enabled,.hand button:focus-visible{transform:translateY(-7px) rotate(-1.5deg);border-color:var(--t1)}.hand .un{background:#17110e;border-color:color-mix(in srgb,var(--t1) 45%,transparent);color:var(--t1)}.hand .sel{background:var(--grad);border-color:transparent;color:#120c08;transform:translateY(-5px)}.hand .sel .ic{color:inherit}.hand button:disabled{opacity:.38;cursor:not-allowed}
+.clue{position:relative;height:clamp(188px,30vh,270px);margin-top:8px;border-radius:18px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#201815,#15100d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 22px;text-align:center;overflow:hidden}
+.clue.deal{animation:deal .46s cubic-bezier(.2,.9,.25,1.1) both}@keyframes deal{0%{transform:perspective(900px) translateY(90px) rotateY(100deg) scale(.6);opacity:.3}100%{transform:perspective(900px)}}
+.clue .rate{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--mute)}.clue .rate b{display:flex;align-items:center;gap:5px;font:700 1.12rem/1 var(--code);color:var(--t1)}.clue .rate .ic{width:18px;height:18px}
 .clue .q{font-size:clamp(1.05rem,2.5vh,1.4rem);font-weight:600;line-height:1.36;text-wrap:balance}.clue .q.long{font-size:clamp(.98rem,2.1vh,1.15rem)}
 .clue .huge{font-size:clamp(1.5rem,4.4vh,2.3rem);font-weight:800;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .clue .by{color:var(--mute);font-size:.84rem}.clue .lab{position:absolute;top:14px;left:0;right:0}
@@ -36,15 +37,19 @@
 .opb{display:flex;align-items:center;gap:18px;width:min(420px,100%)}.opb button{flex:none;width:68px;height:68px;border-radius:50%;padding:0}.opb button .ic{width:26px;height:26px}
 .bars{flex:1;height:84px;display:flex;align-items:center;gap:4px}.bars i{flex:1;height:100%;border-radius:4px;background:linear-gradient(var(--t1),var(--t2));transform:scaleY(.06);opacity:.35}.bars i.on{opacity:1}
 .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px);transform:scale(1.2);animation:none!important}
-.acts .go i{font:600 .84rem var(--code);opacity:.72}
+.acts .find{flex:1;margin:0}
+/* things that are not helping */
+.top,main,.foot{position:relative;z-index:1}.worth{background:#110d0a;border-radius:50%}.srch.lg,#giveup,#leave,#stop{background-color:#1a1310!important}.load{animation:load .7s ease-in-out infinite alternate}@keyframes load{to{transform:scale(.86);opacity:.55}}#bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none}#bg>*{position:absolute;white-space:nowrap}
+.dm{left:100%;font-weight:700;color:var(--fg)}.sfx{font:900 clamp(3.4rem,11vmax,10rem)/.95 var(--sans);color:var(--t1);writing-mode:vertical-rl;letter-spacing:-.08em}
+.truck{right:100%;bottom:5%;width:clamp(150px,19vmax,300px);color:var(--t1)}.truck text{font:700 15px var(--sans);fill:#120c08}.petal{top:-20px;width:14px;height:14px;border-radius:100% 0 100% 0;background:#ffb7cd}
 #revtop .cover{aspect-ratio:.7;width:clamp(96px,17vh,170px)}.rs a{color:var(--mute);font-size:.8rem;text-underline-offset:3px}.rl img{height:52px;width:37px}
-body.kb .strip,body.kb .acts,body.kb .worth{display:none}body.kb .clue{height:calc(var(--vh,100dvh) - 200px);min-height:90px;max-height:230px;margin-top:0}
-@media(min-width:900px) and (min-height:521px){.won .cover,.lost .cover{width:clamp(130px,27vh,230px)!important}.strip button{font-size:.82rem}}
-@media(max-height:800px) and (min-height:521px){.worth{--d:88px;margin:0 auto 6px}.clue{height:clamp(150px,26vh,200px)}.wrong{margin-top:4px}}@media(max-height:800px){#wl{display:none}.clue{gap:8px;padding:12px 14px}.clue .chips{gap:6px}.clue .chip{font-size:.88rem;padding:5px 10px}}@media(max-height:720px) and (min-height:521px){.worth{--d:80px}.fan{height:22vh}}
+body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:calc(var(--vh,100dvh) - 200px);min-height:90px;max-height:230px;margin-top:0}
+@media(min-width:900px) and (min-height:521px){.won .cover,.lost .cover{width:clamp(130px,27vh,230px)!important}.hand button{font-size:.82rem}}
+@media(max-height:800px) and (min-height:521px){.worth{--d:88px;margin:0 auto 6px}.clue{height:clamp(150px,26vh,200px)}.wrong{margin-top:4px}}@media(max-height:800px){#wl{display:none}.clue{gap:8px;padding:12px 14px}.clue .chips{gap:6px}.clue .chip{font-size:.88rem;padding:5px 10px}}@media(max-height:720px) and (min-height:521px){.worth{--d:80px}.fan{height:22vh}#revtop .cover{width:84px}}
 @media(min-width:900px){#end .row{margin-top:18px}}
 @media(max-height:520px){.hero{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.hero>.fan{grid-column:1;grid-row:1/7;height:56vh;margin:0}.hero>:not(.fan){grid-column:2}.set{margin-top:6px}.plays,.pc{margin-top:8px}.plays .btn{height:46px}.stp button{height:44px}
- #play-ui:not([hidden]){display:contents}.strip,.clue{grid-column:1}.strip{grid-row:3}.clue{grid-row:4/8;height:auto;min-height:150px;margin:0;padding:10px 16px;gap:6px}.acts,.find,.wrong{grid-column:2}.acts{grid-row:5}.find{grid-row:6}.wrong{grid-row:7}.strip button{padding:7px 0 2px}.clue .lab{top:8px}.clue .chip{font-size:.84rem;padding:4px 9px}.opb button{width:52px;height:52px}.bars{height:56px}.wrong{margin-top:2px}.acts,.find{margin-top:7px}#game:not(.won,.lost)>.worth{--d:88px;grid-column:2;grid-row:3/5}#revtop:not([hidden]){display:flex;align-items:center;gap:18px;text-align:left}#revtop .cover{width:86px;margin:0;flex:none}}
-@media(max-height:520px) and (max-width:700px){.clue{min-height:120px}}
+ #play-ui:not([hidden]){display:contents}.hand,.clue{grid-column:1}.clue{grid-row:3/6;height:auto;min-height:124px;margin:0;padding:10px 16px;gap:6px}.hand{grid-row:6/8;margin-top:6px}.hand button{height:66px}.acts,.wrong{grid-column:2}.acts{grid-row:5/7}.wrong{grid-row:7}.clue .lab{top:8px}.clue .chip{font-size:.84rem;padding:4px 9px}.opb button{width:52px;height:52px}.bars{height:56px}.wrong{margin-top:2px}.acts{margin-top:7px}#game:not(.won,.lost)>.worth{--d:88px;grid-column:2;grid-row:3/5}#revtop:not([hidden]){display:flex;align-items:center;gap:18px;text-align:left}#revtop .cover{width:86px;margin:0;flex:none}}
+@media(max-height:520px) and (max-width:700px){.clue{min-height:110px}}
 </style></head><body data-view="setup">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.4-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
@@ -55,9 +60,17 @@ body.kb .strip,body.kb .acts,body.kb .worth{display:none}body.kb .clue{height:ca
 <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 6.5v11l8-5.5z" fill="currentColor"/><path d="M18 6v12"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-roast" viewBox="0 0 24 24"><path d="M12 3c.6 3.6 5.5 5.6 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2 1-3.4 2-4.3.3 1.500 1 2.200 1.800 2.500C10 9 10.500 5.600 12 3z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.800 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z" fill="currentColor"/></symbol>
+<symbol id="i-tags" viewBox="0 0 24 24"><path d="M4 11.500V5a1 1 0 0 1 1-1h6.500l8.500 8.500-7.500 7.500z"/><circle cx="8.500" cy="8.500" r="1.200"/></symbol>
+<symbol id="i-title" viewBox="0 0 24 24"><path d="M3.500 6.500h10M8.500 4v2.500M11.500 6.500c-1 4-4 7-8 8.500M5.500 9.500c1.200 2.500 3.300 4.300 6 5.300M12.500 20l4-9.500 4 9.500M13.800 17h5.400"/></symbol>
+<symbol id="i-niche" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></symbol>
+<symbol id="i-song" viewBox="0 0 24 24"><path d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
+<symbol id="i-poster" viewBox="0 0 24 24"><rect x="4.500" y="3.500" width="15" height="17" rx="2.500"/><circle cx="9.500" cy="9" r="1.600"/><path d="m5 17 4.500-4 3 2.500 3-3.500 4 4.500"/></symbol>
 <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 8v4.5h-4.5"/><path d="M18.5 12.5a7 7 0 1 1-2.1-5"/></symbol>
 </defs></svg>
 <div class="frame">
+<div id="bg" aria-hidden="true"></div>
 <header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/></svg></span>Games<span class="crumb">/ Guess the Anime</span></a></header>
 <main>
 <section id="setup"><div class="hero">
@@ -75,9 +88,8 @@ body.kb .strip,body.kb .acts,body.kb .worth{display:none}body.kb .clue{height:ca
  <div id="revtop" hidden></div>
  <div class="worth"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient></defs><circle class="rtk" cx="60" cy="60" r="52"/><circle class="rf" id="rf" cx="60" cy="60" r="52"/></svg><small id="wl">Worth now</small><strong id="wn">10,000</strong><small id="ws"></small></div>
  <div id="play-ui">
-  <div class="strip" id="strip"></div><div class="clue" id="clue" aria-live="polite"></div>
-  <div class="acts"><button class="btn go" id="more"><span id="ml">Next clue</span><i id="mc"></i></button><button class="iconbtn sq" id="giveup" aria-label="Give up on this anime" title="Give up on this anime"><svg class="ic"><use href="#i-skip"/></svg></button></div>
-  <div class="find"><div class="sug" id="sug" hidden></div><label class="srch lg"><svg class="ic"><use href="#i-search"/></svg><input id="gi" placeholder="Search anime…" aria-label="Your answer" autocomplete="off" spellcheck="false"><button type="button" class="clr" id="clr" aria-label="Clear" hidden><svg class="ic"><use href="#i-x"/></svg></button></label></div><p class="wrong" id="wr" aria-live="polite"></p>
+  <div class="clue" id="clue" aria-live="polite"></div><div class="hand" id="hand"></div>
+  <div class="acts"><div class="find"><div class="sug" id="sug" hidden></div><label class="srch lg"><svg class="ic"><use href="#i-search"/></svg><input id="gi" placeholder="Search anime…" aria-label="Your answer" autocomplete="off" spellcheck="false"><button type="button" class="clr" id="clr" aria-label="Clear" hidden><svg class="ic"><use href="#i-x"/></svg></button></label></div><button class="iconbtn sq" id="giveup" aria-label="Give up on this anime" title="Give up on this anime"><svg class="ic"><use href="#i-skip"/></svg></button></div><p class="wrong" id="wr" aria-live="polite"></p>
  </div>
  <div class="revact" id="revact" hidden><button class="btn ghost" id="stop"></button><button class="btn go" id="nx"><span id="nxl">Next</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>
 </section>
@@ -90,14 +102,15 @@ body.kb .strip,body.kb .acts,body.kb .worth{display:none}body.kb .clue{height:ca
 </main>
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Anime info, posters and reviews from AniList · previews by Apple Music &amp; Deezer</footer>
 </div>
-<script src="../shared/core.js?v=CN"></script>
+<script src="../shared/core.js?v=CO"></script>
 <script>
-const PER = 10000, LAST = 2500, WRONG = 500, STAGES = ["Easy", "Medium", "Hard", "Expert", "Brutal"], SNIP = 8;
+const PER = 10000, WRONG = 500, STAGES = ["Easy", "Medium", "Hard", "Expert", "Brutal"], SNIP = 8;
 const SLICE = [0, .1, .25, .45, .7, 1]; // share of the pool, best known first, that each stage draws from
 const RANKS = [[.9, "Final boss weeb"], [.7, "Certified otaku"], [.5, "Seasonal watcher"], [.3, "Shounen only"]], rankFor = (sc, max) => sc <= 0 ? "Touches grass" : (RANKS.find(r => sc / max >= r[0]) || [0, "Watched the clips"])[1];
 const stageOf = (r, n) => Math.min(4, Math.floor(r * 5 / n));
-/* 10,000 on the first clue, 2,500 on the last, the same step each time; 500 off per wrong guess */
-const worth = (opened, total, wrong) => Math.max(0, Math.round(PER - (PER - LAST) * (opened - 1) / Math.max(1, total - 1)) - WRONG * wrong);
+/* a round starts at 10,000. Every clue has its own price, the more it gives away the more it costs; 500 off per wrong guess */
+const COST = { Roast: 500, Review: 750, Title: 1000, Niche: 1250, Tags: 1500, Song: 2000, Poster: 2500 };
+const worth = (open, wrong) => Math.max(0, PER - open.reduce((n, k) => n + COST[k], 0) - WRONG * wrong);
 /* L is sorted best known first. Each stage takes its own slice; shows not played lately come first */
 function buildRun(L, n, old = () => 0) {
   n = Math.min(n, L.length); const per = Array(5).fill(0), at = Array(5).fill(0), out = []; for (let r = 0; r < n; r++) per[stageOf(r, n)]++;
@@ -148,40 +161,41 @@ const findOp = async s => { if (!s.o) return ""; const o = { id: s.o[0], xid: s.
 /* links expire within minutes, so a failed download asks for a fresh one once */
 const loadOp = s => s._b ||= (async () => { if (!s.url) return null; try { return await decode(await getAudio(s.url)) } catch { } try { s.url = await findOp(s); return s.url ? await decode(await getAudio(s.url)) : null } catch { return null } })();
 
-/* ---------- clues, hardest first. A show without one of them simply has fewer ---------- */
+/* ---------- clues, cheapest first. A show without one of them simply has fewer cards ---------- */
 const CLUES = [
   { k: "Roast", has: s => s.t, html: s => `<p class="q">${esc(s.t)}</p>` },
-  { k: "Review", has: s => s.r, html: s => `<p class="q${s.r[0].length > 110 ? " long" : ""}">“${esc(s.r[0].replace(/^["“”]+|["“”]+$/g, ""))}”</p><p class="by">${esc(s.r[1])}, AniList</p>` },
-  { k: "Tags", has: s => s.g.length > 2, html: s => `<div class="chips">${s.g.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` },
+  { k: "Review", has: s => s.r, html: s => `<p class="q${s.r[0].length > 110 ? " long" : ""}">“${esc(s.r[0].replace(/^["“”]+|["“”]+$/g, ""))}”</p><p class="rate"><b>${icon("star")}${s.r[3] / 10}/10</b>${esc(s.r[1])}, AniList</p>` },
   { k: "Title", has: s => s.x, html: s => `<p class="lab">${s.p ? "Plot" : "Title"} · translated 10 times</p><p class="${s.p ? "q long" : "huge"}">${esc(s.x)}</p>` },
   { k: "Niche", has: s => s.c || s.q.length, html: s => (s.c ? `<p class="lab">Side character</p><p class="huge">${esc(s.c)}</p>` : "") + `<p class="by">${s.q.map(esc).join(" · ")}</p>` },
+  { k: "Tags", has: s => s.g.length > 2, html: s => `<div class="chips">${s.g.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` },
   { k: "Song", has: s => s.url, html: s => `<div class="opb"><button class="btn go" id="opb" aria-label="Play the opening">${icon("play")}</button><div class="bars" aria-hidden="true">${"<i></i>".repeat(28)}</div></div>`, open: s => playOp(s) },
   { k: "Poster", has: s => s.a, html: s => `<img class="blur" src="${esc(cover(s))}" alt="Blurred poster">` }];
-async function playOp(s) { if (node) return hush(); actx(); const was = clues[at], b = await loadOp(s); if (cur != s || $("game").hidden || !over && clues[at] != was) return; if (b) sound(b, over ? 30 : SNIP); else if (!over) $("wr").textContent = "The song didn't load." }
+async function playOp(s) { if (node) return hush(); actx(); $("opb")?.classList.add("load"); const was = at, b = await loadOp(s); $("opb")?.classList.remove("load"); if (cur != s || $("game").hidden || !over && at != was) return; if (b) sound(b, over ? 30 : SNIP); else if (!over) $("wr").textContent = "The song didn't load." }
 
 /* ---------- game ---------- */
-let pool = [], run = [], round = 0, score = 0, res = [], cur = null, clues = [], opened = 1, at = 0, wrong = 0, over = false, matches = [], sel = 0;
-const now$ = () => worth(opened, clues.length, wrong), ring = v => $("rf").style.strokeDashoffset = 326.7 * (1 - Math.min(1, Math.max(0, v / PER)));
+let pool = [], run = [], round = 0, score = 0, res = [], cur = null, clues = [], open = [], at = "", wrong = 0, over = false, matches = [], sel = 0;
+const now$ = () => worth(open, wrong), ring = v => $("rf").style.strokeDashoffset = 326.7 * (1 - Math.min(1, Math.max(0, v / PER)));
 $("start").onclick = async () => {
   actx(); const l = $("start").lastElementChild; $("start").disabled = true; l.textContent = "Loading…"; pool = poolNow(); run = buildRun(pool, cfg.rounds, s => seen.has(s) ? 1 : 0);
   await Promise.race([Promise.all(run.map(async s => { s._b = null; s.url = ""; s.url = await findOp(s).catch(() => "") })), wait(6000)]); // no preview in time: that round goes without the song
   l.textContent = "Play"; $("start").disabled = false; seen.add(run); round = 0; score = 0; res = []; $("sc")._v = 0; next();
 };
 function next() {
-  hush(); if (round >= run.length) return finish(); cur = run[round]; clues = CLUES.filter(c => c.has(cur)); opened = 1; at = 0; wrong = 0; over = false; loadOp(cur); new Image().src = cover(cur); new Image().src = cover(cur, true);
+  hush(); if (round >= run.length) return finish(); cur = run[round]; clues = CLUES.filter(c => c.has(cur)); open = []; at = ""; wrong = 0; over = false; loadOp(cur); new Image().src = cover(cur); new Image().src = cover(cur, true);
   $("revtop").hidden = $("revact").hidden = true; $("play-ui").hidden = false; $("game").classList.remove("won", "lost"); $("ws").textContent = ""; $("wl").textContent = "Worth now"; $("wr").textContent = ""; $("gi").value = ""; $("gi").placeholder = `Search ${num(pool.length)} anime…`; matches = []; sug(); show("game"); render(); clue();
   matchMedia("(pointer:coarse)").matches || $("gi").focus();
 }
 function render() {
   const k = stageOf(round, run.length); theme(k); $("dtabs").innerHTML = STAGES.map((n, i) => `<div class="${i < k ? "past" : ""} ${i == k ? "on" : ""}">${n}</div>`).join("");
   tween($("sc"), score); $("smax").textContent = "/ " + num(run.length * PER); $("rn").textContent = `${round + 1} / ${run.length}`; tween($("wn"), now$()); ring(now$());
-  $("strip").innerHTML = clues.map((c, i) => `<button class="${i < opened ? "un" : ""} ${i == at ? "sel" : ""}" data-i="${i}" ${i < opened ? "" : "disabled"}>${c.k}</button>`).join("");
-  const last = opened >= clues.length; $("more").disabled = last; $("ml").textContent = last ? "No clues left" : "Next clue"; $("mc").textContent = last ? "" : "−" + num(worth(opened, clues.length, 0) - worth(opened + 1, clues.length, 0));
+  $("hand").innerHTML = clues.map(({ k }) => { const un = open.includes(k), c = num(COST[k]); return `<button class="${un ? "un" : ""} ${k == at ? "sel" : ""}" data-k="${k}" aria-label="${k}${un ? "" : `, costs ${c} points`}" ${un || COST[k] < now$() ? "" : "disabled"}>${icon(k.toLowerCase().replace("review", "star"))}<span>${k}</span>${un ? "" : `<i>−${c}</i>`}</button>` }).join("");
 }
-function clue() { $("clue").innerHTML = clues[at].html(cur); drawOp() }
-$("strip").onclick = e => { const b = e.target.closest("button"); if (b && +b.dataset.i != at) { hush(); at = +b.dataset.i; render(); clue() } };
+function clue() { const c = clues.find(c => c.k == at); $("clue").innerHTML = c ? c.html(cur) : `<p class="huge">?</p><p class="by">Pick a card</p>`; if (c) kick($("clue"), "deal"); drawOp() }
+$("hand").onclick = e => {
+  const b = e.target.closest("button"), k = b && b.dataset.k; if (!k || k == at) return; const fresh = !open.includes(k); if (fresh && COST[k] >= now$()) return;
+  hush(); at = k; if (fresh) open.push(k); render(); clue(); if (fresh && k == "Song") playOp(cur); if (e.detail && !matchMedia("(pointer:coarse)").matches) $("gi").focus(); else if (!e.detail) $("hand").querySelector(".sel").focus();
+};
 $("clue").onclick = e => { if (e.target.closest("#opb")) playOp(cur) };
-$("more").onclick = () => { if (opened >= clues.length) return; hush(); at = opened++; render(); clue(); if (now$() <= 0) return end(false, "Out of points"); if (clues[at].open) clues[at].open(cur) };
 $("giveup").onclick = () => end(false, "Gave up");
 
 const gi = $("gi");
@@ -199,9 +213,9 @@ function guess(g) {
   gi.value = ""; matches = []; sug(); if (g === cur) return end(true); wrong++; $("wr").textContent = "✗ " + (g.e || g.n); if (now$() <= 0) return end(false, "Out of points"); render(); kick(document.querySelector(".srch.lg"), "shake");
 }
 function end(ok, why) {
-  if (over) return; hush(); gi.blur(); over = true; const pts = ok ? now$() : 0, s = cur; score += pts; res.push({ ok, pts, n: opened, s }); $("play-ui").hidden = true; $("game").classList.add(ok ? "won" : "lost");
+  if (over) return; hush(); gi.blur(); over = true; const pts = ok ? now$() : 0, s = cur; score += pts; res.push({ ok, pts, n: open.length, s }); $("play-ui").hidden = true; $("game").classList.add(ok ? "won" : "lost");
   $("revtop").hidden = false; $("revtop").innerHTML = `<div class="cover"><img src="${esc(cover(s, true))}" alt=""><span class="bdg ${ok ? "" : "bad"}">${ok ? "Named" : "Missed"}</span></div><div class="rtx"><div class="rt">${esc(s.e || s.n)}</div><div class="rm">${s.e ? esc(s.n) + " · " : ""}${s.y}</div>${s.url ? `<div class="rs"><b>${esc(s.o[2])}</b><span>${esc(s.o[3])} · ${esc(s.o[4].split(" · ")[0].replace(/^IN\b/, "Insert song"))}</span></div>` : ""}${s.r ? `<div class="rs"><a href="https://anilist.co/review/${+s.r[2]}" target="_blank" rel="noopener">Review by ${esc(s.r[1])}</a></div>` : ""}</div>`;
-  tween($("sc"), score); $("wl").textContent = ""; tween($("wn"), pts); ring(pts); $("ws").textContent = ok ? opened + (opened == 1 ? " clue" : " clues") : why; kick($("wn"), ok ? "pop" : "dim");
+  tween($("sc"), score); $("wl").textContent = ""; tween($("wn"), pts); ring(pts); $("ws").textContent = ok ? open.length + (open.length == 1 ? " clue" : " clues") : why; kick($("wn"), ok ? "pop" : "dim");
   $("nxl").textContent = round + 1 >= run.length ? "See results" : "Next"; $("stop").hidden = !s.url; $("revact").hidden = false; if (s.url) playOp(s);
 }
 $("stop").onclick = () => playOp(cur); $("nx").onclick = () => { round++; next() };
@@ -212,6 +226,21 @@ function finish() {
 }
 $("copy").onclick = () => copyText($("copy"), `Guess the Anime · ${num(score)}/${num(run.length * PER)} · ${rankFor(score, run.length * PER)}\n` + res.map((r, k) => `${k + 1}. ${r.ok ? "✓ " + r.n + (r.n == 1 ? " clue" : " clues") : "✗"}`).join("\n") + "\nktens.me/games/guess-the-anime");
 $("again").onclick = () => { show("setup"); $("start").click() }; $("back").onclick = () => show("setup"); $("leave").onclick = () => { hush(); show("setup") };
+
+/* ---------- distractions: comments that name the wrong show, sound effects, petals and a truck ---------- */
+const SAY = ["草", "wwwwwww", "88888888", "skill issue", "my little brother got this", "so easy lol", "peak", "mid", "read the manga", "the dub is better", "source: trust me", "I know this one", "tip of my tongue", "episode 3 broke me", "who's cutting onions", "you're overthinking it", "just buy the poster", "nani", "filler arc", "skip the intro", "he's right behind you", "my waifu could solve this", "wrong again?", "it gets good after ep 40", "なにこれ", "ワロタ"];
+const LIE = ["it's ${x}", "${x}???", "100% ${x}", "${x} for sure", "obviously ${x}"], SFX = ["ゴゴゴゴ", "ドドドド", "ドキドキ", "バーン", "ざわざわ", "シーン"], any = a => a[Math.floor(Math.random() * a.length)];
+const fly = (html, cls, css, frames, ms, ease = "linear") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; d.style.cssText = css; $("bg").append(d); d.animate(frames, { duration: ms, easing: ease }).onfinish = () => d.remove(); return d };
+let lane = 0; function chat() {
+  let t = any(SAY); if (Math.random() < .5) { const w = any(pool.slice(0, 120)); if (w && w != cur) t = any(LIE).replace("${x}", () => w.e || w.n) } // never the real answer
+  lane = (lane + 3 + Math.floor(Math.random() * 3)) % 11; fly(esc(t), "dm", `top:${3 + lane * 8.6}%;font-size:${1 + Math.random() * .9}rem;opacity:${.4 + Math.random() * .35}`, [{ transform: "none" }, { transform: "translateX(calc(-100vw - 100% - 40px))" }], 7000 + Math.random() * 6000);
+}
+const TRUCK = '<svg viewBox="0 0 240 110" width="100%"><rect x="4" y="8" width="150" height="76" rx="6" fill="currentColor"/><path d="M160 30h36q6 0 9 5l19 25q4 5 4 11v13h-68z" fill="currentColor"/><path d="M172 40h21q3 0 5 3l12 17h-38z" fill="#120c08"/><g fill="#120c08" stroke="currentColor" stroke-width="6"><circle cx="46" cy="88" r="15"/><circle cx="192" cy="88" r="15"/></g><text x="79" y="52" text-anchor="middle">NEXT STOP: ISEKAI</text></svg>';
+let act = 0; const ACTS = [
+  () => { const side = Math.random() < .5 ? "left" : "right", z = Math.random() * 16 - 8; fly(any(SFX), "sfx", `${side}:${1 + Math.random() * 9}%;top:${8 + Math.random() * 30}%`, [{ opacity: 0, transform: `scale(2.4) rotate(${z}deg)` }, { opacity: .55, transform: `scale(1) rotate(${z}deg)`, offset: .12 }, ...[.2, .3, .4, .5, .6].map((o, i) => ({ opacity: .5, offset: o, transform: `translate(${i % 2 ? 6 : -6}px,${i % 2 ? -4 : 4}px) rotate(${z}deg)` })), { opacity: 0, transform: `scale(1.1) rotate(${z}deg)` }], 2200) },
+  () => { for (let i = 0; i < 12; i++) setTimeout(() => fly("", "petal", `left:${Math.random() * 100}%;opacity:.7`, [{ transform: "none" }, { transform: `translate(${-60 - Math.random() * 160}px,110vh) rotate(${400 + Math.random() * 400}deg)` }], 5000 + Math.random() * 3500), i * 220) },
+  () => fly(TRUCK, "truck", "opacity:.8", [{ transform: "none" }, { transform: "translateX(calc(100vw + 110%))" }], 3400, "cubic-bezier(.4,.1,.7,.6)")];
+setInterval(() => { if (!$("game").hidden && !document.hidden && $("bg").childElementCount < 24) chat() }, 800); setInterval(() => { if (!$("game").hidden && !document.hidden) ACTS[act++ % ACTS.length]() }, 5200);
 
 getJson("anime-quiz.json").then(j => { ALL = j.shows; for (const s of ALL) { s.id = s.i; s.names = [s.n, s.e, ...s.k].filter(Boolean).map(nk); s.key = s.names.join(" ") } $("start").lastElementChild.textContent = "Play"; era(); fan(); fan(); fan() }).catch(() => say("Couldn't load the anime. Refresh to try again.", 1));
 </script></body></html>
