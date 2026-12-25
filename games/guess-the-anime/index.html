@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0a0807">
+<title>Guess the Anime · ktens.me</title>
+<link rel="preconnect" href="https://s4.anilist.co"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src 'self' https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9a59'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231b0f07'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../shared/ui.css?v=CM"><link rel="stylesheet" href="../shared/round.css?v=CM">
+<style>
+/* start screen */
+#setup{grid-template-columns:minmax(0,1fr)!important}
+.fan{position:relative;height:clamp(120px,32vh,320px);aspect-ratio:1.7;margin-bottom:clamp(14px,3.4vh,34px)}
+.fan i{position:absolute;top:0;left:50%;height:100%;aspect-ratio:.7;border-radius:14px;overflow:hidden;background:var(--s2);border:1px solid #ffffff24;box-shadow:0 20px 50px #0009;transform:translateX(-50%) rotate(var(--a)) translateX(var(--x)) scale(var(--z))}
+.fan i:nth-child(1){--a:-9deg;--x:-58%;--z:.84}.fan i:nth-child(2){--a:9deg;--x:58%;--z:.84}.fan i:nth-child(3){--a:0deg;--x:0%;--z:1}
+.fan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(9px);transform:scale(1.15);opacity:0;transition:opacity .9s}.fan img.in{opacity:1}
+.fan b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(3rem,12vh,6.4rem)/1 var(--code);color:#fff;text-shadow:0 4px 30px #000b}
+.set{width:min(440px,100%);margin-top:clamp(14px,3vh,28px)}
+.era{display:flex;justify-content:space-between;align-items:center;min-height:24px}.era b{font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums}
+.rng{position:relative;height:30px}.rng::before{content:"";position:absolute;left:11px;right:11px;top:13px;height:4px;border-radius:2px;background:var(--s3)}.rng .fl{position:absolute;top:13px;height:4px;background:var(--grad);border-radius:2px}
+.rng input{position:absolute;left:0;width:100%;top:0;margin:0;height:30px;pointer-events:none;-webkit-appearance:none;appearance:none;background:none}
+.rng input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#130e0b;border:3px solid var(--t1);cursor:grab}.rng input::-moz-range-thumb{pointer-events:auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#130e0b;border:3px solid var(--t1);cursor:grab}
+.decs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}.decs .chip{padding:6px 0;text-align:center}
+.plays{display:flex;gap:12px;justify-content:center;margin-top:clamp(14px,3vh,26px)}.plays .btn{height:58px;font-size:1.05rem;padding:0 40px}
+.stp{display:flex;align-items:center;background:#ffffff0a;border-radius:var(--r);border:1px solid #ffffff1f}.stp button{background:none;border:0;width:42px;height:56px;font-size:1.2rem}.stp button:hover{color:var(--t1)}.stp output{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.pc{margin-top:14px;color:var(--mute);font:.84rem var(--code)}.pc b{font-size:1.1rem;color:var(--t1)}
+/* clues */
+.worth{--d:clamp(92px,15vh,136px)}.worth strong{font-size:calc(var(--d)*.19)}.row{display:flex;gap:10px}.row>*{flex:1}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.strip button{position:relative;background:none;border:0;padding:9px 0 6px;font:600 .74rem/1.2 var(--sans);color:var(--mute);border-radius:8px;white-space:nowrap;transition:color .15s}.strip button::before{content:"";position:absolute;left:2px;right:2px;top:0;height:4px;border-radius:2px;background:var(--s3);transition:background .4s}
+.strip .un{color:var(--fg)}.strip .un::before{background:color-mix(in srgb,var(--t1) 50%,transparent)}.strip .sel{color:var(--t1)}.strip .sel::before{background:var(--grad)}.strip button:disabled{cursor:default;color:#8d7d6f}
+.clue{position:relative;height:clamp(188px,30vh,270px);margin-top:8px;border-radius:18px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#201815f0,#15100df5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 22px;text-align:center;overflow:hidden}
+.clue>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.clue .q{font-size:clamp(1.05rem,2.5vh,1.4rem);font-weight:600;line-height:1.36;text-wrap:balance}.clue .q.long{font-size:clamp(.98rem,2.1vh,1.15rem)}
+.clue .huge{font-size:clamp(1.5rem,4.4vh,2.3rem);font-weight:800;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.clue .by{color:var(--mute);font-size:.84rem}.clue .lab{position:absolute;top:14px;left:0;right:0}
+.clue .chips{justify-content:center;gap:8px}.clue .chip{font-size:.98rem;padding:7px 13px;cursor:default;pointer-events:none}
+.opb{display:flex;align-items:center;gap:18px;width:min(420px,100%)}.opb button{flex:none;width:68px;height:68px;border-radius:50%;padding:0}.opb button .ic{width:26px;height:26px}
+.bars{flex:1;height:84px;display:flex;align-items:center;gap:4px}.bars i{flex:1;height:100%;border-radius:4px;background:linear-gradient(var(--t1),var(--t2));transform:scaleY(.06);opacity:.35}.bars i.on{opacity:1}
+.blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px);transform:scale(1.2);animation:none!important}
+.acts .go i{font:600 .84rem var(--code);opacity:.72}
+#revtop .cover{aspect-ratio:.7;width:clamp(96px,17vh,170px)}.rs a{color:var(--mute);font-size:.8rem;text-underline-offset:3px}.rl img{height:52px;width:37px}
+body.kb .strip,body.kb .acts,body.kb .worth{display:none}body.kb .clue{height:calc(var(--vh,100dvh) - 200px);min-height:90px;max-height:230px;margin-top:0}
+@media(min-width:900px) and (min-height:521px){.won .cover,.lost .cover{width:clamp(130px,27vh,230px)!important}.strip button{font-size:.82rem}}
+@media(max-height:800px) and (min-height:521px){.worth{--d:88px;margin:0 auto 6px}.clue{height:clamp(150px,26vh,200px)}.wrong{margin-top:4px}}@media(max-height:800px){#wl{display:none}.clue{gap:8px;padding:12px 14px}.clue .chips{gap:6px}.clue .chip{font-size:.88rem;padding:5px 10px}}@media(max-height:720px) and (min-height:521px){.worth{--d:80px}.fan{height:22vh}}
+@media(min-width:900px){#end .row{margin-top:18px}}
+@media(max-height:520px){.hero{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.hero>.fan{grid-column:1;grid-row:1/7;height:56vh;margin:0}.hero>:not(.fan){grid-column:2}.set{margin-top:6px}.plays,.pc{margin-top:8px}.plays .btn{height:46px}.stp button{height:44px}
+ #play-ui:not([hidden]){display:contents}.strip,.clue{grid-column:1}.strip{grid-row:3}.clue{grid-row:4/8;height:auto;min-height:150px;margin:0;padding:10px 16px;gap:6px}.acts,.find,.wrong{grid-column:2}.acts{grid-row:5}.find{grid-row:6}.wrong{grid-row:7}.strip button{padding:7px 0 2px}.clue .lab{top:8px}.clue .chip{font-size:.84rem;padding:4px 9px}.opb button{width:52px;height:52px}.bars{height:56px}.wrong{margin-top:2px}.acts,.find{margin-top:7px}#game:not(.won,.lost)>.worth{--d:88px;grid-column:2;grid-row:3/5}#revtop:not([hidden]){display:flex;align-items:center;gap:18px;text-align:left}#revtop .cover{width:86px;margin:0;flex:none}}
+@media(max-height:520px) and (max-width:700px){.clue{min-height:120px}}
+</style></head><body data-view="setup">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.4-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 6.5v11l8-5.5z" fill="currentColor"/><path d="M18 6v12"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 8v4.5h-4.5"/><path d="M18.5 12.5a7 7 0 1 1-2.1-5"/></symbol>
+</defs></svg>
+<div class="frame">
+<header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/></svg></span>Games<span class="crumb">/ Guess the Anime</span></a></header>
+<main>
+<section id="setup"><div class="hero">
+ <div class="fan" id="fan" aria-hidden="true"><i></i><i></i><i><b>?</b></i></div>
+ <h1>Guess<br>the <em>anime</em></h1>
+ <div class="set"><div class="era"><span class="lab">Era</span><b id="em"></b></div>
+  <div class="rng"><div class="fl" id="efl"></div><input type="range" id="lo" aria-label="From year"><input type="range" id="hi" aria-label="To year"></div><div class="decs" id="decs"></div></div>
+ <div class="plays"><button class="btn go" id="start" disabled><svg class="ic"><use href="#i-play"/></svg><span>Loading…</span></button><div class="stp" role="group" aria-label="Rounds"><button id="rm" aria-label="Fewer rounds">−</button><output id="rv"></output><button id="rp" aria-label="More rounds">+</button></div></div>
+ <p class="pc" id="pc"></p><p class="msg" id="msg" role="status" aria-live="polite"></p>
+</div></section>
+
+<section id="game" hidden>
+ <div class="dtabs" id="dtabs"></div>
+ <div class="gscore"><div><b id="sc">0</b><small id="smax"></small></div><div class="gr"><span id="rn"></span><button class="iconbtn" id="leave"><svg class="ic"><use href="#i-back"/></svg>Back</button></div></div>
+ <div id="revtop" hidden></div>
+ <div class="worth"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient></defs><circle class="rtk" cx="60" cy="60" r="52"/><circle class="rf" id="rf" cx="60" cy="60" r="52"/></svg><small id="wl">Worth now</small><strong id="wn">10,000</strong><small id="ws"></small></div>
+ <div id="play-ui">
+  <div class="strip" id="strip"></div><div class="clue" id="clue" aria-live="polite"></div>
+  <div class="acts"><button class="btn go" id="more"><span id="ml">Next clue</span><i id="mc"></i></button><button class="iconbtn sq" id="giveup" aria-label="Give up on this anime" title="Give up on this anime"><svg class="ic"><use href="#i-skip"/></svg></button></div>
+  <div class="find"><div class="sug" id="sug" hidden></div><label class="srch lg"><svg class="ic"><use href="#i-search"/></svg><input id="gi" placeholder="Search anime…" aria-label="Your answer" autocomplete="off" spellcheck="false"><button type="button" class="clr" id="clr" aria-label="Clear" hidden><svg class="ic"><use href="#i-x"/></svg></button></label></div><p class="wrong" id="wr" aria-live="polite"></p>
+ </div>
+ <div class="revact" id="revact" hidden><button class="btn ghost" id="stop"></button><button class="btn go" id="nx"><span id="nxl">Next</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>
+</section>
+
+<section id="end" hidden>
+ <p class="lab">Final score</p><p class="big" id="final"></p><p class="lab" id="fsub"></p>
+ <ol class="rl" id="rl"></ol>
+ <div class="row"><button class="btn go" id="again"><svg class="ic"><use href="#i-redo"/></svg>Again</button><button class="btn ghost" id="copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button><button class="btn ghost" id="back">Menu</button></div>
+</section>
+</main>
+<footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Anime info, posters and reviews from AniList · previews by Apple Music &amp; Deezer</footer>
+</div>
+<script src="../shared/core.js?v=CM"></script>
+<script>
+const PER = 10000, LAST = 2500, WRONG = 500, STAGES = ["Easy", "Medium", "Hard", "Expert", "Brutal"], SNIP = 8;
+const SLICE = [0, .1, .25, .45, .7, 1]; // share of the pool, best known first, that each stage draws from
+const RANKS = [[.9, "Final boss weeb"], [.7, "Certified otaku"], [.5, "Seasonal watcher"], [.3, "Shounen only"]], rankFor = (sc, max) => sc <= 0 ? "Touches grass" : (RANKS.find(r => sc / max >= r[0]) || [0, "Watched the clips"])[1];
+const stageOf = (r, n) => Math.min(4, Math.floor(r * 5 / n));
+/* 10,000 on the first clue, 2,500 on the last, the same step each time; 500 off per wrong guess */
+const worth = (opened, total, wrong) => Math.max(0, Math.round(PER - (PER - LAST) * (opened - 1) / Math.max(1, total - 1)) - WRONG * wrong);
+/* L is sorted best known first. Each stage takes its own slice; shows not played lately come first */
+function buildRun(L, n, old = () => 0) {
+  n = Math.min(n, L.length); const per = Array(5).fill(0), at = Array(5).fill(0), out = []; for (let r = 0; r < n; r++) per[stageOf(r, n)]++;
+  for (let r = 0; r < n; r++) {
+    const k = stageOf(r, n), w = (SLICE[k + 1] - SLICE[k]) / per[k], from = SLICE[k] + w * at[k]++, lo = Math.floor(from * L.length), hi = Math.max(lo + 1, Math.ceil((from + w) * L.length));
+    const band = shuf(L.slice(lo, hi)).filter(s => !out.includes(s)).sort((a, b) => old(a) - old(b)); out.push(band[0] || L.find(s => !out.includes(s)));
+  } return out;
+}
+const YMIN = 1977, YMAX = new Date().getFullYear(), KEY = "gta1", COVER = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/";
+const cover = (s, big) => COVER + (big ? s.a.replace("medium/", "large/") : s.a);
+let cfg = { lo: YMIN, hi: YMAX, rounds: 5, ...ls(KEY) }; cfg.rounds = Math.max(1, Math.min(20, +cfg.rounds || 5));
+const seen = memory("gta_seen", 220); let ALL = [];
+const poolNow = () => ALL.filter(s => s.y >= cfg.lo && s.y <= cfg.hi);
+const say = (t, err) => { $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : "") };
+const show = id => { document.body.dataset.view = id; ["setup", "game", "end"].forEach(s => $(s).hidden = s != id); kick($(id), "view"); if (id != "game") theme(null); if (id == "setup") refresh() };
+function theme(k) { const p = k == null ? null : TIER[k], R = document.documentElement.style; ["--t1", "--t2", "--b1", "--b2"].forEach((v, i) => p ? R.setProperty(v, p[i]) : R.removeProperty(v)); document.querySelector('meta[name="theme-color"]').content = p ? p[2] : "#0a0807" }
+
+/* ---------- start screen ---------- */
+const DECS = [1980, 1990, 2000, 2010, 2020], decLo = d => d == 1980 ? YMIN : d, decHi = d => Math.min(d + 9, YMAX), decOn = d => cfg.lo == decLo(d) && cfg.hi == decHi(d);
+function refresh() { if (!ALL.length) return; const n = poolNow().length; $("pc").innerHTML = `<b>${num(n)}</b> anime in the pool`; $("start").disabled = n < 2; $("rv").textContent = cfg.rounds; say(n < 2 ? "Not enough anime. Widen the era." : ""); ls(KEY, cfg) }
+function era() {
+  let l = +$("lo").value, h = +$("hi").value; if (l > h) [l, h] = [h, l]; cfg.lo = l; cfg.hi = h; const p = y => (y - YMIN) / (YMAX - YMIN);
+  $("efl").style.left = `calc(${p(l)} * (100% - 22px) + 11px)`; $("efl").style.width = `calc(${p(h) - p(l)} * (100% - 22px))`; $("em").textContent = l == YMIN && h == YMAX ? "All years" : l == h ? l : l + "–" + h;
+  $("decs").innerHTML = DECS.map(d => `<button class="chip ${decOn(d) ? "on" : ""}" data-d="${d}">${String(d).slice(2)}s</button>`).join(""); refresh();
+}
+const setEra = (l, h) => { $("lo").value = l; $("hi").value = h; era() };
+$("decs").onclick = e => { const d = +(e.target.dataset.d || 0); if (d) decOn(d) ? setEra(YMIN, YMAX) : setEra(decLo(d), decHi(d)) };
+for (const [i, v] of [["lo", cfg.lo], ["hi", cfg.hi]]) { $(i).min = YMIN; $(i).max = YMAX; $(i).value = v; $(i).oninput = era }
+$("rm").onclick = () => { cfg.rounds = Math.max(1, cfg.rounds - 1); refresh() }; $("rp").onclick = () => { cfg.rounds = Math.min(20, cfg.rounds + 1); refresh() };
+/* three blurred posters from the current era, one swapped every few seconds */
+let fanN = 0; function fan() {
+  if ($("setup").hidden || document.hidden || !ALL.length) return; const P = poolNow(), box = $("fan").children[fanN++ % 3], s = P[Math.floor(Math.random() * Math.min(P.length, 120))]; if (!s) return;
+  const im = new Image(); im.alt = ""; im.onload = () => { const old = [...box.querySelectorAll("img")]; box.prepend(im); requestAnimationFrame(() => requestAnimationFrame(() => { im.classList.add("in"); old.forEach(o => o.classList.remove("in")) })); setTimeout(() => old.forEach(o => o.remove()), 1000) }; im.src = cover(s);
+}
+setInterval(fan, 2600);
+
+/* ---------- sound ---------- */
+let node = null, an = null, raf = 0; const bins = new Uint8Array(64);
+function hush() { if (node) { const n = node; node = null; n.src.onended = null; n.g.gain.cancelScheduledValues(0); n.g.gain.setTargetAtTime(0, A.ctx.currentTime, .04); try { n.src.stop(A.ctx.currentTime + .25) } catch { } } drawOp() }
+function sound(buf, len) {
+  hush(); const c = actx(), src = c.createBufferSource(), g = c.createGain(), t = c.currentTime + .02, d = Math.min(len, buf.duration); if (!an) { an = c.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = .7; an.connect(c.destination) }
+  src.buffer = buf; src.connect(g); g.connect(an); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .5); g.gain.setValueAtTime(1, t + d - 1); g.gain.linearRampToValueAtTime(0, t + d); src.start(t, 0, d);
+  const me = node = { src, g, t0: t, d }; src.onended = () => { if (node === me) { node = null; drawOp() } }; drawOp(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+}
+function drawOp() { const on = !!node, b = $("opb"); if (b) { b.innerHTML = icon(on ? "stop" : "play"); b.setAttribute("aria-label", on ? "Stop" : "Play the opening") } $("stop").innerHTML = icon(on ? "stop" : "play") + `<span>${on ? "Stop" : "Play"}</span>`; if (!on) document.querySelectorAll(".bars i").forEach(i => { i.style.transform = ""; i.className = "" }) }
+function tick() { if (!node) return; const bs = document.querySelectorAll(".bars i"); if (bs.length) { an.getByteFrequencyData(bins); const p = (A.ctx.currentTime - node.t0) / node.d; bs.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(.06, Math.min(1, bins[1 + i] / 255 * (.62 + i * .03)))})`; b.className = i / bs.length <= p ? "on" : "" }) } raf = requestAnimationFrame(tick) }
+const findOp = async s => { if (!s.o) return ""; const o = { id: s.o[0], xid: s.o[1], cc: s.o[5], a: "" }, g = (await lookup([o])).get(o); return g ? g.url : "" };
+/* links expire within minutes, so a failed download asks for a fresh one once */
+const loadOp = s => s._b ||= (async () => { if (!s.url) return null; try { return await decode(await getAudio(s.url)) } catch { } try { s.url = await findOp(s); return s.url ? await decode(await getAudio(s.url)) : null } catch { return null } })();
+
+/* ---------- clues, hardest first. A show without one of them simply has fewer ---------- */
+const CLUES = [
+  { k: "Take", has: s => s.t, html: s => `<p class="q">${esc(s.t)}</p>` },
+  { k: "Review", has: s => s.r, html: s => `<p class="q${s.r[0].length > 110 ? " long" : ""}">“${esc(s.r[0].replace(/^["“”]+|["“”]+$/g, ""))}”</p><p class="by">${esc(s.r[1])}, AniList</p>` },
+  { k: "Tags", has: s => s.g.length > 2, html: s => `<div class="chips">${s.g.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` },
+  { k: "Title", has: s => s.x, html: s => `<p class="lab">${s.p ? "Plot" : "Title"} · translated 10 times</p><p class="${s.p ? "q long" : "huge"}">${esc(s.x)}</p>` },
+  { k: "Niche", has: s => s.c || s.q.length, html: s => (s.c ? `<p class="lab">Side character</p><p class="huge">${esc(s.c)}</p>` : "") + `<p class="by">${s.q.map(esc).join(" · ")}</p>` },
+  { k: "Song", has: s => s.url, html: s => `<div class="opb"><button class="btn go" id="opb" aria-label="Play the opening">${icon("play")}</button><div class="bars" aria-hidden="true">${"<i></i>".repeat(28)}</div></div>`, open: s => playOp(s) },
+  { k: "Poster", has: s => s.a, html: s => `<img class="blur" src="${esc(cover(s))}" alt="Blurred poster">` }];
+async function playOp(s) { if (node) return hush(); actx(); const was = clues[at], b = await loadOp(s); if (cur != s || $("game").hidden || !over && clues[at] != was) return; if (b) sound(b, over ? 30 : SNIP); else if (!over) $("wr").textContent = "The song didn't load." }
+
+/* ---------- game ---------- */
+let pool = [], run = [], round = 0, score = 0, res = [], cur = null, clues = [], opened = 1, at = 0, wrong = 0, over = false, matches = [], sel = 0;
+const now$ = () => worth(opened, clues.length, wrong), ring = v => $("rf").style.strokeDashoffset = 326.7 * (1 - Math.min(1, Math.max(0, v / PER)));
+$("start").onclick = async () => {
+  actx(); const l = $("start").lastElementChild; $("start").disabled = true; l.textContent = "Loading…"; pool = poolNow(); run = buildRun(pool, cfg.rounds, s => seen.has(s) ? 1 : 0);
+  await Promise.race([Promise.all(run.map(async s => { s._b = null; s.url = ""; s.url = await findOp(s).catch(() => "") })), wait(6000)]); // no preview in time: that round goes without the song
+  l.textContent = "Play"; $("start").disabled = false; seen.add(run); round = 0; score = 0; res = []; $("sc")._v = 0; next();
+};
+function next() {
+  hush(); if (round >= run.length) return finish(); cur = run[round]; clues = CLUES.filter(c => c.has(cur)); opened = 1; at = 0; wrong = 0; over = false; loadOp(cur); new Image().src = cover(cur); new Image().src = cover(cur, true);
+  $("revtop").hidden = $("revact").hidden = true; $("play-ui").hidden = false; $("game").classList.remove("won", "lost"); $("ws").textContent = ""; $("wl").textContent = "Worth now"; $("wr").textContent = ""; $("gi").value = ""; $("gi").placeholder = `Search ${num(pool.length)} anime…`; matches = []; sug(); show("game"); render(); clue();
+  matchMedia("(pointer:coarse)").matches || $("gi").focus();
+}
+function render() {
+  const k = stageOf(round, run.length); theme(k); $("dtabs").innerHTML = STAGES.map((n, i) => `<div class="${i < k ? "past" : ""} ${i == k ? "on" : ""}">${n}</div>`).join("");
+  tween($("sc"), score); $("smax").textContent = "/ " + num(run.length * PER); $("rn").textContent = `${round + 1} / ${run.length}`; tween($("wn"), now$()); ring(now$());
+  $("strip").innerHTML = clues.map((c, i) => `<button class="${i < opened ? "un" : ""} ${i == at ? "sel" : ""}" data-i="${i}" ${i < opened ? "" : "disabled"}>${c.k}</button>`).join("");
+  const last = opened >= clues.length; $("more").disabled = last; $("ml").textContent = last ? "No clues left" : "Next clue"; $("mc").textContent = last ? "" : "−" + num(worth(opened, clues.length, 0) - worth(opened + 1, clues.length, 0));
+}
+function clue() { $("clue").innerHTML = clues[at].html(cur); drawOp() }
+$("strip").onclick = e => { const b = e.target.closest("button"); if (b && +b.dataset.i != at) { hush(); at = +b.dataset.i; render(); clue() } };
+$("clue").onclick = e => { if (e.target.closest("#opb")) playOp(cur) };
+$("more").onclick = () => { if (opened >= clues.length) return; hush(); at = opened++; render(); clue(); if (now$() <= 0) return end(false, "Out of points"); if (clues[at].open) clues[at].open(cur) };
+$("giveup").onclick = () => end(false, "Gave up");
+
+const gi = $("gi");
+const find = q => { q = nk(q); if (!q) return []; const ws = q.split(" "), cq = q.replace(/ /g, ""); return pool.map((s, i) => ws.every(w => s.key.includes(w)) || s.names.some(n => n.replace(/ /g, "").includes(cq)) ? [Math.min(...s.names.map(n => n == q ? 0 : n.startsWith(q) ? 1 : (" " + n).includes(" " + q) ? 2 : 3)), i, s] : null).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 30).map(x => x[2]) };
+function sug() {
+  const s = $("sug"), q = gi.value.trim(); $("clr").hidden = !gi.value; s.hidden = !matches.length && !nk(q);
+  s.innerHTML = matches.map((m, k) => `<div class="${k == sel ? "on" : ""}" data-k="${k}"><em class="t"><b>${hl(m.e || m.n, q)}</b><span>${m.e ? hl(m.n, q) + " · " : ""}${m.y}</span></em></div>`).join("") || `<p class="none">No match in this era.</p>`;
+  if (s.children[sel]) s.children[sel].scrollIntoView({ block: "nearest" });
+}
+$("sug").onmousedown = e => { const d = e.target.closest("[data-k]"); if (d) { e.preventDefault(); guess(matches[d.dataset.k]) } };
+gi.oninput = () => { matches = find(gi.value); sel = 0; sug() }; gi.onfocus = () => { if (matches.length) sug() }; $("clr").onclick = () => { gi.value = ""; matches = []; sug(); gi.focus() };
+addEventListener("pointerdown", e => { if (!e.target.closest(".find")) $("sug").hidden = true });
+gi.onkeydown = e => { if (e.key == "ArrowDown" || e.key == "ArrowUp") { sel = Math.max(0, Math.min(matches.length - 1, sel + (e.key == "ArrowDown" ? 1 : -1))); sug(); e.preventDefault() } else if (e.key == "Enter" && matches[sel]) { e.preventDefault(); e.stopPropagation(); guess(matches[sel]) } };
+function guess(g) {
+  gi.value = ""; matches = []; sug(); if (g === cur) return end(true); wrong++; $("wr").textContent = "✗ " + (g.e || g.n); if (now$() <= 0) return end(false, "Out of points"); render(); kick(document.querySelector(".srch.lg"), "shake");
+}
+function end(ok, why) {
+  if (over) return; hush(); gi.blur(); over = true; const pts = ok ? now$() : 0, s = cur; score += pts; res.push({ ok, pts, n: opened, s }); $("play-ui").hidden = true; $("game").classList.add(ok ? "won" : "lost");
+  $("revtop").hidden = false; $("revtop").innerHTML = `<div class="cover"><img src="${esc(cover(s, true))}" alt=""><span class="bdg ${ok ? "" : "bad"}">${ok ? "Named" : "Missed"}</span></div><div class="rtx"><div class="rt">${esc(s.e || s.n)}</div><div class="rm">${s.e ? esc(s.n) + " · " : ""}${s.y}</div>${s.url ? `<div class="rs"><b>${esc(s.o[2])}</b><span>${esc(s.o[3])} · ${esc(s.o[4].split(" · ")[0].replace(/^IN\b/, "Insert song"))}</span></div>` : ""}${s.r ? `<div class="rs"><a href="https://anilist.co/review/${+s.r[2]}" target="_blank" rel="noopener">Review by ${esc(s.r[1])}</a></div>` : ""}</div>`;
+  tween($("sc"), score); $("wl").textContent = ""; tween($("wn"), pts); ring(pts); $("ws").textContent = ok ? opened + (opened == 1 ? " clue" : " clues") : why; kick($("wn"), ok ? "pop" : "dim");
+  $("nxl").textContent = round + 1 >= run.length ? "See results" : "Next"; $("stop").hidden = !s.url; $("revact").hidden = false; if (s.url) playOp(s);
+}
+$("stop").onclick = () => playOp(cur); $("nx").onclick = () => { round++; next() };
+addEventListener("keydown", e => { if (e.key == "Enter" && over && !$("revact").hidden && !$("game").hidden && !/^(BUTTON|A)$/.test(document.activeElement.tagName)) { e.preventDefault(); $("nx").click() } });
+function finish() {
+  const max = run.length * PER; show("end"); $("final").textContent = num(score); $("fsub").textContent = `out of ${num(max)} · ${rankFor(score, max)}`;
+  $("rl").innerHTML = res.map(r => `<li><img src="${esc(cover(r.s))}" alt=""><div><b>${esc(r.s.e || r.s.n)}</b><span>${r.s.y}</span></div><div class="pt ${r.ok ? "good" : "bad"}">${r.ok ? "+" + num(r.pts) : "0"}<span>${r.ok ? r.n + (r.n == 1 ? " clue" : " clues") : "missed"}</span></div></li>`).join("");
+}
+$("copy").onclick = () => copyText($("copy"), `Guess the Anime · ${num(score)}/${num(run.length * PER)} · ${rankFor(score, run.length * PER)}\n` + res.map((r, k) => `${k + 1}. ${r.ok ? "✓ " + r.n + (r.n == 1 ? " clue" : " clues") : "✗"}`).join("\n") + "\nktens.me/games/guess-the-anime");
+$("again").onclick = () => { show("setup"); $("start").click() }; $("back").onclick = () => show("setup"); $("leave").onclick = () => { hush(); show("setup") };
+
+getJson("anime-quiz.json").then(j => { ALL = j.shows; for (const s of ALL) { s.id = s.i; s.names = [s.n, s.e, ...s.k].filter(Boolean).map(nk); s.key = s.names.join(" ") } $("start").lastElementChild.textContent = "Play"; era(); fan(); fan(); fan() }).catch(() => say("Couldn't load the anime. Refresh to try again.", 1));
+</script></body></html>

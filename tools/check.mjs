@@ -32,4 +32,12 @@ const at = t => { const k = an.findIndex(i => S[i][2].toLowerCase().startsWith(t
 for (const t of ["paranoid android", "my generation", "walk like an egyptian"]) assert.equal(at(t), Infinity, t + " is not in the anime genre"); assert.ok(at("roundabout") < Infinity);
 const core = read("shared/core.js"), cls = core.match(/class Song \{[\s\S]+?\r?\n\}/)[0], saga = new Function("Cat", cls + "\nreturn t => { Cat.shows = [t]; return new Song([0, 0, '', 0, 0, 0, 0, 0, 0, '', 0], 0).saga }")({});
 for (const [x, y] of [["Shingeki no Kyojin", "Shingeki no Kyojin Season 3 Part 2"], ["NARUTO", "NARUTO: Shippuuden"], ["JoJo no Kimyou na Bouken (TV)", "JoJo no Kimyou na Bouken: Stone Ocean"], ["Boku no Hero Academia", "Boku no Hero Academia 2"], ["Haikyuu!!", "Haikyuu!! TO THE TOP"]]) assert.equal(saga(x), saga(y), y); assert.notEqual(saga("Bleach"), saga("Black Clover"));
-console.log(`ok: points, titles, stages, ${S.length} songs (${a.songs.length} in the first load), ${ph} Filipino songs in the Philippine top 100`);
+// Guess the Anime: points per clue, stages, and clues that never say the answer
+const ga = read("guess-the-anime/index.html"), take = re => { const m = ga.match(re); assert.ok(m, "anime page is missing " + re); return m[0] };
+const q = new Function(`const shuf=a=>a.slice();${take(/const PER = [^\n]+/)}\n${take(/const SLICE = [^\n]+/)}\n${take(/const stageOf[^\n]+/)}\n${take(/const worth = [^\n]+/)}\n${take(/function buildRun[\s\S]+?return out;\r?\n}/)}\nreturn {worth,buildRun}`)();
+for (const n of [5, 6, 7]) { assert.equal(q.worth(1, n, 0), 10000); assert.equal(q.worth(n, n, 0), 2500); assert.equal(q.worth(n, n, 5), 0); assert.equal(q.worth(1, n, 1), 9500) }
+for (const n of [1, 5, 12]) { const run = q.buildRun(pool, n).map(s => s.i); assert.equal(new Set(run).size, n); assert.deepEqual(run, [...run].sort((x, y) => x - y), "later rounds are harder") } assert.equal(q.buildRun(pool.slice(0, 3), 5).length, 3);
+const shows = json("anime-quiz.json").shows, flat = s => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim(); assert.ok(shows.length > 300 && new Set(shows.map(s => s.i)).size == shows.length);
+for (const s of shows) { assert.ok(s.n && s.t && s.a && s.y >= 1977 && s.y <= now, "bad show " + s.n); for (const name of [s.n, s.e].filter(Boolean).map(flat).filter(n => n.length > 3)) for (const clue of [s.t, s.r && s.r[0], s.x, s.c, ...s.g].filter(Boolean)) assert.ok(!(" " + flat(clue) + " ").includes(" " + name + " "), `${s.n} is named in its own clue: ${clue}`) }
+
+console.log(`ok: points, titles, stages, ${S.length} songs (${a.songs.length} in the first load), ${ph} Filipino songs in the Philippine top 100, ${shows.length} anime to guess`);
