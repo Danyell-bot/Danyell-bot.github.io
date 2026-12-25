@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://s4.anilist.co"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src 'self' https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9a59'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231b0f07'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../shared/ui.css?v=CP"><link rel="stylesheet" href="../shared/round.css?v=CP">
+<link rel="stylesheet" href="../shared/ui.css?v=CQ"><link rel="stylesheet" href="../shared/round.css?v=CQ">
 <style>
 /* start screen */
 #setup{grid-template-columns:minmax(0,1fr)!important}
@@ -50,7 +50,7 @@
 .dark{inset:0;background:#000;display:grid;place-items:center;font:700 1.100rem var(--code);color:#8a7c70}.petal{top:-20px;width:14px;height:14px;border-radius:100% 0 100% 0;background:#ffb7cd}
 #revtop .cover{aspect-ratio:.7;width:clamp(96px,17vh,170px)}.rs a{color:var(--mute);font-size:.8rem;text-underline-offset:3px}.rl img{height:52px;width:37px}
 body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:calc(var(--vh,100dvh) - 200px);min-height:90px;max-height:230px;margin-top:0}
-@media(max-width:700px) and (min-height:521px){.hand{grid-auto-flow:row;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}.hand button{height:clamp(52px,8vh,76px);gap:3px}.hand .ic{width:17px;height:17px}.clue{height:clamp(168px,27vh,270px);padding:14px 16px}.subt{bottom:9%}}
+@media(max-width:700px) and (min-height:521px){.hand{grid-auto-flow:row;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}.hand button{height:clamp(52px,8vh,76px);gap:3px}.hand .ic{width:17px;height:17px}.clue{height:clamp(160px,26vh,270px);padding:14px 16px}.subt{bottom:9%}}
 @media(min-width:900px) and (min-height:521px){.won .cover,.lost .cover{width:clamp(130px,27vh,230px)!important}.hand button{font-size:.82rem}}
 @media(max-height:800px) and (min-height:521px){.worth{--d:88px;margin:0 auto 6px}.clue{height:clamp(150px,26vh,200px)}.wrong{margin-top:4px}}@media(max-height:800px){#wl{display:none}.clue{gap:8px;padding:12px 14px}.clue .chips{gap:6px}.clue .chip{font-size:.88rem;padding:5px 10px}}@media(max-height:720px) and (min-height:521px){.worth{--d:80px}.fan{height:22vh}#revtop .cover{width:84px}}
 @media(min-width:900px){#end .row{margin-top:18px}}
@@ -110,7 +110,7 @@ body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb .clue{height:c
 </main>
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Anime info, posters and reviews from AniList · previews by Apple Music &amp; Deezer</footer>
 </div>
-<script src="../shared/core.js?v=CP"></script>
+<script src="../shared/core.js?v=CQ"></script>
 <script>
 const PER = 10000, WRONG = 500, STAGES = ["Easy", "Medium", "Hard", "Expert", "Brutal"], SNIP = 8;
 const SLICE = [0, .1, .25, .45, .7, 1]; // share of the pool, best known first, that each stage draws from
