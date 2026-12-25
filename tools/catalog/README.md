@@ -15,5 +15,13 @@ Refreshing the raw files (each one resumes where it stopped):
 - `years.js`: earliest release in Apple's store, for Filipino songs and songs we only know from a reissue
 - `xid.js`: uncensored audio for explicit songs
 
+Anime (run in this order, then `build.js` with `GAMES=<repo>/games` set):
+
+- `anime-seasons.js`: the 50 most popular shows of every season since 1985, from AniList
+- `anime-themes.js`: their openings and endings, from AnimeThemes
+- `anime-score.js`: scores each theme by the show's popularity, its place in its season, and opening or ending
+- `anime-fetch.js <min members>`: finds the missing ones on Deezer
+- `jptitles.js`: hand-checked pairs of romanized and Japanese titles
+
 How a song is ranked in a country: its real streams there if it charted, otherwise its worldwide total times the share of the artist's listeners in that country.
 After a rebuild, change `DATA_V` in `games/shared/core.js` and run `node tools/check.mjs`.
