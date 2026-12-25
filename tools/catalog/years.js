@@ -1,0 +1,7 @@
+// earliest release of the same song by the same artist in Apple's store: catches digital re-releases, which is most older Filipino music. [id, year|0, title, credit]
+// Apple allows about 25 searches a minute. Best known first, resumable.
+const {fs,lines,base,isVar,names}=require('./lib');const done=new Set(lines('years.jsonl').map(x=>x[0])),mb=new Set(lines('mb.jsonl').filter(x=>x[1]).map(x=>x[0]));
+const Q=JSON.parse(fs.readFileSync('core.json')).filter(s=>!done.has(s[0])&&((s[5].includes('opm')&&s[7]<2500)||(s[6]&&!mb.has(s[0])))).sort((a,b)=>a[7]-b[7]);console.log('queue',Q.length);
+(async()=>{let n=0,ok=0;for(const s of Q){const A=names(s[2]),t=s[1].replace(/\s*[\(\[].*?[\)\]]/g,'')||s[1];let y=0,good=false;for(let i=0;i<3&&!good;i++){try{const r=await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=50&country='+(s[5].includes('opm')?'PH':'US')+'&term='+encodeURIComponent(t+' '+s[2].split(/,| & /)[0]),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;
+const L=(await r.json()).results.filter(x=>base(x.trackName)==base(s[1])&&!isVar(x.trackName)&&names(x.artistName).some(a=>A.includes(a))).map(x=>+x.releaseDate.slice(0,4)).filter(v=>v>1900);y=L.length?Math.min(...L):0;good=true}catch{await new Promise(r=>setTimeout(r,20000))}}
+if(good){fs.appendFileSync('years.jsonl',JSON.stringify([s[0],y,s[1],s[2]])+'\n');if(y)ok++}if(++n%50==0)console.log(n,'dated',ok,'of',Q.length);await new Promise(r=>setTimeout(r,2100))}console.log('DONE',n,ok)})();

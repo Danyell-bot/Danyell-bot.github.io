@@ -12,7 +12,8 @@ Refreshing the raw files (each one resumes where it stopped):
 - `fetchnew.js`: well-known songs we don't have yet, from Deezer
 - `dz.js`: the real main artist for songs that came from Deezer
 - `inst.js`: marks instrumentals, from lrclib
-- `mb.js`: first release year where we only know a reissue, from MusicBrainz
+- `years.js`: earliest release in Apple's store, for Filipino songs and songs we only know from a reissue
+- `xid.js`: uncensored audio for explicit songs
 
 How a song is ranked in a country: its real streams there if it charted, otherwise its worldwide total times the share of the artist's listeners in that country.
 After a rebuild, change `DATA_V` in `games/shared/core.js` and run `node tools/check.mjs`.

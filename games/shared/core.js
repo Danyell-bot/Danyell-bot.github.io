@@ -1,6 +1,6 @@
 /* Shared by the games: song catalogue, who-knows-it ranking per country, pools, previews, colours. */
 "use strict";
-const DATA_V = "20261225a", BUILD = "BUILD-CA";
+const DATA_V = "20261225b", BUILD = "BUILD-CB";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => n.toLocaleString("en-US"), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -38,7 +38,7 @@ const warm = i => { for (const e = Math.min(Cat.songs.length, i + 1500); i < e; 
 const loadAll = () => Cat.full ||= getJson("b.json").then(j => { Cat.alt = j.alt; for (const s of Cat.songs) s._k = undefined; addSongs(j); warm(0) }).catch(e => { Cat.full = null; throw e });
 
 /* on a good connection, fetch the rest once the page has settled */
-const loadSoon = then => { const c = navigator.connection || {}; if (!c.saveData && !/2g|3g/.test(c.effectiveType || "")) setTimeout(() => loadAll().then(then, () => { }), 2500) };
+const loadSoon = then => { const c = navigator.connection || {}; if (!c.saveData && !/2g|3g/.test(c.effectiveType || "")) setTimeout(() => loadAll().then(then, () => { }), 5000) };
 
 /* ---------- how well a song is known where the player lives. idx = song numbers, best known first ---------- */
 const Region = {

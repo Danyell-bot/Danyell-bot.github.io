@@ -2,7 +2,7 @@
 //   node build.js <old songs.json> <out dir>        (raw inputs: artists.jsonl cc/*.html apple.jsonl new.jsonl corpus.json xid.jsonl inst.jsonl)
 const {fs,flat,base,isVar,names,fa,lines,SPLIT}=require('./lib');const {load,CC}=require('./model');
 const [,,OLD,OUT]=process.argv;const J=JSON.parse(fs.readFileSync(OLD)),M=load(),A=J.artists,GK=Object.keys(J.genres),NOW=new Date().getFullYear();
-const ap=new Map(lines('apple.jsonl').map(a=>[a[0],a])),xid=new Map(lines('xid.jsonl').map(x=>[x[0],x[1]])),mb=new Map(lines('mb.jsonl').map(x=>[x[0],x[1]])),inst=new Set(lines('inst.jsonl').filter(x=>x[1]=='i').map(x=>x[0]));
+const ap=new Map(lines('apple.jsonl').map(a=>[a[0],a])),xid=new Map(lines('xid.jsonl').map(x=>[x[0],x[1]])),mb=new Map();for(const f of ['mb.jsonl','years.jsonl'])for(const x of lines(f))if(x[1]&&!(mb.get(x[0])<=x[1]))mb.set(x[0],x[1]);const inst=new Set(lines('inst.jsonl').filter(x=>x[1]=='i').map(x=>x[0]));
 const corpus=new Map();for(const t of JSON.parse(fs.readFileSync('corpus.json')).tracks){const k=base(t.t)+'|'+fa(t.a);if(!(corpus.get(k)?.r>t.r))corpus.set(k,t)}
 
 /* ---------- what is not a song ---------- */
@@ -53,7 +53,7 @@ for(const g of SG.values()){
  const ex=g.some(v=>v.e)||!!(co&&co.e);
  const score=v=>(v.t.length>(w?w.t.length:0)+14?-3:0)+(UNSURE.test(v.t)?-2:0)+(v.id>0?2:0)+(ex?(v.id<0&&v.e?4:v.cl?1:0):0)+(v.an?3:0)-(v.isNew?.5:0);
  const v=[...g].sort((a,b)=>score(b)-score(a)||b.old-a.old)[0];
- const sure=g.filter(x=>x.ys&&x.y),ok=g.filter(x=>!x.yu&&x.y>1900),any=g.filter(x=>x.y>1900);let y=Math.min(...(sure.length?sure:ok.length?ok:any).map(x=>x.y));const ay=g.map(z=>z.ay).filter(z=>z>1900);if(co&&co.y>1900){if(ay.some(z=>Math.abs(z-co.y)<=1)&&y<co.y-1&&co.y>=1995)y=co.y;else if(co.y<y&&!sure.length)y=co.y}let yu=!sure.length&&!ok.length;const oldAct=y>=2004&&(firstY.get(fa(g[0].n))||9999)<1996&&!sure.length;if(oldAct)yu=true;else if(yu&&co&&Math.abs(co.y-y)<=1&&y>=1995)yu=false;const my=g.map(z=>mb.get(z.id)).find(Boolean);if(my&&my<=y+1){y=Math.min(y,my);yu=false}if(/taylor.?s version/i.test(g[0].t))y=Math.max(y,2021);if(!(y<=NOW))continue;
+ const sure=g.filter(x=>x.ys&&x.y),ok=g.filter(x=>!x.yu&&x.y>1900),any=g.filter(x=>x.y>1900);let y=Math.min(...(sure.length?sure:ok.length?ok:any).map(x=>x.y));const ay=g.map(z=>z.ay).filter(z=>z>1900);if(co&&co.y>1900){if(ay.some(z=>Math.abs(z-co.y)<=1)&&y<co.y-1&&co.y>=1995)y=co.y;else if(co.y<y&&!sure.length)y=co.y}let yu=!sure.length&&!ok.length;const oldAct=y>=2004&&(firstY.get(fa(g[0].n))||9999)<1996&&!sure.length;if(oldAct)yu=true;else if(yu&&co&&Math.abs(co.y-y)<=1&&y>=1995)yu=false;const my=g.map(z=>mb.get(z.id)).find(Boolean);if(my&&my<=y+1){if(yu||my<=y-2)y=Math.min(y,my);yu=false}if(/taylor.?s version/i.test(g[0].t))y=Math.max(y,2021);if(!(y<=NOW))continue;
  const x=ex?(xid.get(v.id)||(v.id>0?-(g.find(z=>z.id<0&&z.e)||{id:0}).id:0)):0;
  const own=[...new Set(g.flatMap(z=>z.own))];if(!own.length&&co&&CK[co.k]&&co.k!='kpop')own.push(CK[co.k]);
  const L=w&&names(v.cr).includes(fa(w.lead))?w.lead:lead1(v.cr),G=genres(names(v.cr).includes(fa(v.n))?v.n:L,own.slice(0,2),an);

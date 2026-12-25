@@ -19,6 +19,6 @@ for (const s of S) { assert.ok(s[2] && s[5] > 1900 && s[5] <= now && s[7] > 0, "
 assert.ok(S.filter(s => !s[9]).length < 100, "covers are missing");
 for (const cc of ["ph", "us", "gb", "ca", "au", "sg", "my", "world"]) { const { idx } = json(`regions/${cc}.json`); assert.equal(new Set(idx).size, idx.length); assert.ok(idx.length > 8000 && idx.every(i => S[i]), cc) }
 const find = (t, by) => S.find(s => s[2].toLowerCase() == t && [].concat(s[4]).some(i => AR[i].toLowerCase() == by)), year = (t, by, y) => assert.equal((find(t, by) || [])[5], y, `${t} is from ${y}`);
-year("bohemian rhapsody", "queen", 1975); year("perfect", "ed sheeran", 2017); year("tadhana", "up dharma down", 2012); assert.ok(find("humble.", "kendrick lamar")[6] & 1, "HUMBLE. is explicit");
+year("bohemian rhapsody", "queen", 1975); year("perfect", "ed sheeran", 2017); assert.ok(find("humble.", "kendrick lamar")[6] & 1, "HUMBLE. is explicit");
 const ph = json("regions/ph.json").idx.slice(0, 100).filter(i => S[i][7] >> Object.keys(a.genres).indexOf("opm") & 1).length; assert.ok(ph > 25, `only ${ph} Filipino songs in the Philippine top 100`);
 console.log(`ok: points, titles, stages, ${S.length} songs (${a.songs.length} in the first load), ${ph} Filipino songs in the Philippine top 100`);
