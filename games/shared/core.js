@@ -1,6 +1,6 @@
 /* Shared by the games: song catalogue, who-knows-it ranking per country, pools, previews, colours. */
 "use strict";
-const DATA_V = "20261225b", BUILD = "BUILD-CB";
+const DATA_V = "20261225c", BUILD = "BUILD-CC";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => n.toLocaleString("en-US"), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -103,26 +103,6 @@ try { if (navigator.audioSession) navigator.audioSession.type = "playback" } cat
 function actx() { const C = window.AudioContext || window.webkitAudioContext; if (!A.ctx) A.ctx = new C({ latencyHint: "interactive" }); if (A.ctx.state != "running") A.ctx.resume().catch(() => { }); return A.ctx }
 const getAudio = url => fetch(url).then(r => { if (!r.ok) throw Error("audio"); return r.arrayBuffer() }), decode = b => new Promise((ok, no) => actx().decodeAudioData(b, ok, no));
 
-/* ---------- colour of a cover, as a readable accent on the dark page ---------- */
-const colours = new Map();
-function coverHue(url) {
-  if (!url) return Promise.resolve(null); if (colours.has(url)) return colours.get(url);
-  const p = new Promise(ok => {
-    const im = new Image(); im.crossOrigin = "anonymous"; im.onerror = () => ok(null);
-    im.onload = () => {
-      try {
-        const c = document.createElement("canvas"); c.width = c.height = 24; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 24, 24);
-        const d = x.getImageData(0, 0, 24, 24).data, B = Array.from({ length: 18 }, () => ({ w: 0, h: 0 }));
-        for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), D = M - m; if (D < .12) continue; const h = 60 * (M == r ? ((g - b) / D + 6) % 6 : M == g ? (b - r) / D + 2 : (r - g) / D + 4), w = D * D; const k = B[Math.min(17, Math.floor(h / 20))]; k.w += w; k.h += w * h }
-        const k = B.reduce((a, b) => b.w > a.w ? b : a); ok(k.w < 4 ? { h: 60, c: .03 } : { h: k.h / k.w, c: .15 })
-      } catch { ok(null) }
-    }; im.src = url
-  }); colours.set(url, p); return p;
-}
-/* hsl hue in, evenly light accent out (light enough to carry dark text) */
-const accent = hue => hue ? hue.c < .1 ? "#e9dfd2" : `hsl(${Math.round(hue.h)} 88% ${hue.h > 200 && hue.h < 300 ? 76 : hue.h > 40 && hue.h < 190 ? 60 : 68}%)` : "";
-const setAccent = c => { const r = document.documentElement.style; c ? r.setProperty("--ac", c) : r.removeProperty("--ac") };
-
 /* ---------- finding songs by typing: every word must match; titles first, best known first ---------- */
 function findSongs(list, q, n = 30) {
   q = nk(q); if (!q) return []; const ws = q.split(" "), hit = [], cq = q.replace(/ /g, "");
@@ -131,18 +111,6 @@ function findSongs(list, q, n = 30) {
   return hit.sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
 }
 const sameSong = (a, b) => a === b || a.base == b.base && a.ais.some(i => b.ais.includes(i));
-const mark = (t, q) => { const i = q ? t.toLowerCase().indexOf(q.toLowerCase()) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length)) };
-const img = (u, cls = "") => u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async"${cls && ` class="${cls}"`}>` : `<i class="ph"></i>`;
-const songRow = (s, q = "", extra = "") => `${img(s.art)}<span><b>${mark(s.title, q)}</b><small>${mark(s.by, q)}${s.year ? " · " + s.year : ""}${s.show ? " · " + esc(s.show) : ""}</small></span>${extra}`;
-
-/* genre tiles with a cover of the best known song in each; onPick gets the genre key ("" = everything) */
-function drawTiles(box, picked, count, onPick) {
-  const top = {}; const by = [...Region.rank.keys()].map(i => Cat.songs[i]).filter(Boolean), used = new Set();
-  for (const [g, k] of Cat.gk.map((g, k) => [g, k])) { const s = by.find(s => s.gm & 1 << k && s.a && !used.has(s.a)) || Cat.songs.find(s => s.gm & 1 << k && s.a); if (s) { used.add(s.a); top[g] = s } }
-  const all = by.find(s => !used.has(s.a));
-  box.innerHTML = [["", "Everything", all], ...Cat.gk.map(g => [g, Cat.genres[g], top[g]])].map(([g, n, s]) => { const c = count(g); return `<button class="tile" data-g="${g}" aria-pressed="${g ? picked.includes(g) : !picked.length}"${c === 0 ? " disabled" : ""}>${img(s && s.art)}<span><b>${esc(n)}</b><small>${typeof c == "number" ? c ? num(c) : "none" : c}</small></span></button>` }).join("");
-  box.onclick = e => { const b = e.target.closest(".tile"); if (b) onPick(b.dataset.g) };
-}
 const copyText = async (btn, text) => { const s = btn.querySelector("span") || btn, was = s.dataset.was ||= s.textContent; try { await navigator.clipboard.writeText(text); s.textContent = "Copied" } catch { s.textContent = "Couldn't copy" } setTimeout(() => s.textContent = was, 1500) };
 
 /* a newer build id in ver.txt makes a stale cached page reload once with a fresh URL */
