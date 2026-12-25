@@ -1,34 +1,25 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Games · ktens.me</title>
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fa0ff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%230b0c14'/%3E%3C/svg%3E">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17110a">
+<title>Games · ktens.me</title><meta name="description" content="Free music games in your browser: Guess the Song and Save One.">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb02e'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231a0f03'/%3E%3C/svg%3E">
+<link rel="preload" href="shared/anybody.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="shared/core.css?v=CA">
 <style>
-:root{--bg:#0a0807;--s1:#1a1411;--s2:#251c18;--line:#ffffff14;--fg:#f7eee5;--mute:#a59585;--ac:#ffb454}
-*{box-sizing:border-box}html{height:100%}
-body{margin:0;background:radial-gradient(900px 500px at 75% -10%,#3a2012 0,transparent 60%),var(--bg);color:var(--fg);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-a{color:inherit}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top{display:flex;align-items:center;padding:14px 24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
-.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07;display:grid;place-items:center}
-main{max-width:980px;width:100%;margin:0 auto;padding:0 24px;align-self:center}
-h1{text-transform:uppercase;font-weight:800;font-size:clamp(2rem,6vh + 1rem,3.4rem);letter-spacing:-.04em;line-height:1.05;margin:0 0 8px}h1 em{font-style:normal;color:var(--ac)}
-.sub{color:var(--mute);margin:0 0 clamp(18px,4vh,36px);font-size:1.05rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.card{display:flex;flex-direction:column;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
-a.card:hover{transform:translateY(-3px);border-color:#ffb45466;background:#1d1613}
-.thumb{height:clamp(90px,18vh,150px);border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07}.thumb .ic{width:44px;height:44px}
-.card h2{margin:0;font-size:1.1rem}.card p{margin:2px 0 0;color:var(--mute);font-size:.9rem}
-.soon{border-style:dashed;opacity:.55}.soon .thumb{background:var(--s2);color:var(--mute)}
-.foot{padding:8px 24px 14px;text-align:center;color:var(--mute);font-size:.78rem}.foot a{margin:0 8px;text-decoration:none}.foot a:hover{color:var(--fg)}
-</style></head><body>
-<header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/></svg></span>Games</a></header>
-<main>
-<h1>Quick games,<br><em>no sign-up.</em></h1><p class="sub">Free, runs in your browser, nothing to install.</p>
-<div class="grid">
-<a class="card" href="/games/guess-the-song/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg></div><div><h2>Guess the Song</h2><p>Hear a snippet, name the track. Pick your genres, artists and era.</p></div></a>
-<a class="card" href="/games/save-one/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></div><div><h2>Save One</h2><p>Ten hits from a year. Keep only one.</p></div></a>
-<div class="card soon"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><h2>Next game</h2><p>Coming soon.</p></div></div>
-</div>
-</main>
-<footer class="foot"><a href="/">ktens.me</a><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a></footer>
-</body></html>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:4px 0 10px;min-height:0;max-width:1500px;width:100%;margin:0 auto}
+.p{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px;border-radius:30px;padding:clamp(18px,3vw,40px);text-decoration:none;overflow:hidden;min-width:0;min-height:0;background:var(--s1);transition:transform .25s var(--ease)}
+.p b{align-self:center;font-weight:900;font-size:min(34vh,15vw);line-height:.8;letter-spacing:-.03em;color:var(--ac);white-space:nowrap}
+.p h2{margin:0;font-size:clamp(1.7rem,3.4vw,3rem);font-stretch:118%}.p p{margin:0;font-weight:550;color:var(--mute);font-size:1.05rem}
+.p.y{background:var(--ac);color:var(--on)}.p.y b{color:var(--on);font-stretch:78%}.p.y p{color:#1a0f03cc}
+.p:focus-visible{outline-offset:4px}
+/* the clip gets longer, so the number gets wider: the whole game in one move */
+.clip{animation:wide 5s var(--ease) infinite alternate}@keyframes wide{0%,18%{font-stretch:50%}82%,100%{font-stretch:135%}}
+@media(hover:hover){.p:hover{transform:scale(1.012)}}.p:active{transform:scale(.985)}
+@media(max-width:899px) and (min-height:521px){.two{grid-template:1fr 1fr/minmax(0,1fr);gap:12px}.p b{font-size:min(17vh,31vw)}.p{border-radius:24px}.p p{font-size:.96rem}}
+</style></head><body><div class="app">
+<header class="top"><a class="brand" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg>ktens.me</a></header>
+<main><div class="two">
+<a class="p" href="/games/guess-the-song/"><b class="disp clip" aria-hidden="true">0.1s</b><h2 class="disp">Guess the Song</h2><p>Hear a sliver. Name it. New daily five.</p></a>
+<a class="p y" href="/games/save-one/"><b class="disp" aria-hidden="true">10→1</b><h2 class="disp">Save One</h2><p>Ten songs from one year. You keep one.</p></a>
+</div></main>
+<footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Free, nothing to install, no sign-up.</footer>
+</div></body></html>

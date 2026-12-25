@@ -1,0 +1,3 @@
+// covers for songs that have none: [id, art]
+const {fs,lines}=require('./lib');const done=new Set(lines('art.jsonl').map(x=>x[0]));(async()=>{let n=0;for(const f of ['a.json','b.json'])for(const s of JSON.parse(fs.readFileSync(process.argv[2]+'/'+f)).songs){if(s[9]||done.has(s[0]))continue;n++;
+try{const j=await(await fetch(s[0]<0?'https://api.deezer.com/track/'+-s[0]:'https://itunes.apple.com/lookup?id='+s[0],{signal:AbortSignal.timeout(12000)})).json(),u=s[0]<0?j.album&&j.album.md5_image&&'d/'+j.album.md5_image:null;if(u)fs.appendFileSync('art.jsonl',JSON.stringify([s[0],u])+'\n')}catch{}await new Promise(r=>setTimeout(r,120))}console.log('without cover',n,'found',lines('art.jsonl').length)})();

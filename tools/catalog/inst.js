@@ -1,0 +1,6 @@
+// lyrics database check for the songs people will actually get: i = instrumental, l = has lyrics, n = unknown. Resumable.
+const {fs,lines,base,names}=require('./lib');const done=new Set(lines('inst.jsonl').map(x=>x[0]));const Q=JSON.parse(fs.readFileSync('core.json')).filter(s=>!done.has(s[0])).sort((a,b)=>a[7]-b[7]);let n=0,c={i:0,l:0,n:0},bad=0;console.log('queue',Q.length);
+async function w(){while(Q.length&&bad<60){const s=Q.shift(),t=s[1].replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+-\s+.*$/,'')||s[1],a=s[2].split(/,| & /)[0];let r='n';
+ try{const x=await fetch('https://lrclib.net/api/search?track_name='+encodeURIComponent(t)+'&artist_name='+encodeURIComponent(a),{headers:{'User-Agent':'song-game-check/1.0'},signal:AbortSignal.timeout(15000)});if(x.status!=200)throw x.status;const j=(await x.json()).filter(y=>base(y.trackName)==base(t));if(j.length){const i=j.filter(y=>y.instrumental).length,l=j.filter(y=>y.plainLyrics||y.syncedLyrics).length;r=l>=i?'l':'i'}bad=0}catch(e){bad++;await new Promise(z=>setTimeout(z,1500));continue}
+ c[r]++;fs.appendFileSync('inst.jsonl',JSON.stringify([s[0],r,s[1],s[2]])+'\n');if(++n%200==0)console.log(n,JSON.stringify(c),'left',Q.length)}}
+Promise.all(Array.from({length:8},w)).then(()=>console.log('DONE',n,JSON.stringify(c)));

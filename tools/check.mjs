@@ -1,0 +1,24 @@
+// Self-check for both games: scoring, stages and the generated catalogue. Run: node tools/check.mjs
+import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
+const read = f => readFileSync(new URL("../games/" + f, import.meta.url), "utf8"), json = f => JSON.parse(read("data/" + f));
+const page = read("guess-the-song/index.html"), grab = re => { const m = page.match(re); assert.ok(m, "page is missing " + re); return m[0] };
+const g = new Function(`const shuf=a=>a.slice(),seen=null;${grab(/const SLICE = [^\n]+/)}\n${grab(/const RANKS = [^\n]+/)}\n${grab(/const worth = [^\n]+/)}\n${grab(/(const|function) stageOf[^\n]+/)}\n${grab(/function buildRun[\s\S]+?return out;\n}/)}\nreturn {worth,rankFor,buildRun,stageOf}`)();
+
+for (const [s, pts] of [[.1, 10000], [.5, 7388], [1, 6417], [3, 5093], [30, 3500], [60, 3500]]) assert.equal(g.worth(s), pts, `points at ${s}s`);
+for (const [sc, t] of [[45000, "Music Genius"], [44999, "Music Expert"], [34999, "Music Buff"], [24999, "Radio Regular"], [14999, "Shower Singer"], [0, "Silence Enjoyer"]]) assert.equal(g.rankFor(sc, 50000), t);
+
+// rounds get harder, with no artist or show twice
+const pool = Array.from({ length: 500 }, (_, i) => ({ i, ais: [i], show: 0 }));
+for (const n of [3, 5, 10]) { const run = g.buildRun(pool, n); assert.equal(run.length, n); for (let r = 1; r < n; r++) assert.ok(run[r][0].i > run[r - 1][0].i, `round ${r + 1} of ${n} is harder`); assert.equal(new Set(run.flat()).size, 2 * n) }
+assert.equal(g.buildRun(pool.slice(0, 6), 5).length, 5, "a tiny pool still deals five rounds");
+
+// the catalogue
+const a = json("a.json"), b = json("b.json"), S = [...a.songs, ...b.songs], AR = [...a.artists, ...b.artists]; assert.equal(S.length, a.total);
+assert.equal(new Set(S.map(s => s[0])).size, S.length, "song ids are unique"); const now = new Date().getFullYear();
+for (const s of S) { assert.ok(s[2] && s[5] > 1900 && s[5] <= now && s[7] > 0, "bad row " + JSON.stringify(s)); for (const i of [].concat(s[4])) assert.ok(AR[i], "unknown artist in " + s[2]) }
+assert.ok(S.filter(s => !s[9]).length < 100, "covers are missing");
+for (const cc of ["ph", "us", "gb", "ca", "au", "sg", "my", "world"]) { const { idx } = json(`regions/${cc}.json`); assert.equal(new Set(idx).size, idx.length); assert.ok(idx.length > 8000 && idx.every(i => S[i]), cc) }
+const find = (t, by) => S.find(s => s[2].toLowerCase() == t && [].concat(s[4]).some(i => AR[i].toLowerCase() == by)), year = (t, by, y) => assert.equal((find(t, by) || [])[5], y, `${t} is from ${y}`);
+year("bohemian rhapsody", "queen", 1975); year("perfect", "ed sheeran", 2017); year("tadhana", "up dharma down", 2012); assert.ok(find("humble.", "kendrick lamar")[6] & 1, "HUMBLE. is explicit");
+const ph = json("regions/ph.json").idx.slice(0, 100).filter(i => S[i][7] >> Object.keys(a.genres).indexOf("opm") & 1).length; assert.ok(ph > 25, `only ${ph} Filipino songs in the Philippine top 100`);
+console.log(`ok: points, titles, stages, ${S.length} songs (${a.songs.length} in the first load), ${ph} Filipino songs in the Philippine top 100`);
