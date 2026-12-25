@@ -7,6 +7,7 @@
 Refreshing the raw files (each one resumes where it stopped):
 
 - `crawl.js`, `crawl-more.js`: Spotify totals per song, from Kworb artist pages
+- `genre1.js`: picks the one genre each song belongs to; add misplaced artists to its lists
 - `apple.js <base>`: explicit flag, genre and first release date from Apple
 - `jp.js <base>`: Japanese titles, so Japanese songs match their totals
 - `fetchnew.js`: well-known songs we don't have yet, from Deezer

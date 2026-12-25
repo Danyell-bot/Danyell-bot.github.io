@@ -22,10 +22,11 @@ const CK={rnb:'rnb',hiphop:'hiphop',pop:'pop',rock:'rock',country:'country',lati
 const tally=new Map(),oldG=new Map();for(const a of A)oldG.set(fa(a.n),a.g);
 for(const s of J.songs){const a=ap.get(s[0]);if(a){const k=fa(A[s[2]].n);let t=tally.get(k);if(!t)tally.set(k,t={n:0});t.n++;for(const g of gOf(a[5]))t[g]=(t[g]||0)+1}}
 const ID=['kpop','vocal','latin','metal','country'];
+const G1=require('./genre1');
 function genres(lead,own,anime){const k=fa(lead),t=tally.get(k),og=/living tombstone/i.test(lead)?["dance"]:oldG.get(k)||[],g=new Set(own);
  if(!g.size&&t&&t.n>3)for(const x in t)if(x!='n'&&t[x]/t.n>=.3)g.add(x);if(!g.size)og.filter(x=>x!='opm'&&x!='anime').slice(0,2).forEach(x=>g.add(x));
  for(const x of ID)if(og.includes(x)&&(x=='vocal'||(t&&t.n>3?(t[x]||0)/t.n>=.4:!own.length)))g.add(x);
- const ag=M.AG.get(k)||0,sh=M.share('ph',k);if(sh>=.35||(og.includes('opm')&&(sh>=.18||ag<2e7))||g.has('opm'))g.add('opm');if(ag>5e7&&sh<.12)g.delete('opm');
+ const ag=M.AG.get(k)||0,sh=M.share('ph',k);if(G1.isOpm(k,sh,ag,og.includes('opm'),g.has('opm')))g.add('opm');else g.delete('opm');
  if(g.has('kpop')&&!own.length)g.delete('pop');if(anime)g.add('anime');if(!g.size)g.add('pop');return g}
 
 /* ---------- every version we hold, grouped into songs ---------- */
@@ -59,14 +60,14 @@ for(const g of SG.values()){
  const v=[...g].sort((a,b)=>score(b)-score(a)||b.old-a.old)[0];
  const sure=g.filter(x=>x.ys&&x.y),ok=g.filter(x=>!x.yu&&x.y>1900),any=g.filter(x=>x.y>1900);let y=Math.min(...(sure.length?sure:ok.length?ok:any).map(x=>x.y));const ay=g.map(z=>z.ay).filter(z=>z>1900);if(co&&co.y>1900){if(ay.some(z=>Math.abs(z-co.y)<=1)&&y<co.y-1&&co.y>=1995)y=co.y;else if(co.y<y&&!sure.length)y=co.y}let yu=!sure.length&&!ok.length;const oldAct=y>=2004&&(firstY.get(fa(g[0].n))||9999)<1996&&!sure.length;if(oldAct)yu=true;else if(yu&&co&&Math.abs(co.y-y)<=1&&y>=1995)yu=false;const my=g.map(z=>mb.get(z.id)).find(Boolean);if(my&&my<=y+1){if(yu||my<=y-2)y=Math.min(y,my);yu=false}if(/taylor.?s version/i.test(g[0].t))y=Math.max(y,2021);const yf=g.map(z=>YF.get(z.id)).find(Boolean);if(yf){y=yf;yu=false}if(!(y<=NOW))continue;
  const x=ex?(xid.get(v.id)||(v.id>0?-(g.find(z=>z.id<0&&z.e)||{id:0}).id:0)):0;
- const own=[...new Set(g.flatMap(z=>z.own))];if(!own.length&&co&&CK[co.k]&&co.k!='kpop')own.push(CK[co.k]);
+ const own=[...new Set([v,...g].flatMap(z=>z.own))];if(!own.length&&co&&CK[co.k]&&co.k!='kpop')own.push(CK[co.k]);
  const L=w&&names(v.cr).includes(fa(w.lead))?w.lead:lead1(v.cr),G=genres(names(v.cr).includes(fa(v.n))?v.n:L,own.slice(0,2),an);
- const S={v,w,t:v.t.replace(FEAT,'').replace(/\s*[\(\[][^)\]]*\b(remaster(ed)?|album version|single version|radio edit|radio version|explicit|clean|mono|stereo|original mix|(radio|single|album|7" ?) ?mix|bonus track)\b[^)\]]*[\)\]]/ig,'').replace(/\s+-\s+[^-]*\bremaster(ed)?\b.*$/i,'').trim()||v.t,cr:v.cr,y,ex,x,G,an,sh:g.map(z=>z.sh).find(z=>z!=null),str,bb,ph,hot,old:v.old,yu,k:{},g};
+ const S={v,w,t:v.t.replace(FEAT,'').replace(/\s*[\(\[][^)\]]*\b(remaster(ed)?|album version|single version|radio edit|radio version|explicit|clean|mono|stereo|original mix|(radio|single|album|7" ?) ?mix|bonus track)\b[^)\]]*[\)\]]/ig,'').replace(/\s+-\s+[^-]*\bremaster(ed)?\b.*$/i,'').trim()||v.t,cr:v.cr,y,ex,x,G,own,gk:fa(names(v.cr).includes(fa(v.n))?v.n:L),an,sh:g.map(z=>z.sh).find(z=>z!=null),str,bb,ph,hot,old:v.old,yu,k:{},g};
  const local=G.has('opm');for(const c of CC){let n=w?M.known(w,c,local&&c=="ph"):str*(c=='us'?.02:.002)*(1);if(bb<1e9)n=Math.max(n,(c=='us'?3e6:c=='ca'||c=='gb'||c=='au'?3e5:4e4)/Math.pow(bb,.35));if(!w&&c=='ph'){if(ph<1e9)n=Math.max(n,6e6/Math.pow(ph,.4));else if(local)n=Math.max(n,hot)}S.k[c]=n}
  S.k.world=Math.max(str,bb<1e9?6e7/Math.pow(bb,.35):0);songs.push(S)}
 
 /* ---------- instrumentals found by the lyrics check, then ranks per country ---------- */
-const clean=require('./anime')(songs,J.shows,lead1).filter(s=>!inst.has(s.v.id));const REG=[...CC,'world'],rank={};
+const clean=require('./anime')(songs,J.shows,lead1).filter(s=>!inst.has(s.v.id)&&!G1.isScore(s.gk,s.t));for(const s of clean)s.G=new Set([G1.one({G:s.G,own:s.own,k:s.gk,og:oldG.get(s.gk)||[],t:tally.get(s.gk),title:s.t})]);const REG=[...CC,'world'],rank={};
 for(const c of REG)rank[c]=clean.filter(s=>s.k[c]>0).sort((a,b)=>b.k[c]-a.k[c]);
 const core=new Set();for(const c of REG){rank[c].slice(0,2700).forEach(s=>core.add(s));for(const g of GK)rank[c].filter(s=>s.G.has(g)).slice(0,c=='ph'||c=='world'?500:260).forEach(s=>core.add(s))}
 const ani=clean.filter(s=>s.G.has('anime')).sort((a,b)=>b.av-a.av);ani.slice(0,600).forEach(s=>core.add(s));
