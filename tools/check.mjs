@@ -22,7 +22,7 @@ const find = (t, by) => S.find(s => s[2].toLowerCase() == t && [].concat(s[4]).s
 year("bohemian rhapsody", "queen", 1975); year("perfect", "ed sheeran", 2017); assert.ok(find("humble.", "kendrick lamar")[6] & 1, "HUMBLE. is explicit");
 const ph = json("regions/ph.json").idx.slice(0, 100).filter(i => S[i][7] >> Object.keys(a.genres).indexOf("opm") & 1).length; assert.ok(ph > 25, `only ${ph} Filipino songs in the Philippine top 100`);
 for (const [t, y] of [["Mr. Blue Sky", 1977], ["Roxanne", 1978], ["Le Freak", 1978], ["Waterloo Sunset", 1967]]) assert.ok(S.some(s => s[2] == t && s[5] == y), t + " should be " + y);
-year("we are!", "hiroshi kitadani", 1999); // a theme can't be newer than the episode it first played in: stores often only have a reissue
+year("we are!", "hiroshi kitadani", 1999); year("last game", "zwei", 2018); year("history maker", "dean fujioka", 2016); year("drawing days", "splay", 2006); // a theme can't be newer than the episode it first played in: stores often only have a reissue
 // one genre per song: OPM stays in OPM, K-Pop in K-Pop
 const G = Object.keys(a.genres), of = n => [...new Set(S.filter(s => AR[[].concat(s[4])[0]] == n).map(s => G[Math.log2(s[7])]))].join(); assert.ok(S.every(s => Number.isInteger(Math.log2(s[7]))), "a song has more than one genre");
 for (const [n, g] of [["Eraserheads", "opm"], ["SB19", "opm"], ["Ben&Ben", "opm"], ["BTS", "kpop"], ["LISA", "kpop"], ["Céline Dion", "pop"], ["Creed", "rock"]]) assert.equal(of(n), g, n);

@@ -21,6 +21,7 @@ Anime (run in this order, then `build.js` with `GAMES=<repo>/games` set):
 - `anime-seasons.js`: the 50 most popular shows of every season since 1985, from AniList
 - `anime-themes.js`: their openings and endings, from AnimeThemes
 - `anime-score.js`: scores each theme by the show's popularity, its place in its season, and opening or ending
+- `anime-showyears.js <base>`: air dates for shows that only the older theme list has, so a song cannot be newer than its show
 - `anime-fetch.js <min members>`: finds the missing ones on Deezer
 - `jptitles.js`: hand-checked pairs of romanized and Japanese titles
 

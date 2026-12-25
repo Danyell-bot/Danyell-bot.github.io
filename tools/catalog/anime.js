@@ -5,6 +5,8 @@ const { fs, flat } = require('./lib'), { roma, bare, okArt } = require('./match'
 const WEST = /^(onerepublic|ellie goulding|zedd|the cure|aurora|yungblud|ashnikko|yes|petite meller|the bangles|radiohead|the who|savage garden|franz ferdinand|avril lavigne|duffy|jodeci|oasis|freddie mercury|enigma|pat metheny.*|dawid podsiad.*|backstreet boys|the script|imagine dragons|billie eilish|bon jovi|the calling|skillet|sum 41|good charlotte|green day|my chemical romance|linkin park|rosé|noel gallagher.*|beach house|bôa|coldplay|lady gaga|maroon 5|queen|the beatles|david bowie)$/i;
 // the name people know, where AniList's differs a lot
 const NAME = { 'Hagane no Renkinjutsushi: FULLMETAL ALCHEMIST': 'Fullmetal Alchemist: Brotherhood', 'Hagane no Renkinjutsushi': 'Fullmetal Alchemist' };
+// AniList files these under another name
+const AIRED = { 'School Rumble: Ichi Gakki Hoshuu': [2005, 'FALL'], 'BanG Dream! Movie: Episode of Roselia - I: Yakusoku': [2021, 'SPRING'], 'BanG Dream! Movie: Episode of Roselia - II: Song I Am.': [2021, 'SUMMER'], 'Udon no Kuni no Kiniro Kemari': [2016, 'FALL'], 'IDOLiSH7 Movie: LIVE 4bit - BEYOND THE PERiOD': [2023, 'SPRING'], 'Girls & Panzer: Kore ga Hontou no Anzio-sen desu!': [2014, 'SUMMER'], 'Aikatsu Stars!': [2016, 'SPRING'], 'Tentai Senshi Sunred 2nd Season': [2009, 'FALL'], 'Fate/stay night: Unlimited Blade Works Prologue': [2014, 'FALL'] };
 // same rule as Song.saga in the games: every season and film of a series is one
 const sagaOf = new Function('Cat', fs.readFileSync(process.env.GAMES + '/shared/core.js', 'utf8').match(/class Song \{[\s\S]+?\r?\n\}/)[0] + "\nreturn t => { Cat.shows = [t]; return new Song([0, 0, '', 0, 0, 0, 0, 0, 0, '', 0], 0).saga }")({});
 const slot = i => i.split(' · ')[0].replace(/ 1$/, '');
@@ -38,7 +40,17 @@ module.exports = function rankAnime(songs, SHOWS, lead1) {
     if (/miura jam|^aklo$/i.test(S.cr)) { S.an = false; S.G.delete('anime'); if (!S.G.size) S.G.add('rock'); S.show = null } // a cover act
   }
   // stores often only have a reissue ("We Are!" said 2024): a theme can't be newer than the episode it first played in
-  const late = []; for (const S of songs) if (S.an && S.th && S.y) { const t = S.th, ep = +(t.info.match(/eps (\d+)/) || [, 1])[1], at = t.y + Math.floor(({ WINTER: 0, SPRING: .25, SUMMER: .5, FALL: .75 }[t.ses] || 0) + (ep - 1) / 52); if (S.y > at + (/gundam uc/i.test(t.show) ? 5 : ep > 60 ? 2 + ep / 250 : 1)) { late.push(S.t + ' ' + S.y + '→' + at + ' ' + t.show + ' ' + t.info); S.y = at; S.yu = false } }
+  const key = x => String(x).toLowerCase().normalize('NFKC').replace(/\s+/g, ' ').trim(), SY = fs.existsSync('show_years.json') ? JSON.parse(fs.readFileSync('show_years.json')) : {}, YR = new Map(), YF = new Map();
+  for (const [n, v] of [...Object.entries(SY), ...Object.entries(AIRED)]) if (v) YR.set(key(n), v);
+  for (const x of AT) { YR.set(key(x.show), [x.y, x.ses]); const f = flat(x.show), o = YF.get(f); if (!o || x.y > o[0]) YF.set(f, [x.y, x.ses]) } // seasons can share a flattened name (Gintama, Gintama', Gintama°): the newest is the safe guess
+  const late = [], dateless = new Set();
+  for (const S of songs) if (S.an && S.y) {
+    const [n, info = ''] = S.th ? [S.th.show, S.th.info] : (S.show || '').split('|'); if (!n) continue;
+    const a = S.th ? [S.th.y, S.th.ses] : YR.get(key(n)) || YF.get(flat(n)); if (!a) { dateless.add(n); continue }
+    const e = (info.match(/eps (\d+)/) || [, '1'])[1], ep = +(e.length > 4 ? e.slice(0, e.length >> 1) : e), at = a[0] + Math.floor(({ WINTER: 0, SPRING: .25, SUMMER: .5, FALL: .75 }[a[1]] || 0) + (ep - 1) / 52);
+    if (S.y > at + (/gundam uc/i.test(n) ? 5 : ep > 60 ? 2.5 + ep / 250 : 1)) { late.push(S.t + ' ' + S.y + '→' + at + ' ' + n + ' ' + info + (S.th ? '' : ' *')); S.y = at; S.yu = false }
+  }
+  console.log('anime: shows with no air date', dateless.size, [...dateless].join(' | '));
   console.log('anime: year later than the show', late.length, '\n  ' + late.join('\n  '));
   // one opening held twice ("Idol" and "アイドル"): keep the better known row
   const m = new Map(), gone = new Set(), latin = t => /^[\x00-\u024f\u2010-\u2027]*$/.test(t);
