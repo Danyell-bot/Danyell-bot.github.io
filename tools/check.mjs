@@ -22,6 +22,7 @@ const find = (t, by) => S.find(s => s[2].toLowerCase() == t && [].concat(s[4]).s
 year("bohemian rhapsody", "queen", 1975); year("perfect", "ed sheeran", 2017); assert.ok(find("humble.", "kendrick lamar")[6] & 1, "HUMBLE. is explicit");
 const ph = json("regions/ph.json").idx.slice(0, 100).filter(i => S[i][7] >> Object.keys(a.genres).indexOf("opm") & 1).length; assert.ok(ph > 25, `only ${ph} Filipino songs in the Philippine top 100`);
 for (const [t, y] of [["Mr. Blue Sky", 1977], ["Roxanne", 1978], ["Le Freak", 1978], ["Waterloo Sunset", 1967]]) assert.ok(S.some(s => s[2] == t && s[5] == y), t + " should be " + y);
+year("we are!", "hiroshi kitadani", 1999); // a theme can't be newer than the episode it first played in: stores often only have a reissue
 // anime: the show's popularity leads, famous Western songs don't, and a series counts once however many seasons it has
 const an = a.anime, bit = Object.keys(a.genres).indexOf("anime"); assert.ok(an.length > 1500 && new Set(an).size == an.length && an.every(i => S[i][7] >> bit & 1), "anime ranking");
 const at = t => { const k = an.findIndex(i => S[i][2].toLowerCase().startsWith(t)); return k < 0 ? Infinity : k }; for (const t of ["gurenge", "kaikai kitan", "kick back", "unravel", "blue bird"]) assert.ok(at(t) < 30, t + " should be near the top of anime");

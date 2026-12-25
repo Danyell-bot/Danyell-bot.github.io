@@ -37,6 +37,9 @@ module.exports = function rankAnime(songs, SHOWS, lead1) {
     if (w) { const ok = S.th && S.th.pop >= 2e5 && (S.str >= 9e7 || /^roundabout/i.test(S.t)); /* Kworb has no figure for Yes */ west.push(`${ok ? 'KEEP' : 'drop'} ${S.t} – ${S.cr} ${S.str / 1e6 | 0}M ${S.th ? S.th.show + ' ' + S.th.pop : '?'}`); if (!ok) S.G.delete('anime'); if (!S.G.size) S.G.add('rock') }
     if (/miura jam|^aklo$/i.test(S.cr)) { S.an = false; S.G.delete('anime'); if (!S.G.size) S.G.add('rock'); S.show = null } // a cover act
   }
+  // stores often only have a reissue ("We Are!" said 2024): a theme can't be newer than the episode it first played in
+  const late = []; for (const S of songs) if (S.an && S.th && S.y) { const t = S.th, ep = +(t.info.match(/eps (\d+)/) || [, 1])[1], at = t.y + Math.floor(({ WINTER: 0, SPRING: .25, SUMMER: .5, FALL: .75 }[t.ses] || 0) + (ep - 1) / 52); if (S.y > at + (/gundam uc/i.test(t.show) ? 5 : ep > 60 ? 2 + ep / 250 : 1)) { late.push(S.t + ' ' + S.y + '→' + at + ' ' + t.show + ' ' + t.info); S.y = at; S.yu = false } }
+  console.log('anime: year later than the show', late.length, '\n  ' + late.join('\n  '));
   // one opening held twice ("Idol" and "アイドル"): keep the better known row
   const m = new Map(), gone = new Set(), latin = t => /^[\x00-\u024f\u2010-\u2027]*$/.test(t);
   for (const S of songs) if (S.th) {

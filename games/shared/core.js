@@ -1,6 +1,6 @@
 /* Shared by the games: song catalogue, who-knows-it ranking per country, pools, previews, colours. */
 "use strict";
-const DATA_V = "20261225i", BUILD = "BUILD-CI";
+const DATA_V = "20261225j", BUILD = "BUILD-CJ";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => n.toLocaleString("en-US"), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -68,9 +68,9 @@ const fame = (s, genres = []) => onlyAnime(genres) ? Cat.anime.get(s.i) ?? 1e5 +
    hits: everyone here knows it. popular: most people do. all: the whole catalogue.
    A narrow choice (one genre, one decade, one artist) keeps its best known songs so there is always a real game in it. */
 const LEVEL = { hits: { top: 2500, share: .15, lo: 150, hi: 500, minA: 25 }, popular: { top: 8000, share: .4, lo: 400, hi: 2000, minA: 60 }, all: { top: Infinity } };
-function filterSongs({ genres = [], artists = [], lo = 0, hi = 9999, expl = true }) {
-  const gm = genres.reduce((m, g) => m | 1 << Cat.gk.indexOf(g), 0), as = new Set(artists);
-  return Cat.songs.filter(s => s.year >= lo && s.year <= hi && (expl || !s.explicit) && (!gm || s.gm & gm) && (!as.size || s.ais.some(i => as.has(Cat.artists[i]))));
+function filterSongs({ genres = [], artists = [], shows = [], lo = 0, hi = 9999, expl = true }) {
+  const gm = genres.reduce((m, g) => m | 1 << Cat.gk.indexOf(g), 0), as = new Set(artists), sg = new Set(shows), any = !as.size && !sg.size;
+  return Cat.songs.filter(s => s.year >= lo && s.year <= hi && (expl || !s.explicit) && (!gm || s.gm & gm) && (any || s.ais.some(i => as.has(Cat.artists[i])) || s.sh >= 0 && sg.has(s.saga)));
 }
 function levelCut(list, level, byArtist, genres = []) {
   const L = LEVEL[level], by = list.map(s => [fame(s, genres), s]).sort((a, b) => a[0] - b[0]);
@@ -110,14 +110,66 @@ function actx() { const C = window.AudioContext || window.webkitAudioContext; if
 const getAudio = url => fetch(url).then(r => { if (!r.ok) throw Error("audio"); return r.arrayBuffer() }), decode = b => new Promise((ok, no) => actx().decodeAudioData(b, ok, no));
 
 /* ---------- finding songs by typing: every word must match; titles first, best known first ---------- */
-function findSongs(list, q, n = 30) {
+const artistKeys = () => { for (let i = (Cat.ak ||= []).length; i < Cat.artists.length; i++) Cat.ak.push(nk(Cat.artists[i])); return Cat.ak };
+function findSongs(list, q, n = 30, genres = []) {
   q = nk(q); if (!q) return []; const ws = q.split(" "), hit = [], cq = q.replace(/ /g, "");
-  for (let i = (Cat.ak ||= []).length; i < Cat.artists.length; i++) Cat.ak.push(nk(Cat.artists[i])); const by = new Set(); Cat.ak.forEach((a, i) => { if (a == q || (cq.length > 3 && a.length < q.length + 4 && a.replace(/ /g, "") == cq)) by.add(i) }); // "jhope" is j-hope
-  for (const s of list) { const k = s.key; let ok = true; for (const w of ws) if (!k.includes(w)) { ok = false; break } const mine = by.size && s.ais.some(i => by.has(i)); if (!ok && !mine) continue; const b = s.base; hit.push([(b == q || mine ? 0 : b.startsWith(q) ? 1 : (" " + b).includes(" " + q) ? 2 : (" " + k).includes(" " + q) ? 3 : 4) * 1e7 + Region.of(s), s]) }
+  const by = new Set(); artistKeys().forEach((a, i) => { if (a == q || (cq.length > 3 && a.length < q.length + 4 && a.replace(/ /g, "") == cq)) by.add(i) }); // "jhope" is j-hope
+  for (const s of list) { const k = s.key; let ok = true; for (const w of ws) if (!k.includes(w)) { ok = false; break } const mine = by.size && s.ais.some(i => by.has(i)); if (!ok && !mine) continue; const b = s.base; hit.push([(b == q || mine ? 0 : b.startsWith(q) ? 1 : (" " + b).includes(" " + q) ? 2 : (" " + k).includes(" " + q) ? 3 : 4) * 1e7 + fame(s, genres), s]) }
   return hit.sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
 }
 const sameSong = (a, b) => a === b || a.base == b.base && a.ais.some(i => b.ais.includes(i));
 const copyText = async (btn, text) => { const s = btn.querySelector("span") || btn, was = s.dataset.was ||= s.textContent; try { await navigator.clipboard.writeText(text); s.textContent = "Copied" } catch { s.textContent = "Couldn't copy" } setTimeout(() => s.textContent = was, 1500) };
+
+/* ---------- the filter panel: one box finds artists, anime and songs; tapping a result adds it to the picks ----------
+   picks() = {artists: [names], shows: [saga keys], songs: [ids]}; base() = {all, hit}: the songs the other filters leave, and which of those are hits */
+const byId = id => { if (Cat.idn != Cat.songs.length) { Cat.ids = new Map(Cat.songs.map(s => [s.id, s])); Cat.idn = Cat.songs.length } return Cat.ids.get(id) };
+const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const english = show => { const en = (Cat.alt[show] || "").split("; ")[0]; return en && nk(en) != nk(show) ? en : "" };
+const sagaName = key => { if (Cat.sgn != Cat.songs.length) { Cat.sg = new Map(); for (const s of Cat.songs) if (s.sh >= 0) { const o = Cat.sg.get(s.saga); if (!o || s.show.length < o.length) Cat.sg.set(s.saga, s.show) } Cat.sgn = Cat.songs.length } return Cat.sg.get(key) || key };
+const Picker = {
+  A: new Map(), W: new Map(),
+  mount(o) {
+    Object.assign(this, o); const q = $("asearch"), press = (id, f) => $(id).onclick = e => { const b = e.target.closest("button"); if (b) f(b) };
+    q.oninput = () => { if (q.value.trim() && Cat.songs.length < Cat.total) this.more(); this.draw(); $("alist").scrollTop = 0 };
+    q.onkeydown = e => { if (e.key == "Enter") { const b = nk(q.value) && $("alist").querySelector("[data-p]"); if (b) b.click() } else if (e.key == "Escape" && q.value) { e.preventDefault(); this.wipe() } };
+    $("aclr").onclick = () => { this.wipe(); q.focus() };
+    press("alist", b => b.dataset.p ? this.toggle(b.dataset.p, b.dataset.v) : this.suggest(b));
+    press("achips", b => b.dataset.p ? this.toggle(b.dataset.p, b.dataset.v) : this.clear());
+    $("openopts").onclick = () => document.body.classList.add("sheet"); $("closeopts").onclick = $("pdone").onclick = () => document.body.classList.remove("sheet");
+    $("reset").onclick = $("fsx").onclick = () => { this.wipe(); this.reset() }; $("fsopen").onclick = () => $("openopts").click();
+  },
+  wipe() { $("asearch").value = ""; this.draw() },
+  toggle(kind, v) { if (kind == "songs") v = +v; const a = this.picks()[kind], i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); this.change(kind, v, i < 0) },
+  clear() { const p = this.picks(); p.artists.length = p.shows.length = p.songs.length = 0; this.change() },
+  labels() { const p = this.picks(); return [...p.artists.map(a => ["artists", a, a]), ...p.shows.map(k => ["shows", k, sagaName(k)]), ...p.songs.map(id => ["songs", id, (byId(id) || {}).title || "Song"])] },
+  /* the filters changed: count again. Typing only draws */
+  refresh() {
+    const { all, hit } = this.base(), add = (m, k, h) => { const c = m.get(k) || m.set(k, [0, 0]).get(k); c[0]++; if (h) c[1]++ }; this.A = new Map(); this.W = new Map(); this.hit = !!hit;
+    for (const s of all) { const h = hit && hit.has(s); for (const i of s.ais) add(this.A, i, h); if (s.sh >= 0) add(this.W, s.saga, h) } this.draw();
+  },
+  draw() {
+    const raw = $("asearch").value.trim(), q = nk(raw), cq = q.replace(/ /g, ""), p = this.picks(), n = c => this.hit && !this.full ? Math.max(c[1], Math.min(c[0], LEVEL.hits.minA)) : c[0], top = (a, b) => b.h - a.h || b.n - a.n || a.t.localeCompare(b.t);
+    $("aclr").hidden = !$("asearch").value; $("asearch").closest(".panel").classList.toggle("typing", !!q);
+    const near = k => k == q || k.replace(/ /g, "") == cq ? 0 : k.startsWith(q) ? 1 : (" " + k).includes(" " + q) ? 2 : k.includes(q) ? 3 : 9, ak = artistKeys();
+    const artists = [...this.A].map(([i, c]) => ({ v: Cat.artists[i], t: Cat.artists[i], n: n(c), h: c[1], r: q ? near(ak[i]) : c[1] || !this.hit ? 0 : 9 })).filter(x => x.r < 9).sort((a, b) => a.r - b.r || top(a, b)).slice(0, q ? 6 : 120);
+    const shows = q || this.anime() ? [...this.W].map(([k, c]) => { const t = sagaName(k); return { v: k, t, sub: english(t), n: n(c), h: c[1], r: q ? Math.min(near(nk(t)), ...(Cat.alt[t] || "").split("; ").filter(Boolean).map(a => near(nk(a)))) : 0 } }).filter(x => x.r < 9).sort((a, b) => a.r - b.r || top(a, b)).slice(0, q ? 5 : 120) : [];
+    const songs = q ? findSongs(this.only ? Cat.songs.filter(this.only) : Cat.songs, raw, 25) : this.idle ? this.idle() : null;
+    const row = (kind, v, t, sub, end, art) => { const on = p[kind].includes(v); return `<button class="pk${on ? " on" : ""}" data-p="${kind}" data-v="${esc(v)}" aria-pressed="${on}">${art === undefined ? "" : art ? `<img src="${esc(art)}" alt="" loading="lazy">` : '<i class="noart"></i>'}<div><b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>${end ? `<em>${end}</em>` : ""}${icon(on ? "check" : "plus")}</button>` };
+    const part = (name, rows) => rows.length ? (name ? `<h4>${name}</h4>` : "") + rows.join("") : "", song = s => row("songs", s.id, s.title, s.by + (s.show ? " · " + s.show : ""), s.year || "", s.art), who = a => row("artists", a.v, a.t, "", num(a.n)), show = w => row("shows", w.v, w.t, w.sub, num(w.n));
+    let h = q ? part("Artists", artists.map(who)) + part("Anime", shows.map(show)) + part("Songs", songs.map(song)) : songs ? part("", songs.map(song)) : this.anime() ? part("", shows.map(show)) : part("", artists.map(who));
+    if (!h) h = `<p class="none">${Cat.songs.length < Cat.total ? "Searching…" : q ? "Not in the game yet." : "Nothing here."}</p>`;
+    if (q.length > 1) { const done = (ls("gts_sug") || []).some(x => x.k == q); h += `<button class="pk add"${done ? " disabled" : ""}><div><b>${done ? "Suggested" : "Suggest “" + esc(raw.slice(0, 40)) + "”"}</b></div>${icon(done ? "check" : "plus")}</button>` }
+    $("alist").innerHTML = h; const l = this.labels();
+    $("achips").innerHTML = l.map(([k, v, t]) => `<button class="chip on" data-p="${k}" data-v="${esc(v)}" aria-label="Remove ${esc(t)}"><span>${esc(t)}</span>${icon("x")}</button>`).join("") + (l.length ? '<button class="txt">Clear</button>' : "");
+  },
+  /* the filters in a few words, for screens where the panel is tucked away. dirty = Reset has something to do */
+  summary(words, dirty) { const l = this.labels().map(x => x[2]), t = [...words, ...l.slice(0, 2), l.length > 2 ? "+" + (l.length - 2) : ""].filter(Boolean).join(" · "); $("fsum").hidden = !dirty; $("fsopen").textContent = t; $("reset").hidden = !dirty },
+  /* opens a prefilled GitHub issue; the repo's Issues tab is the list of songs to add */
+  suggest(b) {
+    const raw = $("asearch").value.trim().slice(0, 120), l = document.createElement("a"); l.href = "https://github.com/Danyell-bot/Danyell-bot.github.io/issues/new?title=" + encodeURIComponent("[Song] " + raw) + "&body=" + encodeURIComponent("Suggested from the search in " + this.game + ".\n\nName: " + raw) + "&labels=song-suggestion"; l.target = "_blank"; l.rel = "noopener"; l.click();
+    ls("gts_sug", [...(ls("gts_sug") || []), { k: nk(raw) }].slice(-200)); b.disabled = true; b.querySelector("b").textContent = "Press “Submit new issue” on GitHub";
+  }
+};
 
 /* a newer build id in ver.txt makes a stale cached page reload once with a fresh URL */
 fetch("../ver.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => { v = v.trim(); if (v && v != BUILD && !location.search.includes("b=" + v)) location.replace(location.pathname + "?b=" + v + location.hash) }).catch(() => { });
