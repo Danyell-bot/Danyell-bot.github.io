@@ -238,7 +238,7 @@ h1 em,.py span{background:linear-gradient(100deg,var(--t1),var(--t2) 60%,#ffcf86
 </main>
 <footer class="foot"><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a>Song previews and info by Apple Music &amp; Deezer · not affiliated with Apple, Deezer or any artist</footer>
 </div>
-<script src="../shared/core.js?v=CG"></script>
+<script src="../shared/core.js?v=CH"></script>
 <script>
 "use strict";
 const N = 10; let MODE = ls("so1m") == "bang" ? "bang" : "mix", GEN = [], EXPL = ls("so1x") !== false, YEARS = [], yi = 0, saved = ls("so1") || {}, view = "";
@@ -263,11 +263,11 @@ const theme = (art, me = run) => colOf(art, c => { if (me == run && view != "set
 
 /* ---------- which songs a year can deal: known here, dated for sure, at most two per artist and one per show ---------- */
 let byYear = new Map(); const seen = memory("so_seen2", 1500);
-function pickable(list, most) { const n = new Map(), shows = new Set(), titles = new Set(), out = []; for (const s of list) { const a = s.ais[0]; if ((n.get(a) || 0) >= 2 || (s.show && shows.has(s.show)) || titles.has(s.base)) continue; n.set(a, (n.get(a) || 0) + 1); titles.add(s.base); if (s.show) shows.add(s.show); out.push(s); if (out.length >= most) break } return out }
+function pickable(list, most) { const n = new Map(), shows = new Set(), titles = new Set(), out = []; for (const s of list) { const a = s.ais[0]; if ((n.get(a) || 0) >= 2 || (s.saga && shows.has(s.saga)) || titles.has(s.base)) continue; n.set(a, (n.get(a) || 0) + 1); titles.add(s.base); if (s.saga) shows.add(s.saga); out.push(s); if (out.length >= most) break } return out }
 function years(keep) {
   const m = new Map(); for (const s of filterSongs({ genres: GEN, expl: EXPL })) if (!(s.f & 8) && s.year > 1900) (m.get(s.year) || m.set(s.year, []).get(s.year)).push(s);
   byYear = new Map(); const need = MODE == "bang" ? 12 : 14; // a couple spare, in case a preview is missing
-  for (const [y, l] of m) { l.sort((a, b) => Region.of(a) - Region.of(b)); const p = pickable(MODE == "bang" && !GEN.length ? l.filter(s => Region.of(s) < 8000) : l, MODE == "bang" ? 24 : 60); if (p.length >= need) byYear.set(y, p) }
+  for (const [y, l] of m) { l.sort((a, b) => fame(a, GEN) - fame(b, GEN)); const p = pickable(MODE == "bang" && !GEN.length ? l.filter(s => Region.of(s) < 8000) : l, MODE == "bang" ? 24 : 60); if (p.length >= need) byYear.set(y, p) }
   YEARS = [...byYear.keys()].sort((a, b) => a - b); if (!YEARS.length) { yi = 0; return }
   const want = keep || YEARS.filter(y => !saved[y] && y >= 1995).sort(() => Math.random() - .5)[0] || YEARS[0]; yi = YEARS.reduce((b, y, i) => Math.abs(y - want) < Math.abs(YEARS[b] - want) ? i : b, 0);
 }
@@ -357,7 +357,7 @@ function save(i) {
 const VB = "https://abacus.jasoncameron.dev", NS = location.hostname == "ktens.me" ? "ktens-saveone" : "ktens-saveone-dev", vkey = s => `y${year}-${s.id > 0 ? "a" + s.id : "d" + -s.id}`;
 const vget = async s => { try { const r = await fetch(`${VB}/get/${NS}/${vkey(s)}`); return r.ok ? +(await r.json()).value || 0 : 0 } catch { return 0 } };
 /* real saves, plus 40 pretend ones spread by how well known each song is, so a new line-up isn't all zeros */
-function shares(n) { const w = tr.map(({ s }) => 1 / Math.pow(Math.min(Region.of(s), 2e4) + 40, .7)), W = w.reduce((a, b) => a + b, 0), T = n.reduce((a, b) => a + b, 0); return n.map((c, i) => (c + 40 * w[i] / W) / (T + 40)) }
+function shares(n) { const w = tr.map(({ s }) => 1 / Math.pow(Math.min(fame(s, GEN), 2e4) + 40, .7)), W = w.reduce((a, b) => a + b, 0), T = n.reduce((a, b) => a + b, 0); return n.map((c, i) => (c + 40 * w[i] / W) / (T + 40)) }
 function board(pick, n) {
   const sh = shares(n || tr.map(() => 0)), o = tr.map((_, i) => i).sort((a, b) => sh[b] - sh[a]), mx = sh[o[0]], tot = n ? n.reduce((a, b) => a + b, 0) : 0;
   $("rn").textContent = n ? num(tot) + (tot == 1 ? " vote" : " votes") + " + popularity" : ""; // the percentages blend both, so say so

@@ -1,6 +1,6 @@
 // Builds games/data from the raw files next to this one.
 //   node build.js <old songs.json> <out dir>        (raw inputs: artists.jsonl cc/*.html apple.jsonl new.jsonl corpus.json xid.jsonl inst.jsonl)
-const {fs,flat,base,isVar,names,fa,lines,SPLIT}=require('./lib');const {load,CC}=require('./model');
+const {fs,flat,base,isVar,names,fa,lines,SPLIT}=require('./lib');const {load,CC}=require('./model');const {roma,bare,ak}=require('./match'),JT=new Map(require('./jptitles').map(([a,t,j])=>[roma(bare(t))+'|'+ak(a),j]));
 const [,,OLD,OUT]=process.argv;const J=JSON.parse(fs.readFileSync(OLD)),M=load(),A=J.artists,GK=Object.keys(J.genres),NOW=new Date().getFullYear();
 const ap=new Map(lines('apple.jsonl').map(a=>[a[0],a])),xid=new Map(lines('xid.jsonl').map(x=>[x[0],x[1]])),mb=new Map();for(const f of ['mb.jsonl','years.jsonl'])for(const x of lines(f))if(x[1]&&!(mb.get(x[0])<=x[1]))mb.set(x[0],x[1]);const inst=new Set(lines('inst.jsonl').filter(x=>x[1]=='i').map(x=>x[0]));
 const corpus=new Map();for(const t of JSON.parse(fs.readFileSync('corpus.json')).tracks){const k=base(t.t)+'|'+fa(t.a);if(!(corpus.get(k)?.r>t.r))corpus.set(k,t)}
@@ -37,11 +37,13 @@ const V=[];const lead1=c=>String(c).split(SPLIT)[0].trim();
 const had=new Set();for(const s of J.songs){if(had.has(s[0]))continue;had.add(s[0]);const a=ap.get(s[0]),D=dz.get(s[0]);let n=A[s[2]].n,cr=s[8]||n,t=s[1];if(D){if(!D[1])continue;const all=[...new Map([D[2],...D[3]].map(x=>[fa(x),x])).values()].slice(0,4).join(', ');if(fa(lead1(cr))!=fa(lead1(all)))recredited++;cr=all;n=D[2]}cr=guest(t,cr);if(junk(t,cr,a?a[4]:D&&D[8],a&&a[5],a&&a[7]/1000))continue;if(a&&!a[8])continue;
  const j=jp.get(s[0]);V.push({id:s[0],t,cr,n,t2:j&&j[1],n2:j&&j[2],y:s[3]||0,ay:a?+String(a[6]).slice(0,4):0,ys:!!(s[12]||s[15]),yu:!!(s[14]||UNSURE.test(t)||(a&&UNSURE.test(a[4]))||(D&&UNSURE.test(D[8]||''))),e:a?a[1]>0:D?!!D[5]:!!s[4],cl:a&&a[1]==2,art:s[6]||art.get(s[0]),own:a?gOf(a[5]):[],an:s[10]===1,sh:s[11],bb:s[12]||0,ph:s[19]||0,hot:s[9]||0,real:s[18]===1?s[17]:0,old:s[17]||0})}
 let added=0;const have=new Set(V.map(v=>v.id));for(const x of lines('new.jsonl')){if(!x.id||!x.md||have.has(-x.id))continue;have.add(-x.id);const cr=guest(x.t,[...new Map([x.a,...(x.c||[])].map(z=>[fa(z),z])).values()].slice(0,4).join(', '));if(junk(x.t,cr,x.al,'',x.dur))continue;added++;V.push({id:-x.id,t:x.t,cr,n:x.a,y:x.y||0,ys:false,yu:UNSURE.test(x.al+' '+x.t),e:!!x.e,art:'d/'+x.md,own:[],hot:x.rank||0,w:x.k,isNew:1})}
+// theme songs of popular anime, looked up on Deezer
+for(const x of lines('anime_dz.jsonl')){if(!x.id||!x.md)continue;const old=V.find(v=>v.id==-x.id);if(old){old.an=true;old.th=x.k;continue}const cr=guest(x.t,[...new Map([x.a,...(x.c||[])].map(z=>[fa(z),z])).values()].slice(0,4).join(', '));if(junk(x.t,cr,x.al,'',x.dur))continue;added++;V.push({id:-x.id,t:x.t,cr,n:x.a,y:x.y||0,ys:false,yu:UNSURE.test(x.al+' '+x.t),e:!!x.e,art:'d/'+x.md,own:[],hot:x.rank||0,an:true,th:x.k,isNew:1})}
 const firstY=new Map();for(const v of V)if(v.y>1900&&!v.yu){const k=fa(v.n);firstY.set(k,Math.min(firstY.get(k)||9999,v.y))}
 for(const v of V)if(!v.ys&&v.y>=2004&&(firstY.get(fa(v.n))||9999)<1996)v.yu=true; // an old act's "2009" track on Deezer is usually a reissue
 // "A - B" and "A (B)" by one artist are the same title
 {const T=new Map();for(const v of V){const k=flat(v.t)+"|"+fa(lead1(v.cr));if(T.has(k))v.t=T.get(k);else T.set(k,v.t)}}
-const SG=new Map();for(const v of V){const w=(v.w&&M.S.get(v.w))||M.find(v.t,v.cr,v.n)||(v.t2&&M.find(v.t2,v.cr+', '+v.n2,v.n))||null;v.s=w;const k=w?w.k:base(v.t)+'|'+fa(lead1(v.cr));(SG.get(k)||SG.set(k,[]).get(k)).push(v)}
+const SG=new Map();for(const v of V){const alt=v.t2||JT.get(roma(bare(v.t))+'|'+ak(v.n)),w=[v.w&&M.S.get(v.w),M.find(v.t,v.cr,v.n),alt&&M.find(alt,v.cr+(v.n2?', '+v.n2:''),v.n),JT.has(roma(bare(v.t))+'|'+ak(v.n))&&M.find(JT.get(roma(bare(v.t))+'|'+ak(v.n)),v.cr,v.n)].filter(Boolean).sort((a,b)=>b.g-a.g)[0]||null;v.s=w;const k=w?w.k:base(v.t)+'|'+fa(lead1(v.cr));(SG.get(k)||SG.set(k,[]).get(k)).push(v)}
 /* same title + any shared artist = the same song, however it was credited */
 const sb=t=>flat(String(t).replace(/\s*[\(\[][^)\]]*\b(feat|ft|with|from|remaster(ed)?|version|ver|edit|mix|deluxe|explicit|clean|bonus|mono|stereo|soundtrack|ost)\b[^)\]]*[\)\]]/ig,"").replace(/\s+-\s+.*$/,""))||base(t);const IX=new Map();for(const [k,g] of SG)for(const v of g){const b=sb(v.t);for(const n of names(v.cr)){const q=b+'|'+n,o=IX.get(q);if(!o)IX.set(q,k);else if(o!=k&&SG.has(o)&&SG.has(k)){const O=SG.get(o);O.push(...SG.get(k));SG.delete(k);for(const [a,z] of IX)if(z==k)IX.set(a,o);break}}if(!SG.has(k))break}
 
@@ -59,26 +61,28 @@ for(const g of SG.values()){
  const x=ex?(xid.get(v.id)||(v.id>0?-(g.find(z=>z.id<0&&z.e)||{id:0}).id:0)):0;
  const own=[...new Set(g.flatMap(z=>z.own))];if(!own.length&&co&&CK[co.k]&&co.k!='kpop')own.push(CK[co.k]);
  const L=w&&names(v.cr).includes(fa(w.lead))?w.lead:lead1(v.cr),G=genres(names(v.cr).includes(fa(v.n))?v.n:L,own.slice(0,2),an);
- const S={v,w,t:v.t.replace(FEAT,'').replace(/\s*[\(\[][^)\]]*\b(remaster(ed)?|album version|single version|radio edit|radio version|explicit|clean|mono|stereo|original mix|(radio|single|album|7" ?) ?mix|bonus track)\b[^)\]]*[\)\]]/ig,'').replace(/\s+-\s+[^-]*\bremaster(ed)?\b.*$/i,'').trim()||v.t,cr:v.cr,y,ex,x,G,an,sh:g.map(z=>z.sh).find(z=>z!=null),str,bb,ph,hot,old:v.old,yu,k:{}};
+ const S={v,w,t:v.t.replace(FEAT,'').replace(/\s*[\(\[][^)\]]*\b(remaster(ed)?|album version|single version|radio edit|radio version|explicit|clean|mono|stereo|original mix|(radio|single|album|7" ?) ?mix|bonus track)\b[^)\]]*[\)\]]/ig,'').replace(/\s+-\s+[^-]*\bremaster(ed)?\b.*$/i,'').trim()||v.t,cr:v.cr,y,ex,x,G,an,sh:g.map(z=>z.sh).find(z=>z!=null),str,bb,ph,hot,old:v.old,yu,k:{},g};
  const local=G.has('opm');for(const c of CC){let n=w?M.known(w,c,local&&c=="ph"):str*(c=='us'?.02:.002)*(1);if(bb<1e9)n=Math.max(n,(c=='us'?3e6:c=='ca'||c=='gb'||c=='au'?3e5:4e4)/Math.pow(bb,.35));if(!w&&c=='ph'){if(ph<1e9)n=Math.max(n,6e6/Math.pow(ph,.4));else if(local)n=Math.max(n,hot)}S.k[c]=n}
  S.k.world=Math.max(str,bb<1e9?6e7/Math.pow(bb,.35):0);songs.push(S)}
 
 /* ---------- instrumentals found by the lyrics check, then ranks per country ---------- */
-const clean=songs.filter(s=>!inst.has(s.v.id));const REG=[...CC,'world'],rank={};
+const clean=require('./anime')(songs,J.shows,lead1).filter(s=>!inst.has(s.v.id));const REG=[...CC,'world'],rank={};
 for(const c of REG)rank[c]=clean.filter(s=>s.k[c]>0).sort((a,b)=>b.k[c]-a.k[c]);
 const core=new Set();for(const c of REG){rank[c].slice(0,2700).forEach(s=>core.add(s));for(const g of GK)rank[c].filter(s=>s.G.has(g)).slice(0,c=='ph'||c=='world'?500:260).forEach(s=>core.add(s))}
+const ani=clean.filter(s=>s.G.has('anime')).sort((a,b)=>b.av-a.av);ani.slice(0,600).forEach(s=>core.add(s));
 const tail=s=>s.k.world+Math.max(s.k.ph*20,s.hot*2,s.an||s.G.has('vocal')?s.old*.02:0);const byTail=(a,b)=>tail(b)-tail(a);
 const a=clean.filter(s=>core.has(s)).sort(byTail),b=clean.filter(s=>!core.has(s)).sort(byTail),all=[...a,...b];all.forEach((s,i)=>s.i=i);
 const known=new Map();for(const s of clean)for(const n of [s.v.n,lead1(s.cr),s.w&&s.w.lead].filter(Boolean))if(!known.has(fa(n)))known.set(fa(n),n);
-const AR=[],ai=new Map(),SH=[],si=new Map(),aId=n=>{const k=fa(n);if(!ai.has(k)){ai.set(k,AR.length);AR.push(known.get(k)||n)}return ai.get(k)},sId=x=>{if(x==null)return-1;if(!si.has(x)){si.set(x,SH.length);SH.push(J.shows[x])}return si.get(x)};
-const row=s=>{const parts=[fa(s.cr),...String(s.cr).split(SPLIT).map(fa)].filter((k,i,z)=>k&&z.indexOf(k)==i&&known.has(k));let ids=(known.has(fa(s.cr))&&fa(s.cr)!=fa(lead1(s.cr))&&fa(s.cr)==fa(s.v.n)?[fa(s.cr)]:parts).map(k=>aId(known.get(k)));if(!ids.length)ids=[aId(s.v.n)];const cr=ids.length==1&&AR[ids[0]]==s.cr?0:ids.map(i=>AR[i]).join(', ')==s.cr?0:s.cr;let gm=0;s.G.forEach(g=>{const k=GK.indexOf(g);if(k>=0)gm|=1<<k});const sh=sId(s.sh),r=[s.v.id,s.x||0,s.t,cr,ids.length==1?ids[0]:ids,s.y,(s.ex?1:0)|(s.an?2:0)|(s.bb<1e9?4:0)|(s.yu?8:0),gm,Math.round(s.str/1e6),s.v.art];if(sh>=0)r.push(sh);return r};
+const AR=[],ai=new Map(),SH=[],si=new Map(),aId=n=>{const k=fa(n);if(!ai.has(k)){ai.set(k,AR.length);AR.push(known.get(k)||n)}return ai.get(k)},sId=x=>{if(x==null)return-1;if(!si.has(x)){si.set(x,SH.length);SH.push(x)}return si.get(x)};
+const row=s=>{const parts=[fa(s.cr),...String(s.cr).split(SPLIT).map(fa)].filter((k,i,z)=>k&&z.indexOf(k)==i&&known.has(k));let ids=(known.has(fa(s.cr))&&fa(s.cr)!=fa(lead1(s.cr))&&fa(s.cr)==fa(s.v.n)?[fa(s.cr)]:parts).map(k=>aId(known.get(k)));if(!ids.length)ids=[aId(s.v.n)];const cr=ids.length==1&&AR[ids[0]]==s.cr?0:ids.map(i=>AR[i]).join(', ')==s.cr?0:s.cr;let gm=0;s.G.forEach(g=>{const k=GK.indexOf(g);if(k>=0)gm|=1<<k});const sh=sId(s.an?s.show:null),r=[s.v.id,s.x||0,s.t,cr,ids.length==1?ids[0]:ids,s.y,(s.ex?1:0)|(s.an?2:0)|(s.bb<1e9?4:0)|(s.yu?8:0),gm,Math.round(s.str/1e6),s.v.art];if(sh>=0)r.push(sh);return r};
 fs.mkdirSync(OUT+'/regions',{recursive:true});
 const ra=a.map(row),na=AR.length,ns=SH.length,rb=b.map(row);
 const wr=(f,o)=>{const t=JSON.stringify(o);fs.writeFileSync(OUT+'/'+f,t);return (t.length/1e6).toFixed(2)+'MB/'+(require('zlib').gzipSync(t).length/1e3|0)+'KB gz'};
-console.log('a.json',ra.length,wr('a.json',{genres:{...J.genres,opm:'OPM',vocal:'Vocaloid',movies:'Movies'},total:all.length,sizes:Object.fromEntries(GK.map(g=>[g,all.filter(s=>s.G.has(g)).length])),artists:AR.slice(0,na),shows:SH.slice(0,ns),songs:ra}),'| b.json',rb.length,wr('b.json',{artists:AR.slice(na),shows:SH.slice(ns),alt:J.alt||{},songs:rb}));
+console.log('a.json',ra.length,wr('a.json',{genres:{...J.genres,opm:'OPM',vocal:'Vocaloid',movies:'Movies'},total:all.length,anime:ani.map(s=>s.i),sizes:Object.fromEntries(GK.map(g=>[g,all.filter(s=>s.G.has(g)).length])),artists:AR.slice(0,na),shows:SH.slice(0,ns),songs:ra}),'| b.json',rb.length,wr('b.json',{artists:AR.slice(na),shows:SH.slice(ns),alt:{...J.alt,...Object.fromEntries(clean.filter(s=>s.th).map(s=>[s.th.show,s.th.en.join(' ')]))},songs:rb}));
 const NM={ph:'Philippines',us:'United States',gb:'United Kingdom',ca:'Canada',au:'Australia',sg:'Singapore',my:'Malaysia',world:'Worldwide'};for(const c of REG)wr('regions/'+c+'.json',{n:NM[c],idx:rank[c].slice(0,12000).map(s=>s.i)});
 
 /* ---------- report ---------- */
+console.log('ANIME',ani.length,'\n'+ani.slice(0,60).map((s,i)=>(i+1)+' '+s.av.toFixed(3)+' '+s.t+' – '+s.cr+' ['+s.show+'] '+(s.str/1e6|0)+'M').join('\n'));
 console.log('removed as not songs',why,'| merged duplicates',V.length-SG.size,'| no evidence anyone knows it',dropped,'| new songs used',added,'| instrumentals',songs.length-clean.length);
 console.log('explicit',clean.filter(s=>s.ex).length,'with explicit audio',clean.filter(s=>s.ex&&(s.x||s.v.id<0)).length,'| core explicit without',a.filter(s=>s.ex&&!s.x&&s.v.id>0).length);
 const T=s=>s.t+' – '+s.cr+' ('+s.y+')';for(const c of ['ph','us','world']){if(c=='ph')console.log('recredited',recredited);console.log('\n#',c,'top',rank[c].slice(0,14).map(T).join(' | '));for(const [x,y] of [[1000,1010],[2400,2410],[6000,6008]])console.log('  ',x,rank[c].slice(x,y).map(T).join(' | '))}

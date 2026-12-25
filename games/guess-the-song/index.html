@@ -365,7 +365,7 @@ body.sheet .art{flex:none}body.sheet .alist{flex:none;height:176px;max-height:17
  <div class="row" style="margin-top:16px"><button class="btn sec" id="share"><svg class="ic"><use href="#i-copy"/></svg><span>Copy settings link</span></button><button class="btn go" id="dok" style="height:42px;font-size:.92rem">Done</button></div>
 </dialog>
 
-<script src="../shared/core.js?v=CG"></script>
+<script src="../shared/core.js?v=CH"></script>
 <script>
 /* difficulty: cap = longest snippet you can unlock; pills = quick-pick lengths */
 const DIFF={easy:{n:"Easy"},medium:{n:"Medium"},hard:{n:"Hard"},expert:{n:"Expert"},brutal:{n:"Brutal"}},PILLS=[.1,.5,1,3],CAP=30;
@@ -394,8 +394,8 @@ function buildRun(P, n, rnd = Math.random, mem = seen) {
     const k = stageOf(r, n), w = (SLICE[k + 1] - SLICE[k]) / per[k], from = SLICE[k] + w * at[k]++;
     let lo = Math.floor(from * L), hi = Math.max(lo + 2, Math.ceil((from + w) * L)); if (hi > L) { hi = L; lo = Math.max(0, L - 2) }
     let band = shuf(P.slice(lo, hi), rnd); if (mem) { const old = s => (mem.has(s) ? 2 : 0) + (s.ais.some(i => lately.includes(Cat.artists[i])) ? 1 : 0); band.sort((a, b) => old(a) - old(b)) } // songs and artists you haven't had lately come first
-    const c = [], taken = s => c.includes(s) || out.some(o => o.includes(s)), fresh = s => !s.ais.some(i => used.has(i)) && !(s.show && shows.has(s.show));
-    for (const strict of [true, false]) for (const s of band) { if (c.length == 2) break; if (!taken(s) && (!strict || fresh(s))) { c.push(s); s.ais.forEach(i => used.add(i)); if (s.show) shows.add(s.show) } }
+    const c = [], taken = s => c.includes(s) || out.some(o => o.includes(s)), fresh = s => !s.ais.some(i => used.has(i)) && !(s.saga && shows.has(s.saga));
+    for (const strict of [true, false]) for (const s of band) { if (c.length == 2) break; if (!taken(s) && (!strict || fresh(s))) { c.push(s); s.ais.forEach(i => used.add(i)); if (s.saga) shows.add(s.saga) } }
     if (!c.length) { const s = P.find(s => !taken(s)); if (s) c.push(s) } // a tiny pool: any song left beats a missing round
     if (c.length) out.push(c);
   } return out;

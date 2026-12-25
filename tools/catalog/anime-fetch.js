@@ -1,0 +1,16 @@
+// finds theme songs we don't hold on Deezer (title and artist must both agree) -> anime_dz.jsonl. Resumable.
+const fs=require('fs'),{lines,isVar}=require('./lib'),{titles,okArt,roma,bare,near,AL}=require('./match'),OUT=__dirname+'/anime_dz.jsonl',MIN=+process.argv[2]||30000;
+const A=JSON.parse(fs.readFileSync(__dirname+'/anime.json')).filter(x=>x.pop>=MIN),J=JSON.parse(fs.readFileSync('base-songs.json')),jp=new Map(lines('jp.jsonl').map(x=>[x[0],x]));
+const have=new Map(),add=(t,c)=>{const k=roma(bare(t));(have.get(k)||have.set(k,[]).get(k)).push(c)};for(const s of J.songs){add(s[1],J.artists[s[2]].n);const p=jp.get(s[0]);if(p){add(p[1]||'',p[2]||'');add(s[1],p[2]||'');add(p[1]||'',J.artists[s[2]].n)}}for(const x of lines('new.jsonl'))if(x.id)add(x.t,[x.a,...(x.c||[])].join(', '));
+const key=x=>x.ti+'|'+x.ar[0],done=new Set(lines(OUT).map(x=>x.k)),seen=new Set();let held=0;
+const q=A.filter(x=>{const k=key(x);if(done.has(k)||seen.has(k))return false;seen.add(k);if(titles(x).some(t=>(have.get(t)||[]).some(c=>okArt(x,c)))){held++;return false}return true});console.log('themes',A.length,'already held',held,'to look up',q.length);if(process.argv[3])return;
+let next=Date.now(),n=0,ok=0;const gate=async()=>{const t=Math.max(Date.now(),next);next=t+115;await new Promise(r=>setTimeout(r,t-Date.now()))};
+async function dz(p){for(let i=0;i<4;i++){await gate();try{const j=await(await fetch('https://api.deezer.com/'+p,{signal:AbortSignal.timeout(12000)})).json();if(j.error&&j.error.code==4){next=Date.now()+2500;continue}return j}catch{}}return null}
+const c1=t=>bare(t).replace(/["()\[\]!?☆★♪]/g,' ').trim();
+async function w(){while(q.length){const x=q.shift(),T=titles(x),A0=AL[x.ar[0].toLowerCase()]||x.ar[0];let hit=null,raw=null,how='title';for(const s of [...new Set([`${A0} ${c1(x.ti)}`,x.na&&`${A0} ${c1(x.na)}`,x.ar[1]&&`${x.ar[1]} ${c1(x.ti)}`,`track:"${c1(x.ti)}"`].filter(Boolean))]){const r=await dz('search?limit=25&q='+encodeURIComponent(s));raw??=r&&r.data;
+ const c=(r&&r.data||[]).filter(t=>t.preview&&t.duration>75&&!isVar(t.title)&&!/\b(tv|movie|anime)[ -]?(size|ver|edit)|off ?vocal|inst\b|karaoke|music box|orgel|piano|cover/i.test(t.title+' '+t.album.title)&&T.some(z=>near(z,roma(bare(t.title))))&&okArt(x,t.artist.name));if(c.length){hit=c.sort((a,b)=>b.rank-a.rank)[0];break}}
+ // stores often sell it under an English title ("Ao no Sumika" = "Where Our Blue Is"): same artist, top result, released with the show
+ let d=hit&&await dz('track/'+hit.id);if(!hit){const t=(raw||[])[0];if(t&&t.preview&&t.duration>75&&!isVar(t.title)&&!/cover|karaoke|orgel|inst/i.test(t.title+t.album.title)&&okArt(x,t.artist.name)){const e=await dz('track/'+t.id),on=Date.UTC(x.y,{WINTER:0,SPRING:3,SUMMER:6,FALL:9}[x.ses]||0),df=e&&e.release_date?(Date.parse(e.release_date)-on)/864e5:1e9;if(df>-75&&df<150){hit=t;d=e;how='season'}}}
+ let o={k:key(x)};if(hit){if(d&&d.id){ok++;o={...o,id:d.id,t:d.title,y:+(d.release_date||'0').slice(0,4),e:d.explicit_lyrics?1:0,al:d.album.title,alid:d.album.id,md:d.album.md5_image||hit.md5_image,rank:d.rank,dur:d.duration,a:d.artist.name,c:(d.contributors||[]).map(z=>z.name),how,ti:x.ti,na:x.na,ar:x.ar}}}
+ fs.appendFileSync(OUT,JSON.stringify(o)+'\n');if(++n%100==0)console.log(n,'found',ok,'left',q.length)}}
+Promise.all([1,2,3,4,5].map(w)).then(()=>console.log('DONE',n,'found',ok));

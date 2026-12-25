@@ -1,6 +1,6 @@
 /* Shared by the games: song catalogue, who-knows-it ranking per country, pools, previews, colours. */
 "use strict";
-const DATA_V = "20261225g", BUILD = "BUILD-CG";
+const DATA_V = "20261225h", BUILD = "BUILD-CH";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => n.toLocaleString("en-US"), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -14,7 +14,7 @@ const shuf = (a, rnd = Math.random) => { a = [...a]; for (let i = a.length - 1; 
 const seeded = str => { let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = h << 13 | h >>> 19; return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296 } };
 
 /* ---------- catalogue: a.json has everything people know (enough to play at once), b.json is the long tail ---------- */
-const Cat = { songs: [], artists: [], shows: [], alt: {}, genres: {}, gk: [], sizes: {}, total: 0, full: null };
+const Cat = { songs: [], artists: [], shows: [], alt: {}, genres: {}, gk: [], sizes: {}, anime: new Map(), total: 0, full: null };
 const artUrl = (a, px = 96) => !a ? "" : a[0] == "d" ? `https://cdn-images.dzcdn.net/images/cover/${a.slice(2)}/${px}x${px}-000000-80-0-0.jpg` : `https://is${a[0]}-ssl.mzstatic.com/image/thumb/${a.slice(2)}/${px}x${px}bb.jpg`;
 class Song {
   constructor(r, i) { this.i = i; this.id = r[0]; this.xid = r[1]; this.title = r[2]; this.cr = r[3]; this.ais = Array.isArray(r[4]) ? r[4] : [r[4]]; this.year = r[5]; this.f = r[6]; this.gm = r[7]; this.m = r[8]; this.a = r[9]; this.sh = r[10] ?? -1 }
@@ -22,6 +22,8 @@ class Song {
   get anime() { return !!(this.f & 2) }
   get by() { return this.cr || this.ais.map(i => Cat.artists[i]).join(", ") }
   get show() { return this.sh < 0 ? "" : Cat.shows[this.sh].split("|")[0] }
+  /* every season and film of a series counts as one: "Shingeki no Kyojin Season 3 Part 2" = "Shingeki no Kyojin" */
+  get saga() { return this._g ??= this.show.toLowerCase().replace(/\(.*?\)/g, "").trim().split(": ")[0].replace(/\s+((the )?(final )?season|\d+(st|nd|rd|th)|part|movie|the movie|to the top|\d+|ii+|iv|vi*|aragoto|shippuu?den)\b.*$/, "").replace(/[^\p{L}\p{N}]+/gu, "") }
   get showInfo() { return this.sh < 0 ? "" : (Cat.shows[this.sh].split("|")[1] || "").replace("eps eps", "eps") }
   get art() { return artUrl(this.a) }
   get base() { return this._b ??= baseT(this.title) }
@@ -31,7 +33,7 @@ const getJson = async f => { const r = await fetch(`../data/${f}?v=${DATA_V}`); 
 const addSongs = j => { Cat.artists.push(...j.artists); Cat.shows.push(...j.shows); for (const r of j.songs) Cat.songs.push(new Song(r, Cat.songs.length)) };
 async function loadCatalogue() {
   const [j] = await Promise.all([getJson("a.json"), Region.load()]);
-  Cat.genres = j.genres; Cat.gk = Object.keys(j.genres); Cat.total = j.total; Cat.sizes = j.sizes; addSongs(j);
+  Cat.genres = j.genres; Cat.gk = Object.keys(j.genres); Cat.total = j.total; Cat.sizes = j.sizes; Cat.anime = new Map(j.anime.map((s, k) => [s, k])); addSongs(j);
 }
 /* the rest arrives in the background; anything that needs it awaits loadAll() */
 const warm = i => { for (const e = Math.min(Cat.songs.length, i + 1500); i < e; i++) { Cat.songs[i].key; Cat.songs[i].base } if (i < Cat.songs.length) setTimeout(warm, 30, i) }; // search keys, a slice at a time so typing never waits
@@ -58,6 +60,10 @@ const Region = {
   }
 };
 
+/* place in the ranking, best known first. Anime on its own goes by how popular the show is; everything else by where the player lives */
+const onlyAnime = genres => genres.length == 1 && genres[0] == "anime";
+const fame = (s, genres = []) => onlyAnime(genres) ? Cat.anime.get(s.i) ?? 1e5 + s.i : Region.of(s);
+
 /* ---------- pools ----------
    hits: everyone here knows it. popular: most people do. all: the whole catalogue.
    A narrow choice (one genre, one decade, one artist) keeps its best known songs so there is always a real game in it. */
@@ -67,8 +73,8 @@ function filterSongs({ genres = [], artists = [], lo = 0, hi = 9999, expl = true
   return Cat.songs.filter(s => s.year >= lo && s.year <= hi && (expl || !s.explicit) && (!gm || s.gm & gm) && (!as.size || s.ais.some(i => as.has(Cat.artists[i]))));
 }
 function levelCut(list, level, byArtist, genres = []) {
-  const L = LEVEL[level], by = list.map(s => [Region.of(s), s]).sort((a, b) => a[0] - b[0]);
-  let n = by.findIndex(x => x[0] >= L.top); if (n < 0) n = by.length;
+  const L = LEVEL[level], by = list.map(s => [fame(s, genres), s]).sort((a, b) => a[0] - b[0]);
+  let n = by.findIndex(x => x[0] >= L.top); if (n < 0) n = by.length; if (onlyAnime(genres) && level != "all") n = 0; // no countrywide cut here: the best known slice below
   if (n < by.length) {
     let min = L.minA; // an artist's best known; otherwise a slice of the genre as big as the genre, scaled down for a short span of years
     if (!byArtist) { const gm = genres.reduce((m, g) => m | 1 << Cat.gk.indexOf(g), 0), size = genres.length ? genres.reduce((t, g) => t + Cat.sizes[g], 0) : Cat.total, here = genres.length ? Cat.songs.reduce((t, s) => t + (s.gm & gm ? 1 : 0), 0) : Cat.songs.length; min = Math.max(100, Math.round(Math.min(L.hi, Math.max(L.lo, size * L.share)) * Math.min(1, list.length / here))) }
