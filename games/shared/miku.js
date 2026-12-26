@@ -15,6 +15,8 @@ const Mascot = (() => {
     { happy: "rose strawberry peach vampire", smug: "devil zatsune", laugh: "zatsune-laugh strawberry-laugh", dead: "zatsune-doll zatsune", glasses: "pirate ghost" }
   ];
   const TETO = { happy: "bread chimera box shark toast frog baker shrimp loaf pirate peace", smug: "smug sideeye scheming flip judging nope", laugh: "laugh bleh wink poke bonk", cry: "mesmerizer angry sigh grumpy" };
+  /* movie rounds have their own pair: Cut the director (an outfit for every stage) and Pop the popcorn */
+  const CUT = ["dino", "space", "west", "wizard", "devil"], POP = { happy: "wave throw", smug: "smug scheme glasses", laugh: "laugh throw", shock: "shock", cry: "cry angry" }, BOTH = "five argue ride steal hug", PRE = { t: "teto-", d: "duo-", c: "cut-", p: "pop-", b: "both-" };
   const DUO = "friends stolenleek stolenbread bonk hats bicker headpat piggyback leekbread";
   const any = a => a[Math.floor(Math.random() * a.length)];
   const visit = (art, side = "right", low = false, ms = 3000) => {
@@ -25,22 +27,25 @@ const Mascot = (() => {
   };
   /* the next sticker for each mood is fetched ahead, so a reaction never pops in blank; no repeats in a row */
   const ready = {}, last = {}, img = n => `<img src="${BASE}${n}.webp" alt="" draggable="false" style="display:block;width:100%;aspect-ratio:1;object-fit:contain;object-position:50% 100%">`;
-  const queue = (key, names) => { const l = names.split(" "), n = any(l.length > 1 ? l.filter(x => x != last[key]) : l); last[key] = n; ready[key] = n; new Image().src = `${BASE}${key[0] == "t" ? "teto-" : key[0] == "d" ? "duo-" : ""}${n}.webp`; return n };
+  const queue = (key, names) => { const l = names.split(" "), n = any(l.length > 1 ? l.filter(x => x != last[key]) : l); last[key] = n; ready[key] = n; new Image().src = `${BASE}${PRE[key[0]] || ""}${n}.webp`; return n };
   const next = (key, names, pre = "") => { const n = ready[key] || queue(key, names); queue(key, names); return img(pre + n) };
   const pool = (m, k) => (STAGE[k] || STAGE[0])[m] || ANY[m] || ANY.happy;
-  let warm = -1;
+  let warm = -1, warmC = -1;
   const api = {
-    visit, STAGE, ANY, TETO, DUO,
+    visit, STAGE, ANY, TETO, DUO, CUT, POP, BOTH, movie: 0,
     miku: (mood = "happy", k = 0) => { if (warm != k) { warm = k; for (const m in ANY) if (m != mood) ready["m" + k + m] || queue("m" + k + m, pool(m, k)) } return next("m" + k + mood, pool(mood, k)) },
     teto: (mood = "happy") => next("t" + mood, TETO[mood] || TETO.happy, "teto-"),
     duo: () => next("d", DUO, "duo-"),
+    cut: (mood = "happy", k = 0) => { if (warmC != k) { warmC = k; for (const m in ANY) if (m != mood) queue("c" + k + m, CUT[k] + "-" + m) } return next("c" + k + mood, CUT[k] + "-" + mood, "cut-") },
+    pop: (mood = "happy") => next("p" + mood, POP[mood] || POP.happy, "pop-"),
+    both: () => next("b", BOTH, "both-"),
     loaf: `<svg viewBox="0 0 300 90" width="100%" aria-hidden="true"><path d="M10 60Q4 30 40 24L240 8q44 0 50 24t-34 32L56 82Q18 86 10 60z" fill="#e0a052" stroke="#140d0a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 58Q24 40 52 38L238 22q30 0 38 12" stroke="#f6cf8e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M70 34l22 30M120 29l22 30M170 25l22 30M220 20l20 28" stroke="#fbe6bb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 34l22 30M120 29l22 30M170 25l22 30M220 20l20 28" stroke="#a9692a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
   if (typeof document != "undefined") {
     document.querySelectorAll("[data-miku]").forEach(e => { const k = Math.floor(Math.random() * 5); e.innerHTML = img(any(STAGE[k].happy.split(" "))) });
     /* Teto drops by on the menus, sometimes with company */
     const off = () => { try { return JSON.parse(localStorage.gta_fx).fun === false } catch { return false } }; // the Distractions switch in Guess the Show
-    const drop = () => { const v = document.body.dataset.view; if (!off() && !document.hidden && (!v || v == "setup") && !document.body.classList.contains("sheet") && !document.querySelector("dialog[open]")) visit(Math.random() < .35 ? api.duo() : api.teto(any(["happy", "smug", "laugh"])), any(["left", "right"]), true, 3400) };
+    const drop = () => { const v = document.body.dataset.view; if (!off() && !document.hidden && (!v || v == "setup") && !document.body.classList.contains("sheet") && !document.querySelector("dialog[open]")) visit(Math.random() < api.movie ? Math.random() < .5 ? api.both() : api.pop(any(["happy", "smug", "laugh"])) : Math.random() < .35 ? api.duo() : api.teto(any(["happy", "smug", "laugh"])), any(["left", "right"]), true, 3400) };
     setTimeout(drop, 9000); setInterval(drop, 32000);
   }
   return api;
