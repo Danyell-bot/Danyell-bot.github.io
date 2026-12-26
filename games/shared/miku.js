@@ -39,7 +39,8 @@ const Mascot = (() => {
   if (typeof document != "undefined") {
     document.querySelectorAll("[data-miku]").forEach(e => { const k = Math.floor(Math.random() * 5); e.innerHTML = img(any(STAGE[k].happy.split(" "))) });
     /* Teto drops by on the menus, sometimes with company */
-    const drop = () => { const v = document.body.dataset.view; if (!document.hidden && (!v || v == "setup") && !document.body.classList.contains("sheet") && !document.querySelector("dialog[open]")) visit(Math.random() < .35 ? api.duo() : api.teto(any(["happy", "smug", "laugh"])), any(["left", "right"]), true, 3400) };
+    const off = () => { try { return JSON.parse(localStorage.gta_fx).fun === false } catch { return false } }; // the Distractions switch in Guess the Anime
+    const drop = () => { const v = document.body.dataset.view; if (!off() && !document.hidden && (!v || v == "setup") && !document.body.classList.contains("sheet") && !document.querySelector("dialog[open]")) visit(Math.random() < .35 ? api.duo() : api.teto(any(["happy", "smug", "laugh"])), any(["left", "right"]), true, 3400) };
     setTimeout(drop, 9000); setInterval(drop, 32000);
   }
   return api;
