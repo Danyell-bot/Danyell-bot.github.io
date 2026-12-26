@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://s4.anilist.co"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://audio-ssl.itunes.apple.com https://*.dzcdn.net; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9a59'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231b0f07'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../shared/ui.css?v=CW"><link rel="stylesheet" href="../shared/round.css?v=CW">
+<link rel="stylesheet" href="../shared/ui.css?v=CX"><link rel="stylesheet" href="../shared/round.css?v=CX">
 <style>
 /* start screen */
 #setup{grid-template-columns:minmax(0,1fr)!important}
@@ -53,7 +53,7 @@ svg text{font-family:var(--sans);font-weight:900;fill:#140d0a}
 .cut{left:0;right:0;height:clamp(92px,15.5vh,136px);margin-top:calc(clamp(92px,15.5vh,136px)/-2);white-space:normal!important}.cut .band{position:absolute;inset:0 -3%;background:repeating-linear-gradient(102deg,#fff0 0 26px,#ffffff30 26px 30px,#fff0 30px 58px,#0000001c 58px 61px),var(--grad);border-block:5px solid #140d0a;box-shadow:0 0 0 3px #fbf4e8,0 18px 50px #000a;transform:rotate(-2deg);animation:band .3s linear both}
 .cut .in{position:relative;width:min(820px,100%);height:100%;margin:auto;display:flex;align-items:center;gap:clamp(8px,1.6vw,20px);padding:0 clamp(12px,2.4vw,30px)}.cut .who{align-self:flex-end;flex:none;width:clamp(134px,25vh,220px);margin-bottom:2px;transform-origin:50% 100%;animation:who .36s linear .12s both,talk .15s ease-in-out .5s 5 alternate}.cut p{flex:1;margin:0;color:#140d0a;font:italic 900 clamp(1.12rem,4.100vh,2.300rem)/1.06 var(--sans);letter-spacing:-.02em;text-wrap:balance}.cut p span{display:inline-block;animation:word .2s linear both}.cut p.sm{font-size:clamp(.96rem,3.100vh,1.750rem)}.cut b{position:absolute;right:clamp(12px,2.4vw,30px);top:-12px;padding:6px 11px;background:#140d0a;color:var(--t1);font:800 clamp(.95rem,2.300vh,1.300rem)/1 var(--code);transform:rotate(5deg);animation:tag .22s linear .46s both}
 @keyframes band{0%{transform:rotate(-2deg) scale(0,.05)}34%{transform:rotate(-2deg) scale(1,.05)}62%{transform:rotate(-3deg) scale(1,1.38)}80%{transform:rotate(-1.6deg) scale(1,.9)}100%{transform:rotate(-2deg)}}@keyframes who{0%{transform:translateX(-80vw) scale(2,.7) skewX(24deg)}50%{transform:translateX(16px) scale(.8,1.24)}72%{transform:scale(1.14,.9)}88%{transform:scale(.97,1.04)}100%{transform:none}}@keyframes talk{to{transform:translateY(-5px) rotate(-3deg)}}@keyframes tag{0%{transform:rotate(-40deg) scale(6);opacity:0}60%{transform:rotate(8deg) scale(.8);opacity:1}100%{transform:rotate(5deg)}}
-#fxd{width:min(320px,92vw)}#fxd .tg{min-height:46px;font-size:1rem}.slip{width:130px}.burst{width:170px}
+#fxd{width:min(320px,92vw)}#fxd .tg{min-height:46px;font-size:1rem}div.tg{cursor:default}.lv{display:flex;gap:2px;padding:3px;border-radius:12px;background:#ffffff14}.lv button{border:0;background:none;color:var(--mute);font:600 .86rem var(--sans);height:34px;min-width:44px;padding:0 10px;border-radius:9px;cursor:pointer}.lv button:hover{color:var(--fg)}.lv button[aria-pressed=true]{background:var(--grad);color:var(--ink)}.slip{width:130px}.burst{width:170px}
 /* impact kit: one flash, speed lines, a ring and shards */
 .flash{inset:0;background:#fff}.dusk{inset:0;background:#050308}.lines{left:var(--x);top:var(--y);width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#fff 0 .5deg,#fff0 .8deg 4.1deg,#fff 4.2deg 5.2deg,#fff0 5.5deg 7deg,#fff 7.1deg 7.4deg,#fff0 7.6deg 12deg);-webkit-mask:radial-gradient(circle,#0000 13vmax,#000 34vmax);mask:radial-gradient(circle,#0000 13vmax,#000 34vmax)}
 .shock{left:var(--x);top:var(--y);width:60vmin;height:60vmin;margin:-30vmin;border-radius:50%;border:2.2vmin solid var(--t1)}.shard{left:var(--x);top:var(--y);background:var(--t1);clip-path:polygon(0 18%,72% 0,100% 100%)}.shard:nth-child(2n){background:#fbf4e8}
@@ -149,8 +149,8 @@ body.kb .hand,body.kb .worth,body.kb #giveup{display:none}body.kb #game:not(.won
 </div>
 <dialog id="cld" aria-labelledby="clt"><div class="ph1"><img id="cli" src="data:," alt=""><div><b id="clt"></b><span id="cls" aria-live="polite"></span></div><span id="clp"></span><button class="iconbtn" id="clx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="cl" id="cl"></div></dialog>
 <dialog id="fxd" aria-label="Effects"><div class="ph1"><b>Effects</b><button class="iconbtn" id="fxx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-<label class="tg">Distractions<input type="checkbox" data-fx="fun"><span class="sw"></span></label><label class="tg">Flashes<input type="checkbox" data-fx="flash"><span class="sw"></span></label><label class="tg">Shaking<input type="checkbox" data-fx="shake"><span class="sw"></span></label></dialog>
-<script src="../shared/core.js?v=CW"></script><script src="../shared/miku.js?v=CW"></script><script src="../shared/profile.js?v=CW"></script>
+<div class="tg" role="group" aria-label="Distractions">Distractions<span class="lv" id="lv"><button data-l="0">Off</button><button data-l="1">Less</button><button data-l="2">All</button></span></div><label class="tg">Flashes<input type="checkbox" data-fx="flash"><span class="sw"></span></label><label class="tg">Shaking<input type="checkbox" data-fx="shake"><span class="sw"></span></label></dialog>
+<script src="../shared/core.js?v=CX"></script><script src="../shared/miku.js?v=CX"></script><script src="../shared/profile.js?v=CX"></script>
 <script>
 const PER = 10000, WRONG = 1000, STAGES = ["Easy", "Medium", "Hard", "Expert", "Brutal"], SNIP = 8;
 const SLICE = [0, .1, .25, .45, .7, 1]; // share of the pool, best known first, that each stage draws from
@@ -304,8 +304,12 @@ const any = a => a[Math.floor(Math.random() * a.length)], bag = a => { let q = [
 const [say1, pop1, toast1, sub1, sfx1] = [SAY, POP, TOAST, SUBS, SFX].map(bag);
 const fly = (html, cls, css, frames, ms, ease = "linear", box = "bg") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; d.style.cssText = css; $(box).append(d); d.animate(frames, { duration: ms, easing: ease, fill: "both" }).onfinish = () => d.remove(); return d };
 /* the Effects panel. Reactions to what you do stay; only the background noise is a distraction */
-const fx = { fun: true, flash: true, shake: true, ...ls("gta_fx") };
-document.querySelectorAll("[data-fx]").forEach(i => { i.checked = fx[i.dataset.fx]; i.onchange = () => { fx[i.dataset.fx] = i.checked; ls("gta_fx", fx); if (!fx.fun) $("bg").replaceChildren() } });
+const fx = { fun: true, less: false, flash: true, shake: true, ...ls("gta_fx") };
+document.querySelectorAll("[data-fx]").forEach(i => { i.checked = fx[i.dataset.fx]; i.onchange = () => { fx[i.dataset.fx] = i.checked; ls("gta_fx", fx) } });
+const level = () => $("lv").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l == (fx.fun ? fx.less ? 1 : 2 : 0))); level();
+$("lv").onclick = e => { const l = e.target.dataset.l; if (!l) return; fx.fun = l > 0; fx.less = l == 1; ls("gta_fx", fx); level(); fxGen++; busy.t = 0; actAt = performance.now() + gap(); if (l < 2) $("bg").replaceChildren() };
+/* Less: only the calm acts, one at a time, with 8 to 12 quiet seconds after each */
+let actAt = 0, chatAt = 0, fxGen = 0; const gap = () => fx.less ? 12400 + Math.random() * 4000 : 2700;
 $("fxb").onclick = () => $("fxd").showModal(); $("fxx").onclick = () => $("fxd").close(); $("fxd").onclick = e => { if (e.target == $("fxd")) $("fxd").close() };
 let lane = 0; function chat(line) {
   if (!fx.fun) return;
@@ -343,7 +347,7 @@ const ENTER = [["Easy. Even my leek knows this one.", "happy"], ["Medium. It get
 const OUCH = ["Confidently wrong. My favourite.", "Not even the same decade, chief.", "Say sorry to {x}.", "{x}?? Who raised you?", "I'm telling everyone you said {x}.", "{x}. You really typed {x}."], WOW = ["Okay, who told you?", "Lucky.", "Fine. FINE.", "Go outside.", "Your parents must be worried.", "Eyes on your own paper.", "I'll write a song about this. A short one."], LOL = ["Everyone knew that one.", "My grandma knew that one.", "I'm a singing computer and I knew that one.", "Delete your watchlist.", "And you call yourself a fan.", "Sit down.", "Screenshot taken."];
 const side = (n = 9) => `${Math.random() < .5 ? "left" : "right"}:${2 + Math.random() * n}%`, wide = () => innerWidth >= 1000;
 /* ---------- hits: wind-up, contact, freeze, shake, debris. Keyframes carry their own easing so contact stays sharp ---------- */
-const OUT = "cubic-bezier(.05,.9,.2,1)", IN = "cubic-bezier(.8,0,1,.5)", busy = { t: 0 }, later = (ms, f) => setTimeout(() => { if (live()) f() }, ms), act = (ms, f) => later(ms, () => fx.fun && f());
+const OUT = "cubic-bezier(.05,.9,.2,1)", IN = "cubic-bezier(.8,0,1,.5)", busy = { t: 0 }, later = (ms, f) => setTimeout(() => { if (live()) f() }, ms), act = (ms, f) => { const g = fxGen; later(ms, () => g == fxGen && f()) };
 /* everything flying past freezes for a few frames on contact */
 const freeze = (ms = 90) => { const a = ["bg", "fg"].flatMap(k => $(k).getAnimations({ subtree: true })).filter(x => x.playState == "running"); a.forEach(x => x.pause()); setTimeout(() => a.forEach(x => x.effect?.target?.isConnected && x.play()), ms) };
 const jolt = (n = 9, ms = 420) => { if (!fx.shake) return; const m = innerWidth < 700 ? .6 : 1; document.querySelector(".frame").animate([0, 1, -.85, .62, -.45, .3, -.18, .08, 0].map((k, i) => ({ transform: `translate(${k * n * m}px,${(i % 2 ? -1 : 1) * k * n * .8 * m}px) rotate(${k * n * .045}deg) scale(${1 + Math.abs(k) * n * .0028})` })), { duration: ms }) };
@@ -437,8 +441,12 @@ const ACTS = {
     act(3500, () => { jolt(16); SND.glass(); const P = ["0 0,46% 0,30% 38%,0 30%", "46% 0,100% 0,72% 30%,30% 38%", "100% 0,100% 52%,72% 30%", "0 30%,30% 38%,42% 66%,0 78%", "30% 38%,72% 30%,64% 70%,42% 66%", "72% 30%,100% 52%,100% 100%,64% 70%", "0 78%,42% 66%,38% 100%,0 100%", "42% 66%,64% 70%,100% 100%,38% 100%"], C = [[20, 16], [62, 14], [92, 26], [16, 54], [52, 50], [86, 66], [18, 88], [60, 86]]; P.forEach((p, i) => fly("", "pane", `clip-path:polygon(${p});transform-origin:${C[i][0]}% ${C[i][1]}%`, [{ transform: "none", easing: OUT }, { transform: `translate(${(C[i][0] - 50) * .12}%,${(C[i][1] - 50) * .12}%) rotate(${i % 2 ? 3 : -3}deg)`, offset: .18, easing: IN }, { transform: `translate(${(C[i][0] - 50) * .9}%,${70 + Math.random() * 50}%) rotate(${i % 2 ? 50 : -50}deg) scale(.6)` }], 620)) });
   }
 };
-const act1 = bag([...Object.keys(ACTS), ...Object.keys(BIG), "slam"]), live = () => !$("game").hidden && !document.hidden && !$("fxd").open;
-setInterval(() => { if (live() && performance.now() > busy.t && $("bg").childElementCount < 28) chat() }, 750); setInterval(() => { if (!fx.fun || !live() || performance.now() < busy.t) return; let k = act1(); if (over && BIG[k]) k = "slam"; ACTS[k]() }, 2700);
+const calm1 = bag(["petals", "cat", "oiia", "duo", "loaf", "leek", "subs"]), act1 = bag([...Object.keys(ACTS), ...Object.keys(BIG), "slam"]), live = () => !$("game").hidden && !document.hidden && !$("fxd").open;
+setInterval(() => {
+  const t = performance.now(); if (!fx.fun || !live() || t < busy.t) return;
+  if (t > chatAt && $("bg").childElementCount < 28) { chatAt = t + (fx.less ? 3200 : 700); chat() }
+  if (t > actAt) { actAt = t + gap(); let k = fx.less ? calm1() : act1(); if (over && BIG[k]) k = "slam"; ACTS[k]() }
+}, 250);
 
 getJson("anime-quiz.json").then(j => { ALL = j.shows; for (const s of ALL) { s.id = s.i; s.names = [s.n, s.e, ...s.k].filter(Boolean).map(nk); s.key = s.names.join(" ") } $("start").lastElementChild.textContent = "Play"; era(); fan(); fan(); fan() }).catch(() => say("Couldn't load the anime. Refresh to try again.", 1));
 </script></body></html>
