@@ -49,8 +49,9 @@
 }
 @media(max-height:720px) and (min-height:521px){.worth{--d:108px;margin:2px auto 6px}.wave{height:52px}.dtabs div{padding-top:15px}.gscore{margin-top:6px}.won .worth,.lost .worth{--d:92px}.cover{width:88px;margin:4px auto 8px}.rt{font-size:1.1rem}.rs{margin-top:4px}.acts,.find,.revact{margin-top:10px}.big{font-size:2.8rem}.hist{height:62px}}
 /* phone keyboard open: only what's needed to answer */
-body.kb .dtabs,body.kb .wave,body.kb .pills,body.kb .gscore,body.kb .foot{display:none}body.kb .worth{--d:96px;margin:0 auto 8px}body.kb .sug{max-height:calc(var(--vh,100dvh) - 200px)}
-@media(max-height:520px){
+@media(max-width:540px){body:is([data-view=game],[data-view=end]) .foot{display:none}}
+body.kb .dtabs,body.kb .wave,body.kb .pills,body.kb .gscore,body.kb .foot{display:none}body.kb .worth{--d:80px;margin:0 auto 6px}body.kb .sug{max-height:calc(var(--vh,100dvh) - 200px)}
+@media(max-height:520px) and (min-width:541px){
  .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:24px;justify-items:center}.hero>.cdw{grid-column:1;grid-row:1/8}.hero>:not(.cdw){grid-column:2}.cdb{--s:clamp(100px,calc(100dvh - 120px),230px)}.plays{margin-top:10px}.plays .btn{height:48px}.pc{margin-top:6px}.fsum{margin-top:6px}
  #game{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:4px;align-content:center;width:min(900px,100% - 32px);padding:4px 0}#game>.dtabs,#game>.gscore{grid-column:1/-1}.dtabs div{padding-top:15px}.gscore{margin-top:2px}
  .worth,.won .worth,.lost .worth{--d:88px;margin:0 auto}#game>.worth{grid-column:1;grid-row:3}#game>.wave{grid-column:1;grid-row:4;height:64px}#game>#play-ui{grid-column:2;grid-row:3/5;align-self:center}

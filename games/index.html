@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Games · ktens.me</title>
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fa0ff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%230b0c14'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0a0807;--s1:#1a1411;--s2:#251c18;--line:#ffffff14;--fg:#f7eee5;--mute:#a59585;--ac:#ffb454}
@@ -11,18 +11,18 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .top{display:flex;align-items:center;padding:14px 24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
 .mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07;display:grid;place-items:center}
 main{max-width:980px;width:100%;margin:0 auto;padding:0 24px;align-self:center}
-h1{text-transform:uppercase;font-weight:800;font-size:clamp(2rem,6vh + 1rem,3.4rem);letter-spacing:-.04em;line-height:1.05;margin:0 0 clamp(18px,4vh,36px)}h1 em{font-style:normal;color:var(--ac)}
+h1{text-transform:uppercase;font-weight:800;font-size:clamp(2rem,6vh + 1rem,3.4rem);letter-spacing:-.04em;line-height:1.05;margin:0 0 clamp(18px,4vh,36px)}.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.mk{flex:none;width:clamp(116px,24vh,230px);margin-bottom:-10px}.grid{position:relative}h1 em{font-style:normal;color:var(--ac)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
 a.card:hover{transform:translateY(-3px);border-color:#ffb45466;background:#1d1613}
 .thumb{height:clamp(110px,26vh,220px);border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ffb454,#ff6b57);color:#1b0f07}.thumb .ic{width:64px;height:64px}
 .card h2{margin:0;font-size:1.25rem}
 .foot{padding:8px 24px 14px;text-align:center;color:var(--mute);font-size:.78rem}.foot a{margin:0 8px;text-decoration:none}.foot a:hover{color:var(--fg)}
-@media(max-width:663px){.card{flex-direction:row;align-items:center;gap:18px;padding:12px}.thumb{width:104px;height:clamp(64px,calc((100dvh - 440px)/3),104px);flex:none}.thumb .ic{width:44px;height:44px}}@media(max-height:520px){.thumb{height:22vh}}
+@media(max-width:663px){h1{font-size:clamp(1.35rem,7.2vw,2.6rem);white-space:nowrap}.mk{width:clamp(76px,24vw,150px)}.card{flex-direction:row;align-items:center;gap:18px;padding:12px}.thumb{width:104px;height:clamp(64px,calc((100dvh - 440px)/3),104px);flex:none}.thumb .ic{width:44px;height:44px}}@media(max-height:520px){.thumb{height:22vh}}
 </style></head><body>
 <header class="top"><a class="brand" href="/games/"><span class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" fill="currentColor"/></svg></span>Games</a></header>
 <main>
-<h1>Quick games,<br><em>no sign-up.</em></h1>
+<div class="hd"><h1>Quick games,<br><em>no sign-up.</em></h1><div class="mk" data-miku></div></div>
 <div class="grid">
 <a class="card" href="/games/guess-the-song/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg></div><div><h2>Guess the Song</h2></div></a>
 <a class="card" href="/games/save-one/"><div class="thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></div><div><h2>Save One</h2></div></a>
@@ -30,4 +30,4 @@ a.card:hover{transform:translateY(-3px);border-color:#ffb45466;background:#1d161
 </div>
 </main>
 <footer class="foot"><a href="/">ktens.me</a><a href="/games/privacy/">Privacy</a><a href="/games/terms/">Terms</a></footer>
-</body></html>
+<script src="shared/miku.js?v=CS"></script><script src="shared/profile.js?v=CS"></script></body></html>

@@ -90,9 +90,9 @@ body:not([data-view=setup]) #openopts{display:none} /* filters are for the start
  body.sheet .panel.typing .pr{display:none} /* typing: the results get the whole sheet */
 }
 @keyframes sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@media(max-height:520px) and (min-width:700px){.pbody{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pl{min-height:0}}
+@media (max-height:520px) and (min-width:700px){.pbody{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pl{min-height:0}}
 @media(max-width:520px){.crumb{display:none}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.frame{border-radius:0;border:0}#setup{padding:0 20px}.top{padding:12px 18px}}
-@media(max-height:520px){.foot{display:none}.top{padding:6px 18px;min-height:0}.mark{width:28px;height:28px}.iconbtn{height:34px;min-width:34px}h1{font-size:1.9rem}}
+@media(max-height:520px) and (min-width:541px){.foot{display:none}.top{padding:6px 18px;min-height:0}.mark{width:28px;height:28px}.iconbtn{height:34px;min-width:34px}h1{font-size:1.9rem}}
 
 /* dialogs */
 dialog{color:var(--fg);background:linear-gradient(180deg,#201815,#15100d);border:1px solid #ffffff1f;border-radius:18px;padding:20px;width:min(460px,92vw);box-shadow:0 40px 100px #000a}dialog::backdrop{background:#000b}

@@ -1,6 +1,6 @@
 /* Shared by the games: song catalogue, who-knows-it ranking per country, pools, previews, colours. */
 "use strict";
-const DATA_V = "20261226a", BUILD = "BUILD-CR";
+const DATA_V = "20261226b", BUILD = "BUILD-CS";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => n.toLocaleString("en-US"), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -176,7 +176,7 @@ const TIER=[["#8cf0b0","#35d0b5","#20b377","#1c9bb5"],["#8ec9ff","#5b8cff","#3b7
 const tween=(el,to,f=num)=>{const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(from==to){el.textContent=f(to);return}
  const t0=performance.now(),st=n=>{const p=Math.min(1,(n-t0)/380),e=1-Math.pow(1-p,3);el.textContent=f(Math.round(from+(to-from)*e));if(p<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)};
 const hl=(t,q)=>{const i=q?t.toLowerCase().indexOf(q.toLowerCase()):-1;return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))};
-if(window.visualViewport&&$("gi")){const vv=visualViewport,f=()=>{const kb=vv.scale<1.05&&vv.height<innerHeight*.75;document.body.classList.toggle("kb",kb);document.documentElement.style.setProperty("--vh",vv.height+"px");document.body.style.height=kb?vv.height+"px":"";if(kb)scrollTo(0,0)};vv.addEventListener("resize",f);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb"))scrollTo(0,0)})}
+if(window.visualViewport&&$("gi")){let w=0,tall=0;const vv=visualViewport,f=()=>{if(innerWidth!=w){w=innerWidth;tall=0}tall=Math.max(tall,innerHeight);const kb=vv.scale<1.05&&vv.height<tall*.75; /* Android shrinks the page itself, so compare with the tallest it has been */ document.body.classList.toggle("kb",kb);document.documentElement.style.setProperty("--vh",vv.height+"px");document.body.style.height=kb?vv.height+"px":"";if(kb)scrollTo(0,0)};f();vv.addEventListener("resize",f);vv.addEventListener("scroll",()=>{if(document.body.classList.contains("kb"))scrollTo(0,0)})}
 
 /* a newer build id in ver.txt makes a stale cached page reload once with a fresh URL */
 fetch("../ver.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => { v = v.trim(); if (v && v != BUILD && !location.search.includes("b=" + v)) location.replace(location.pathname + "?b=" + v + location.hash) }).catch(() => { });
